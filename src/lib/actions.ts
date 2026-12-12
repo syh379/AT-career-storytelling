@@ -39,26 +39,22 @@ export async function sendNote(storyId: string, body: string, question: string, 
   if (error) throw new Error(error.message);
 }
 
-// One highlight = one sentence. on: save these sentences as yours. off: remove every highlight of yours that overlaps
-// them (including an older whole-paragraph highlight), so a sentence is never half yours.
-export async function setHighlight(storyId: string, at: Anchor, on: boolean, spans: { start: number; end: number; quote: string }[]) {
+// A highlight is exactly the words the reader selected, inside one paragraph. on: save span as yours, merged with
+// any of your highlights it touches (the client sends the merged span). off: remove your highlights that overlap it,
+// including an older whole-paragraph one.
+export async function setHighlight(storyId: string, at: Anchor, on: boolean, span: { start: number; end: number; quote: string }) {
   const { supabase, uid } = await me();
-  const a = anchorOf(at);
-  const rs = spans.map(spanOf).filter((r) => r.start_offset != null).slice(0, 20);
-  if (!rs.length) return;
+  const a = anchorOf(at), r = spanOf(span);
+  if (r.start_offset == null) return;
+  const s = r.start_offset, e = r.end_offset!;
+  // on: also clear the pieces the new span absorbs (touching counts); off: only those that overlap
+  const ov = on ? `and(start_offset.lte.${e},end_offset.gte.${s})` : `and(start_offset.lt.${e},end_offset.gt.${s})`;
+  const { error: delErr } = await supabase.from("highlights").delete().eq("story_id", storyId).eq("user_id", uid)
+    .eq("chapter", a.chapter).eq("paragraph", a.paragraph).or(`start_offset.is.null,${ov}`);
+  if (delErr) throw new Error(delErr.message);
   if (on) {
-    const { error } = await supabase.from("highlights").insert(rs.map((r) => ({ story_id: storyId, user_id: uid, ...a, ...r })));
-    if (error && error.code === "23505") { // some already saved: insert one by one, skipping duplicates
-      for (const r of rs) {
-        const { error: e } = await supabase.from("highlights").insert({ story_id: storyId, user_id: uid, ...a, ...r });
-        if (e && e.code !== "23505") throw new Error(e.message);
-      }
-    } else if (error) throw new Error(error.message);
-  } else {
-    const ov = rs.map((r) => `and(start_offset.lt.${r.end_offset},end_offset.gt.${r.start_offset})`).join(",");
-    const { error } = await supabase.from("highlights").delete().eq("story_id", storyId).eq("user_id", uid)
-      .eq("chapter", a.chapter).eq("paragraph", a.paragraph).or(`start_offset.is.null,${ov}`);
-    if (error) throw new Error(error.message);
+    const { error } = await supabase.from("highlights").insert({ story_id: storyId, user_id: uid, ...a, ...r });
+    if (error && error.code !== "23505") throw new Error(error.message);
   }
   revalidatePath(`/story/${storyId}`);
   revalidatePath("/me");

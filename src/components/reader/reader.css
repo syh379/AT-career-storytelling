@@ -22,20 +22,23 @@
 .rtext .chap{font-family:var(--serif),Georgia,serif;font-weight:500;font-size:23px;margin:26px 0 14px;letter-spacing:-.01em}
 .rtext .chap em{font-style:normal;color:var(--faint);margin-right:10px;font-size:15px;letter-spacing:.06em}
 .rtext p[data-k]{font-family:var(--serif),Georgia,serif;font-size:20px;line-height:1.65;margin:0;color:var(--ink)}
-.rtext p[data-k]::selection,.rtext p[data-k] ::selection{background:rgba(240,205,110,.55)}
+.rtext p[data-k]::selection,.rtext p[data-k] ::selection{background:color-mix(in srgb,var(--gold) 42%,transparent)}
 /* the writer's line: a pull quote, no fill */
 .rtext p.pull{font-size:22px;line-height:1.55;border-left:3px solid var(--ink);padding:2px 0 2px 20px;margin-left:-23px}
 
-/* two marks only: dotted underline = a sentence many readers highlighted; fill = your own highlight */
-.pop,.mine{cursor:pointer;-webkit-box-decoration-break:clone;box-decoration-break:clone;border-radius:2px}
-.pop{text-decoration:underline dotted #c89a1e;text-decoration-thickness:2px;text-underline-offset:5px}
+/* two marks only: dotted underline = a sentence many readers highlighted; gold band = your own highlight.
+   Runs are joined in the markup, and the band is tall enough that wrapped lines read as one continuous mark. */
+.pop,.mine{cursor:pointer}
+.pop{text-decoration:underline dotted #c89a1e;text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-skip-ink:none}
+.mine,.pend,.foc{-webkit-box-decoration-break:clone;box-decoration-break:clone;padding:.2em 0}
 .mine{background:var(--goldsoft)}
-.pop:hover{background:color-mix(in srgb,var(--goldsoft) 55%,transparent)}
+.pend{background:color-mix(in srgb,var(--gold) 42%,transparent)}
+.foc{box-shadow:inset 0 -2px 0 #c89a1e}
+.foc:not(.mine):not(.pend){background:color-mix(in srgb,var(--goldsoft) 60%,transparent)}
+.pop:not(.mine):hover{background:color-mix(in srgb,var(--goldsoft) 55%,transparent)}
 .nomarks .pop{text-decoration:none;cursor:text}
 .nomarks .pop:hover{background:none}
 .nomarks .mine{background:none}
-.pend{background:color-mix(in srgb,var(--gold) 45%,transparent)!important}
-.foc{box-shadow:inset 0 -2px 0 #c89a1e;background:color-mix(in srgb,var(--goldsoft) 70%,transparent)}
 .hltip{position:fixed;z-index:45;transform:translate(-50%,-100%);pointer-events:none;background:var(--ink);color:var(--bg);font:500 12px var(--sans),sans-serif;padding:5px 9px;border-radius:6px;white-space:nowrap}
 
 /* inline count bubble (narrow screens and the inline variant) */
@@ -43,7 +46,7 @@
 .ibub svg{flex:none}
 
 /* floating selection toolbar */
-.seltool{position:fixed;z-index:40;transform:translate(-50%,-100%);display:flex;gap:2px;padding:4px;border-radius:10px;background:var(--ink);box-shadow:0 6px 24px rgba(11,8,41,.25)}
+.seltool{position:fixed;z-index:40;animation:tipin .12s ease-out;transform:translate(-50%,-100%);display:flex;gap:2px;padding:4px;border-radius:10px;background:var(--ink);box-shadow:0 6px 24px rgba(11,8,41,.25)}
 .seltool.below{transform:translate(-50%,0)}
 .seltool button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--bg);font:500 13px var(--sans),sans-serif;padding:8px 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
 .seltool button:hover{background:color-mix(in srgb,var(--bg) 14%,transparent)}
@@ -152,3 +155,4 @@
   .row.focus>.cell p{color:var(--ink)}
   .has-focus .row:not(.focus) .mbub{opacity:.45}
 }
+@keyframes tipin{from{opacity:0}}

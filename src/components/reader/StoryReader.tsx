@@ -1,24 +1,25 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { postComment, sendNote, setHighlight } from "@/lib/actions";
 import {
-  applyHighlight, countLine, initialsOf, hueOf, keyOf, KIND_LABEL, popularOf, sentenceStats, sentences, sentencesIn,
-  type Kind, type ReaderComment, type ReaderData, type SentenceStat,
+  applyHighlight, countLine, initialsOf, hueOf, keyOf, KIND_LABEL, mergeRuns, myRuns, popularOf, rangeCount, sentenceStats, sentences, snapWords,
+  type Kind, type Range, type ReaderComment, type ReaderData, type SentenceStat,
 } from "@/lib/reader";
 import RelatedStories from "./RelatedStories";
 
 const ROM = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 type Span = { start: number; end: number };
 type Focus = { c: number; p: number; span: Span | null };
-type Pending = { c: number; p: number; spans: Span[]; x: number; y: number; below: boolean };
+// a selection waiting for an action ("new"), or one of your own highlights that was just made or clicked ("own")
+type Pending = { c: number; p: number; start: number; end: number; x: number; y: number; below: boolean; mode: "new" | "own"; native?: boolean };
 type Intent = "comment" | "note" | null;
 export type WriterInfo = { name: string; desc: string | null; bio: string | null; href: string | null; example: boolean };
 
 // Reading comes first: the text never moves. Two marks only, each with one meaning:
 //   dotted gold underline = a sentence many readers highlighted (top few per story)
-//   soft gold fill        = your own highlight
-// One highlight is one sentence, so every count is "readers who highlighted this sentence".
+//   soft gold band        = your own highlight, exactly the words you selected, drawn as one continuous run
+// Counts are per sentence ("readers who highlighted this sentence").
 // Threads open in the right margin on wide screens, in a bottom sheet on narrow ones,
 // or under the paragraph when the page is opened with ?panel=inline (kept for comparing with testers).
 export default function StoryReader({ data, inline, open: openAt, writer, more }: {
@@ -39,6 +40,7 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
   const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null);
   const [err, setErr] = useState("");
   const [, start] = useTransition();
+  const justSelected = useRef(false);
   useEffect(() => setHl(data.highlights), [data.highlights]);
 
   useEffect(() => {
@@ -50,8 +52,9 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
   }, []);
   useEffect(() => {
     const k = (e: KeyboardEvent) => { if (e.key === "Escape") { setFocus(null); setPending(null); } };
-    window.addEventListener("keydown", k);
-    return () => window.removeEventListener("keydown", k);
+    const out = (e: PointerEvent) => { if (!(e.target as Element).closest?.(".seltool")) setPending(null); };
+    window.addEventListener("keydown", k); window.addEventListener("pointerdown", out);
+    return () => { window.removeEventListener("keydown", k); window.removeEventListener("pointerdown", out); };
   }, []);
   // the floating toolbar and tooltip belong to a spot in the text; drop them when the page scrolls
   useEffect(() => {
@@ -61,9 +64,22 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
     return () => window.removeEventListener("scroll", drop);
   }, [pending, tip]);
 
+  useEffect(() => {
+    if (pending?.mode !== "own") return;
+    const t = setTimeout(() => setPending((x) => (x === pending ? null : x)), 3500);
+    return () => clearTimeout(t);
+  }, [pending]);
+  // touch screens: keep the native selection handles; show the toolbar under the selection once it settles
+  useEffect(() => {
+    if (!window.matchMedia("(hover: none)").matches) return;
+    let t: ReturnType<typeof setTimeout>;
+    const on = () => { clearTimeout(t); t = setTimeout(() => pickSelection(true), 350); };
+    document.addEventListener("selectionchange", on);
+    return () => { clearTimeout(t); document.removeEventListener("selectionchange", on); };
+  });
+
   const stats = useMemo(() => sentenceStats(chapters, hl), [chapters, hl]);
   const popular = useMemo(() => popularOf(stats), [stats]);
-  const statOf = (c: number, p: number, sp: Span) => stats.find((x) => x.c === c && x.p === p && x.start === sp.start && x.end === sp.end);
   const commentsByPara = useMemo(() => {
     const m = new Map<string, ReaderComment[]>();
     data.comments.forEach((x) => { const k = keyOf(x.c, x.p); m.set(k, [...(m.get(k) || []), x]); });
@@ -87,36 +103,49 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
     const r = document.createRange(); r.setStart(p, 0); r.setEnd(node, off); return r.toString().length;
   };
   const paraOf = (n: Node | null) => (n ? ((n.nodeType === 1 ? (n as Element) : n.parentElement)?.closest("[data-k]") as HTMLElement | null) : null);
-  const place = (rect: DOMRect) => {
-    const below = rect.top < 120;
+  const place = (rect: DOMRect, preferBelow: boolean) => {
+    const below = preferBelow || rect.top < 120; // touch: below, so it doesn't fight the system callout
     return { x: Math.min(Math.max(rect.left + rect.width / 2, 150), window.innerWidth - 150), y: below ? rect.bottom + 10 : rect.top - 10, below };
   };
 
-  const onMouseUp = useCallback(() => {
+  // Turn the current selection into a pending range (snapped to whole words, clamped to its first paragraph).
+  function pickSelection(native: boolean) {
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || !sel.rangeCount) return;
-    const r = sel.getRangeAt(0), pa = paraOf(r.startContainer), pb = paraOf(r.endContainer);
-    if (!pa || pa !== pb) return; // one paragraph at a time
-    const s = offsetIn(pa, r.startContainer, r.startOffset), e = offsetIn(pa, r.endContainer, r.endOffset);
+    const r = sel.getRangeAt(0), pa = paraOf(r.startContainer);
+    if (!pa) return;
     const t = pa.textContent || "";
-    if (t.slice(s, e).trim().length < 3) return;
-    const [c, p] = pa.dataset.k!.split(":").map(Number);
-    const spans = sentencesIn(chapters[c].paragraphs[p], s, e); // a highlight always covers whole sentences
-    setPending({ c, p, spans, ...place(r.getBoundingClientRect()) });
-  }, [chapters]);
+    const s0 = offsetIn(pa, r.startContainer, r.startOffset);
+    const e0 = paraOf(r.endContainer) === pa ? offsetIn(pa, r.endContainer, r.endOffset) : t.length;
+    const k = pa.dataset.k!, [c, p] = k.split(":").map(Number), text = chapters[c].paragraphs[p];
+    const { start: s, end: e } = snapWords(text, s0, Math.min(e0, text.length));
+    if (e - s < 2) return;
+    const rect = native ? r.getBoundingClientRect() : rangeRect(pa, s, e) || r.getBoundingClientRect();
+    const at = place(rect, native);
+    setPending({ c, p, start: s, end: e, ...at, mode: "new", native });
+    if (!native) { justSelected.current = true; sel.removeAllRanges(); } // the selection becomes one clean band right away
+  }
+  const onMouseUp = () => { if (!window.matchMedia("(hover: none)").matches) pickSelection(false); };
 
   function onParaClick(e: React.MouseEvent<HTMLElement>, c: number, p: number, text: string) {
-    if (window.getSelection()?.toString()) return; // a drag selection is handled on mouseup
+    if (justSelected.current) { justSelected.current = false; return; } // the click that ends a drag selection
+    if (window.getSelection()?.toString()) return;
     const pos = caretOffset(e.clientX, e.clientY, e.currentTarget);
     if (pos == null) return;
+    // your own highlight: the small toolbar (Remove, Comment)
+    const own = myRuns(hl, c, p, text.length).find((r) => pos >= r.start && pos <= r.end);
+    if (own) {
+      const rect = rangeRect(e.currentTarget, own.start, own.end);
+      if (rect) setPending({ c, p, ...own, ...place(rect, false), mode: "own" });
+      return;
+    }
     const [a, b] = sentenceAt(text, pos), span = { start: a, end: b };
-    const marked = (e.target as HTMLElement).closest("[data-n]");
-    const touch = (e.nativeEvent as PointerEvent).pointerType === "touch" || window.matchMedia("(hover: none)").matches;
     const here = focus && focus.c === c && focus.p === p;
-    if (marked || here) { openThread(c, p, span, here ? intent : null); return; } // a marked sentence, or switching sentence in an open thread
+    if ((e.target as HTMLElement).closest(".pop") || here) { openThread(c, p, span, here ? intent : null); return; } // a popular sentence, or switching in an open thread
+    const touch = (e.nativeEvent as PointerEvent).pointerType === "touch" || window.matchMedia("(hover: none)").matches;
     if (touch) {
       const rect = rangeRect(e.currentTarget, a, b);
-      if (rect) setPending({ c, p, spans: [span], ...place(rect) });
+      if (rect) setPending({ c, p, ...span, ...place(rect, true), mode: "new" });
     }
   }
 
@@ -127,15 +156,17 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
     setFocus({ c, p, span: spanFor(c, p, span) });
   }
 
-  function highlight(c: number, p: number, spans: Span[], on: boolean) {
+  // on: save r as yours (merged with your highlights it touches); off: remove yours that overlap r
+  function highlight(c: number, p: number, r: Range, on: boolean) {
     setErr("");
-    const before = hl;
-    setHl((list) => applyHighlight(list, c, p, spans, on));
-    const text = chapters[c].paragraphs[p];
+    const before = hl, text = chapters[c].paragraphs[p];
+    const { list, run } = applyHighlight(hl, c, p, r, on, text.length);
+    setHl(list);
     start(async () => {
-      try { await setHighlight(storyId, { chapter: c, paragraph: p }, on, spans.map((sp) => ({ ...sp, quote: text.slice(sp.start, sp.end) }))); }
+      try { await setHighlight(storyId, { chapter: c, paragraph: p }, on, { ...run, quote: text.slice(run.start, run.end) }); }
       catch (x) { setHl(before); setErr((x as Error).message); }
     });
+    return run;
   }
 
   function onHover(e: React.MouseEvent) {
@@ -155,12 +186,12 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
   const [mc, mp] = mainKey ? mainKey.split(":").map(Number) : [0, 0];
 
   const threadFor = (c: number, p: number) => {
-    const k = keyOf(c, p), span = spanFor(c, p, focus!.span), st = statOf(c, p, span);
+    const k = keyOf(c, p), text = chapters[c].paragraphs[p], span = spanFor(c, p, focus!.span), st = rangeCount(text, stats, hl, c, p, span);
     return (
-      <Thread key={`${k}:${span.start}`} storyId={storyId} c={c} p={p} chapterTitle={chapters[c].title}
-        text={chapters[c].paragraphs[p]} span={span} n={st?.n || 0} mine={!!st?.mine} comments={commentsByPara.get(k) || []} intent={intent}
+      <Thread key={`${k}:${span.start}:${span.end}`} storyId={storyId} c={c} p={p} chapterTitle={chapters[c].title}
+        text={text} span={span} n={st.n} mine={st.mine} comments={commentsByPara.get(k) || []} intent={intent}
         canNote={data.canNote} relatedCount={k === mainKey ? data.related.length : 0} canSwitch={sentences(chapters[c].paragraphs[p]).length > 1}
-        onHighlight={(on) => highlight(c, p, [span], on)} onClose={() => setFocus(null)} />
+        onHighlight={(on) => { highlight(c, p, span, on); }} onClose={() => setFocus(null)} />
     );
   };
 
@@ -172,10 +203,10 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
       <div className="readbar">
         {!legendSeen && popular.length > 0 ? (
           <p className="legend">
-            <span><u className="key-pop">Dotted lines</u> show what many readers highlighted. <mark className="key-mine">Filled</mark> ones are yours. Select any sentence to highlight it or respond.</span>
+            <span><u className="key-pop">Dotted lines</u> show what many readers highlighted. <mark className="key-mine">Filled</mark> ones are yours. Select any words to highlight them or respond.</span>
             <button className="link sm" onClick={dismissLegend}>Got it</button>
           </p>
-        ) : <span>Select a sentence to highlight it or respond.</span>}
+        ) : <span>Select any words to highlight them or respond.</span>}
         {anyMarks && <button className="link sm marksbtn" onClick={toggleMarks}>{showMarks ? "Hide highlights" : "Show highlights"}</button>}
       </div>
       <div className="rtext" onMouseUp={onMouseUp} onMouseMove={onHover} onMouseLeave={() => setTip(null)}>
@@ -187,12 +218,12 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
             {ch.paragraphs.map((text, p) => {
               const k = keyOf(c, p), count = commentsByPara.get(k)?.length || 0;
               const isFocus = focus?.c === c && focus?.p === p;
-              const pend = pending && pending.c === c && pending.p === p ? pending.spans : null;
+              const pend = pending && pending.mode === "new" && !pending.native && pending.c === c && pending.p === p ? pending : null;
               return (
                 <div className={`row${isFocus ? " focus" : ""}${k === mainKey ? " pullrow" : ""}`} key={p} id={`p-${c}-${p}`}>
                   <div className="cell">
                     <p data-k={k} className={k === mainKey ? "pull" : undefined} onClick={(e) => onParaClick(e, c, p, text)}>
-                      <Marked text={text} stats={stats.filter((x) => x.c === c && x.p === p)} popular={popular} pending={pend} focus={isFocus ? spanFor(c, p, focus!.span) : null} />
+                      <Marked text={text} stats={stats.filter((x) => x.c === c && x.p === p)} popular={popular.filter((x) => x.c === c && x.p === p)} mine={myRuns(hl, c, p, text.length)} pending={pend} focus={isFocus ? spanFor(c, p, focus!.span) : null} />
                       {count > 0 && (!wide || inline) && !(inline && isFocus) && <button className="ibub" aria-label={`${count} comments`} onClick={(e) => { e.stopPropagation(); openThread(c, p, null); }}><Bubble /> {count}</button>}
                     </p>
                     {inline && isFocus && <div className="inthread">{threadFor(c, p)}</div>}
@@ -215,11 +246,15 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
       {pending && (
         <div className={`seltool${pending.below ? " below" : ""}`} style={{ left: pending.x, top: pending.y }} role="toolbar" aria-label="Respond to this sentence" onMouseDown={(e) => e.preventDefault()}>
           {(() => {
-            const mine = pending.spans.every((sp) => statOf(pending.c, pending.p, sp)?.mine);
-            return <>
-              <button onClick={() => { highlight(pending.c, pending.p, pending.spans, !mine); setPending(null); window.getSelection()?.removeAllRanges(); }}><Pen />{mine ? "Remove highlight" : "Highlight"}</button>
-              <button onClick={() => openThread(pending.c, pending.p, pending.spans[0], "comment")}><Bubble />Comment</button>
-              {data.canNote && <button onClick={() => openThread(pending.c, pending.p, pending.spans[0], "note")}>This shaped my thinking</button>}
+            const r = { start: pending.start, end: pending.end }, done = () => { setPending(null); window.getSelection()?.removeAllRanges(); };
+            return pending.mode === "new" ? <>
+              <button onClick={() => { const run = highlight(pending.c, pending.p, r, true); window.getSelection()?.removeAllRanges(); setPending({ ...pending, ...run, mode: "own", native: false }); }}><Pen />Highlight</button>
+              <button onClick={() => openThread(pending.c, pending.p, r, "comment")}><Bubble />Comment</button>
+              {data.canNote && <button onClick={() => openThread(pending.c, pending.p, r, "note")}>This shaped my thinking</button>}
+            </> : <>
+              <button onClick={() => { highlight(pending.c, pending.p, r, false); done(); }}><Pen />Remove</button>
+              <button onClick={() => openThread(pending.c, pending.p, r, "comment")}><Bubble />Comment</button>
+              {data.canNote && <button onClick={() => openThread(pending.c, pending.p, r, "note")}>Add note</button>}
             </>;
           })()}
         </div>
@@ -276,20 +311,33 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
 }
 
 // --- one paragraph's text: only popular sentences and your own get a mark --------------------------
-function Marked({ text, stats, popular, pending, focus }: { text: string; stats: SentenceStat[]; popular: SentenceStat[]; pending: Span[] | null; focus: Span | null }) {
-  const out: React.ReactNode[] = [];
-  let at = 0;
-  for (const [a, b] of sentences(text)) {
-    if (a > at) out.push(text.slice(at, a));
-    const st = stats.find((x) => x.start === a && x.end === b);
-    const pop = !!st && popular.some((x) => x.c === st.c && x.p === st.p && x.start === a);
-    const pend = pending?.some((x) => x.start === a && x.end === b), foc = focus && focus.start === a && focus.end === b;
-    const cls = [pop ? "pop" : "", st?.mine ? "mine" : "", pend ? "pend" : "", foc ? "foc" : ""].filter(Boolean).join(" ");
-    out.push(cls ? <span key={a} className={cls} data-n={pop || st?.mine ? st!.n : undefined} data-mine={st?.mine ? "1" : undefined}>{text.slice(a, b)}</span> : text.slice(a, b));
-    at = b;
+// Each kind of mark is a list of runs; the text is cut at every run edge and neighbouring pieces with the same marks
+// are joined, so a highlight reads as one continuous band, never sentence-by-sentence boxes.
+function Marked({ text, stats, popular, mine, pending, focus }: {
+  text: string; stats: SentenceStat[]; popular: SentenceStat[]; mine: Range[]; pending: Range | null; focus: Range | null;
+}) {
+  const layers: [string, Range[]][] = [
+    ["pop", mergeRuns(popular.map((x) => ({ start: x.start, end: x.end })), text)],
+    ["mine", mine],
+    ["pend", pending ? [pending] : []],
+    ["foc", focus ? [focus] : []],
+  ];
+  const cuts = new Set([0, text.length]);
+  layers.forEach(([, rs]) => rs.forEach((r) => { cuts.add(r.start); cuts.add(r.end); }));
+  const pts = [...cuts].filter((x) => x >= 0 && x <= text.length).sort((a, b) => a - b);
+  const pieces: { a: number; b: number; cls: string }[] = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    const cls = layers.filter(([, rs]) => rs.some((r) => r.start <= a && r.end >= b)).map(([k]) => k).join(" ");
+    const last = pieces[pieces.length - 1];
+    if (last && last.cls === cls) last.b = b; else pieces.push({ a, b, cls });
   }
-  if (at < text.length) out.push(text.slice(at));
-  return <>{out}</>;
+  return <>{pieces.map(({ a, b, cls }) => {
+    if (!cls) return text.slice(a, b);
+    const st = stats.find((x) => x.start <= a && x.end >= b) || stats.find((x) => x.start < b && x.end > a);
+    const tag = cls.includes("pop") || cls.includes("mine");
+    return <span key={a} className={cls} data-n={tag && st ? st.n : undefined} data-mine={cls.includes("mine") ? "1" : undefined}>{text.slice(a, b)}</span>;
+  })}</>;
 }
 
 // --- one paragraph's conversation -----------------------------------------------------------------

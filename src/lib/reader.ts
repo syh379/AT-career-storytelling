@@ -46,14 +46,20 @@ export function hueOf(s: string) {
   return h;
 }
 
-// --- highlights, counted per sentence -------------------------------------------------------------
-// A highlight row covers a sentence (or, for older rows, a whole paragraph: start = null). Every count the reader
-// sees is per sentence: the readers whose highlights overlap it.
+// --- highlights -----------------------------------------------------------------------------------
+// A highlight row covers exactly what the reader selected (snapped to whole words) inside one paragraph; older rows
+// with start = null cover the whole paragraph. Popularity is counted per sentence: a reader's highlight counts toward
+// every sentence it covers at least half of.
+export type Range = { start: number; end: number };
 export type SentenceStat = { c: number; p: number; start: number; end: number; n: number; mine: boolean };
 export const POPULAR_MIN = 3; // readers
 export const POPULAR_TOP = 3; // sentences per story
 
-const overlaps = (h: HighlightRange, a: number, b: number) => h.start == null || (h.start < b && h.end! > a);
+const lo = (h: HighlightRange) => h.start ?? 0;
+const hi = (h: HighlightRange, len: number) => h.end ?? len;
+export const overlaps = (h: HighlightRange, a: number, b: number) => h.start == null || (h.start < b && h.end! > a);
+const coversHalf = (h: HighlightRange, a: number, b: number, len: number) =>
+  Math.min(hi(h, len), b) - Math.max(lo(h), a) >= (b - a) / 2;
 
 export function sentenceStats(chapters: Chapter[], hl: HighlightRange[]): SentenceStat[] {
   const byPara = new Map<string, HighlightRange[]>();
@@ -64,7 +70,7 @@ export function sentenceStats(chapters: Chapter[], hl: HighlightRange[]): Senten
     const text = chapters[c]?.paragraphs[p];
     if (text == null) return;
     for (const [a, b] of sentences(text)) {
-      const on = list.filter((h) => overlaps(h, a, b));
+      const on = list.filter((h) => coversHalf(h, a, b, text.length));
       const n = on.reduce((x, h) => x + h.n, 0);
       if (n > 0) out.push({ c, p, start: a, end: b, n, mine: on.some((h) => h.mine) });
     }
@@ -72,7 +78,7 @@ export function sentenceStats(chapters: Chapter[], hl: HighlightRange[]): Senten
   return out;
 }
 
-// The few sentences many readers marked. Only these get a mark in the text, so the page stays mostly clean.
+// The few sentences many readers marked. Only these get the dotted mark, so the page stays mostly clean.
 export function popularOf(stats: SentenceStat[]): SentenceStat[] {
   return stats.filter((s) => s.n >= POPULAR_MIN).sort((a, b) => b.n - a.n || a.c - b.c || a.p - b.p || a.start - b.start).slice(0, POPULAR_TOP);
 }
@@ -82,23 +88,56 @@ export function countLine(n: number, mine: boolean) {
   return n === 0 ? "No one has highlighted this yet" : `${n} ${n === 1 ? "reader" : "readers"} highlighted this`;
 }
 
-// Optimistic update: add or remove the reader's own highlight on these sentences.
-export function applyHighlight(hl: HighlightRange[], c: number, p: number, spans: { start: number; end: number }[], on: boolean): HighlightRange[] {
-  let list = hl;
-  for (const sp of spans) {
-    if (on) {
-      const same = list.find((h) => h.c === c && h.p === p && h.start === sp.start && h.end === sp.end);
-      if (same?.mine) continue;
-      list = same ? list.map((h) => (h === same ? { ...h, n: h.n + 1, mine: true } : h)) : [...list, { c, p, start: sp.start, end: sp.end, n: 1, mine: true }];
-    } else {
-      list = list.map((h) => (h.c === c && h.p === p && h.mine && overlaps(h, sp.start, sp.end) ? { ...h, n: h.n - 1, mine: false } : h)).filter((h) => h.n > 0);
-    }
+// Count for a range: the sentence it covers most, plus you if your highlight touches the range.
+export function rangeCount(text: string, stats: SentenceStat[], hl: HighlightRange[], c: number, p: number, r: Range) {
+  const mine = hl.some((h) => h.c === c && h.p === p && h.mine && overlaps(h, r.start, r.end));
+  let best: SentenceStat | undefined, most = 0;
+  for (const st of stats) {
+    if (st.c !== c || st.p !== p) continue;
+    const ov = Math.min(st.end, r.end) - Math.max(st.start, r.start);
+    if (ov > most) { most = ov; best = st; }
   }
-  return list;
+  const n = (best?.n || 0) + (mine && !best?.mine ? 1 : 0);
+  return { n, mine };
 }
 
-// Sentences touched by a selection [s, e).
-export function sentencesIn(text: string, s: number, e: number): { start: number; end: number }[] {
-  const all = sentences(text).filter(([a, b]) => a < e && b > s);
-  return (all.length ? all : sentences(text).filter(([a, b]) => s >= a && s <= b)).map(([start, end]) => ({ start, end }));
+// Your own highlights in a paragraph, merged into runs.
+export function myRuns(hl: HighlightRange[], c: number, p: number, len: number): Range[] {
+  return mergeRuns(hl.filter((h) => h.c === c && h.p === p && h.mine).map((h) => ({ start: lo(h), end: hi(h, len) })), "");
+}
+
+// Merge ranges that overlap, touch, or are separated only by whitespace in text (pass "" to skip that check).
+export function mergeRuns(rs: Range[], text: string): Range[] {
+  const sorted = [...rs].sort((a, b) => a.start - b.start), out: Range[] = [];
+  for (const r of sorted) {
+    const last = out[out.length - 1];
+    if (last && (r.start <= last.end || (text && !text.slice(last.end, r.start).trim()))) last.end = Math.max(last.end, r.end);
+    else out.push({ ...r });
+  }
+  return out;
+}
+
+// Optimistic update. on: your highlight becomes the union of r and any of your highlights it touches.
+export function applyHighlight(hl: HighlightRange[], c: number, p: number, r: Range, on: boolean, len: number): { list: HighlightRange[]; run: Range } {
+  const touches = (h: HighlightRange) => h.c === c && h.p === p && h.mine && (h.start == null || (h.start <= r.end && h.end! >= r.start));
+  const hits = hl.filter(touches);
+  const run = on ? hits.reduce((u, h) => ({ start: Math.min(u.start, lo(h)), end: Math.max(u.end, hi(h, len)) }), r) : r;
+  let list = hl.map((h) => (on ? touches(h) : touches(h) && overlaps(h, r.start, r.end)) ? { ...h, n: h.n - 1, mine: false } : h).filter((h) => h.n > 0);
+  if (on) {
+    const same = list.find((h) => h.c === c && h.p === p && h.start === run.start && h.end === run.end);
+    list = same ? list.map((h) => (h === same ? { ...h, n: h.n + 1, mine: true } : h)) : [...list, { c, p, start: run.start, end: run.end, n: 1, mine: true }];
+  }
+  return { list, run };
+}
+
+// Grow a selection to whole words and trim surrounding spaces and punctuation-free edges.
+export function snapWords(text: string, s: number, e: number): Range {
+  const w = /[\p{L}\p{N}'\u2019-]/u;
+  while (s < e && /\s/.test(text[s])) s++;
+  while (e > s && /\s/.test(text[e - 1])) e--;
+  while (s > 0 && w.test(text[s - 1]) && w.test(text[s])) s--;
+  while (e < text.length && w.test(text[e]) && w.test(text[e - 1])) e++;
+  // take trailing sentence punctuation and closing quotes with the last word
+  while (e < text.length && /[.!?,;:"')\u201d]/.test(text[e]) && e > 0 && !/\s/.test(text[e - 1])) e++;
+  return { start: s, end: e };
 }
