@@ -53,6 +53,7 @@ export default async function Story({ params, searchParams }: { params: Promise<
       <p className="dek">{s.dek}</p>
       <div className="postmeta">
         {s.author_id ? <Link href={`/writer/${s.author_id}`} className="byline"><b>{by.primary}{by.example && <span className="example">Example</span>}</b>{by.secondary}</Link>
+          : s.seed_author_key ? <Link href={`/writer/seed/${s.seed_author_key}`} className="byline"><b>{by.primary}{by.example && <span className="example">Example</span>}</b>{by.secondary}</Link>
           : <div className="byline"><b>{by.primary}{by.example && <span className="example">Example</span>}</b>{by.secondary}</div>}
         <SaveButton storyId={id} saved={!!saved} />
       </div>

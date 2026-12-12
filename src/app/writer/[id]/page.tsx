@@ -14,7 +14,7 @@ export default async function Writer({ params }: { params: Promise<{ id: string 
   const named = stories.find((s) => s.author_name);
   const head = stories[0];
   return (
-    <main>
+    <main className="wide">
       <div className="topbar"><Link href="/">← Explore</Link></div>
       <h1 className="st">{named?.author_name || head.author_description}</h1>
       <p className="dek">{named ? head.author_description : head.author_affiliation}</p>
