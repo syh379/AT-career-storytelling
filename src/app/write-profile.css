@@ -30,3 +30,9 @@
 .bigmic.on{background:#c2410c;animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(194,65,12,.35)}50%{box-shadow:0 0 0 14px rgba(194,65,12,0)}}
 @media (prefers-reduced-motion:reduce){.bigmic.on{animation:none}}
+
+/* profile: your highlights */
+.myhl .t{display:block;text-decoration:none}
+.myhl .byline{margin:2px 0 8px}
+.myhl .myq{display:block;margin-top:8px;padding:2px 0 2px 12px;border-left:2px solid var(--gold);font:16px/1.5 var(--serif),Georgia,serif;color:var(--ink);text-decoration:none}
+.myhl .myq:hover{background:var(--goldsoft)}

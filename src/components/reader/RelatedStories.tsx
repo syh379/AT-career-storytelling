@@ -9,18 +9,20 @@ export default function RelatedStories({ related }: { related: ReaderRelated[] }
   if (!related.length) return null;
   const shown = all ? related : related.slice(0, 3);
   return (
-    <section className="related" id="related" aria-labelledby="related-h">
+    <section className="endsec related" id="related" aria-labelledby="related-h">
       <h2 id="related-h">Others who faced this moment</h2>
-      <div className="relgrid">
+      <ul className="rellist">
         {shown.map((r) => (
-          <Link key={r.id} className="relcard" href={`/story/${r.id}#passage`}>
-            <span className="who">{r.who}</span>
-            <span className="t">{r.title}</span>
-            <span className="q">{r.quote.length > 160 ? r.quote.slice(0, 157) + "..." : r.quote}</span>
-          </Link>
+          <li key={r.id}>
+            <Link href={`/story/${r.id}#passage`}>
+              <span className="t">{r.title}</span>
+              <span className="who">{r.who}</span>
+              <span className="q">{r.quote}</span>
+            </Link>
+          </li>
         ))}
-      </div>
-      {related.length > 3 && <button className="link" onClick={() => setAll(!all)}>{all ? "Show fewer" : `See all ${related.length}`}</button>}
+      </ul>
+      {related.length > 3 && <button className="link" onClick={() => setAll(!all)}>{all ? "Show fewer" : `See all ${related.length} stories`}</button>}
     </section>
   );
 }

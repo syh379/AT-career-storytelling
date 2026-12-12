@@ -39,19 +39,29 @@ export async function sendNote(storyId: string, body: string, question: string, 
   if (error) throw new Error(error.message);
 }
 
-// Highlight a sentence (span) or a whole paragraph (no span); on = false removes it.
-export async function setHighlight(storyId: string, at: Anchor, on: boolean, span: Span = null) {
+// One highlight = one sentence. on: save these sentences as yours. off: remove every highlight of yours that overlaps
+// them (including an older whole-paragraph highlight), so a sentence is never half yours.
+export async function setHighlight(storyId: string, at: Anchor, on: boolean, spans: { start: number; end: number; quote: string }[]) {
   const { supabase, uid } = await me();
-  const a = anchorOf(at), r = spanOf(span);
-  let error;
-  if (on) ({ error } = await supabase.from("highlights").insert({ story_id: storyId, user_id: uid, ...a, ...r }));
-  else {
-    let del = supabase.from("highlights").delete().eq("story_id", storyId).eq("user_id", uid).eq("chapter", a.chapter).eq("paragraph", a.paragraph);
-    del = r.start_offset == null ? del.is("start_offset", null) : del.eq("start_offset", r.start_offset).eq("end_offset", r.end_offset!);
-    ({ error } = await del);
+  const a = anchorOf(at);
+  const rs = spans.map(spanOf).filter((r) => r.start_offset != null).slice(0, 20);
+  if (!rs.length) return;
+  if (on) {
+    const { error } = await supabase.from("highlights").insert(rs.map((r) => ({ story_id: storyId, user_id: uid, ...a, ...r })));
+    if (error && error.code === "23505") { // some already saved: insert one by one, skipping duplicates
+      for (const r of rs) {
+        const { error: e } = await supabase.from("highlights").insert({ story_id: storyId, user_id: uid, ...a, ...r });
+        if (e && e.code !== "23505") throw new Error(e.message);
+      }
+    } else if (error) throw new Error(error.message);
+  } else {
+    const ov = rs.map((r) => `and(start_offset.lt.${r.end_offset},end_offset.gt.${r.start_offset})`).join(",");
+    const { error } = await supabase.from("highlights").delete().eq("story_id", storyId).eq("user_id", uid)
+      .eq("chapter", a.chapter).eq("paragraph", a.paragraph).or(`start_offset.is.null,${ov}`);
+    if (error) throw new Error(error.message);
   }
-  if (error && error.code !== "23505") throw new Error(error.message); // 23505: already highlighted
   revalidatePath(`/story/${storyId}`);
+  revalidatePath("/me");
 }
 
 export async function toggleSave(storyId: string, saved: boolean) {

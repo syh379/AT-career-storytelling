@@ -1,21 +1,33 @@
 "use client";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { postComment, sendNote, setHighlight } from "@/lib/actions";
-import { heatStep, keyOf, KIND_LABEL, sentences, type HighlightRange, type Kind, type ReaderComment, type ReaderData } from "@/lib/reader";
+import {
+  applyHighlight, countLine, initialsOf, hueOf, keyOf, KIND_LABEL, popularOf, sentenceStats, sentences, sentencesIn,
+  type Kind, type ReaderComment, type ReaderData, type SentenceStat,
+} from "@/lib/reader";
+import RelatedStories from "./RelatedStories";
 
 const ROM = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
-type Span = { start: number; end: number } | null;
-type Focus = { c: number; p: number; span: Span };
-type Pending = { c: number; p: number; start: number; end: number; x: number; y: number; below: boolean };
+type Span = { start: number; end: number };
+type Focus = { c: number; p: number; span: Span | null };
+type Pending = { c: number; p: number; spans: Span[]; x: number; y: number; below: boolean };
 type Intent = "comment" | "note" | null;
+export type WriterInfo = { name: string; desc: string | null; bio: string | null; href: string | null; example: boolean };
 
-// Reading comes first: the text never moves. Gold means reader highlights and nothing else.
+// Reading comes first: the text never moves. Two marks only, each with one meaning:
+//   dotted gold underline = a sentence many readers highlighted (top few per story)
+//   soft gold fill        = your own highlight
+// One highlight is one sentence, so every count is "readers who highlighted this sentence".
 // Threads open in the right margin on wide screens, in a bottom sheet on narrow ones,
 // or under the paragraph when the page is opened with ?panel=inline (kept for comparing with testers).
-export default function StoryReader({ data, inline, open: openAt }: { data: ReaderData; inline: boolean; open?: string }) {
+export default function StoryReader({ data, inline, open: openAt, writer, more }: {
+  data: ReaderData; inline: boolean; open?: string; writer: WriterInfo; more: { id: string; title: string }[];
+}) {
   const { storyId, chapters, mainKey } = data;
   const [wide, setWide] = useState(false);
-  const [showHeat, setShowHeat] = useState(true);
+  const [showMarks, setShowMarks] = useState(true);
+  const [legendSeen, setLegendSeen] = useState(true);
   const [focus, setFocus] = useState<Focus | null>(() => {
     if (!openAt) return null;
     const [c, p] = openAt.split(":").map(Number);
@@ -23,17 +35,17 @@ export default function StoryReader({ data, inline, open: openAt }: { data: Read
   });
   const [intent, setIntent] = useState<Intent>(null);
   const [pending, setPending] = useState<Pending | null>(null);
-  const [hl, setHl] = useState<HighlightRange[]>(data.highlights);
+  const [hl, setHl] = useState(data.highlights);
+  const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null);
   const [err, setErr] = useState("");
   const [, start] = useTransition();
-  const articleRef = useRef<HTMLDivElement>(null);
   useEffect(() => setHl(data.highlights), [data.highlights]);
 
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1100px)");
     const on = () => setWide(mq.matches);
     on(); mq.addEventListener("change", on);
-    try { setShowHeat(localStorage.getItem("cs:heat") !== "off"); } catch {}
+    try { setShowMarks(localStorage.getItem("cs:marks") !== "off"); setLegendSeen(localStorage.getItem("cs:legend") === "seen"); } catch {}
     return () => mq.removeEventListener("change", on);
   }, []);
   useEffect(() => {
@@ -41,23 +53,34 @@ export default function StoryReader({ data, inline, open: openAt }: { data: Read
     window.addEventListener("keydown", k);
     return () => window.removeEventListener("keydown", k);
   }, []);
-  // the floating toolbar belongs to a spot in the text; drop it when the page scrolls
+  // the floating toolbar and tooltip belong to a spot in the text; drop them when the page scrolls
   useEffect(() => {
-    if (!pending) return;
-    const drop = () => setPending(null);
+    if (!pending && !tip) return;
+    const drop = () => { setPending(null); setTip(null); };
     window.addEventListener("scroll", drop, { passive: true, once: true });
     return () => window.removeEventListener("scroll", drop);
-  }, [pending]);
+  }, [pending, tip]);
 
-  const byPara = useMemo(() => {
-    const m = new Map<string, { hl: HighlightRange[]; comments: ReaderComment[] }>();
-    const get = (k: string) => m.get(k) || (m.set(k, { hl: [], comments: [] }), m.get(k)!);
-    hl.forEach((h) => get(keyOf(h.c, h.p)).hl.push(h));
-    data.comments.forEach((c) => get(keyOf(c.c, c.p)).comments.push(c));
+  const stats = useMemo(() => sentenceStats(chapters, hl), [chapters, hl]);
+  const popular = useMemo(() => popularOf(stats), [stats]);
+  const statOf = (c: number, p: number, sp: Span) => stats.find((x) => x.c === c && x.p === p && x.start === sp.start && x.end === sp.end);
+  const commentsByPara = useMemo(() => {
+    const m = new Map<string, ReaderComment[]>();
+    data.comments.forEach((x) => { const k = keyOf(x.c, x.p); m.set(k, [...(m.get(k) || []), x]); });
     return m;
-  }, [hl, data.comments]);
+  }, [data.comments]);
 
-  const toggleHeat = () => { const v = !showHeat; setShowHeat(v); try { localStorage.setItem("cs:heat", v ? "on" : "off"); } catch {} };
+  const toggleMarks = () => { const v = !showMarks; setShowMarks(v); try { localStorage.setItem("cs:marks", v ? "on" : "off"); } catch {} };
+  const dismissLegend = () => { setLegendSeen(true); try { localStorage.setItem("cs:legend", "seen"); } catch {} };
+
+  // The sentence a thread is about: the one picked, else the paragraph's most highlighted, else its first.
+  const spanFor = (c: number, p: number, span: Span | null): Span => {
+    if (span) return span;
+    const best = stats.filter((x) => x.c === c && x.p === p).sort((a, b) => b.n - a.n)[0];
+    if (best) return { start: best.start, end: best.end };
+    const [a, b] = sentences(chapters[c].paragraphs[p])[0];
+    return { start: a, end: b };
+  };
 
   // --- selection: select text with a mouse, or tap a sentence on a touch screen -----------------
   const offsetIn = (p: HTMLElement, node: Node, off: number) => {
@@ -74,96 +97,103 @@ export default function StoryReader({ data, inline, open: openAt }: { data: Read
     if (!sel || sel.isCollapsed || !sel.rangeCount) return;
     const r = sel.getRangeAt(0), pa = paraOf(r.startContainer), pb = paraOf(r.endContainer);
     if (!pa || pa !== pb) return; // one paragraph at a time
-    let s = offsetIn(pa, r.startContainer, r.startOffset), e = offsetIn(pa, r.endContainer, r.endOffset);
+    const s = offsetIn(pa, r.startContainer, r.startOffset), e = offsetIn(pa, r.endContainer, r.endOffset);
     const t = pa.textContent || "";
-    while (s < e && /\s/.test(t[s])) s++;
-    while (e > s && /\s/.test(t[e - 1])) e--;
-    if (e - s < 3) return;
+    if (t.slice(s, e).trim().length < 3) return;
     const [c, p] = pa.dataset.k!.split(":").map(Number);
-    setPending({ c, p, start: s, end: e, ...place(r.getBoundingClientRect()) });
-  }, []);
+    const spans = sentencesIn(chapters[c].paragraphs[p], s, e); // a highlight always covers whole sentences
+    setPending({ c, p, spans, ...place(r.getBoundingClientRect()) });
+  }, [chapters]);
 
   function onParaClick(e: React.MouseEvent<HTMLElement>, c: number, p: number, text: string) {
     if (window.getSelection()?.toString()) return; // a drag selection is handled on mouseup
-    const target = e.target as HTMLElement;
     const pos = caretOffset(e.clientX, e.clientY, e.currentTarget);
+    if (pos == null) return;
+    const [a, b] = sentenceAt(text, pos), span = { start: a, end: b };
+    const marked = (e.target as HTMLElement).closest("[data-n]");
     const touch = (e.nativeEvent as PointerEvent).pointerType === "touch" || window.matchMedia("(hover: none)").matches;
-    if (target.closest(".hx")) {
-      // tapping a highlighted stretch opens its conversation
-      // open on the highlighted stretch that was tapped
-      const hit = pos == null ? null : hl.filter((h) => h.c === c && h.p === p && h.start != null && pos >= h.start && pos <= h.end!).sort((a, b) => b.n - a.n)[0];
-      openThread(c, p, hit ? { start: hit.start!, end: hit.end! } : null);
-      return;
-    }
-    if (touch && pos != null) {
-      const [s, en] = sentenceAt(text, pos);
-      const rect = rangeRect(e.currentTarget, s, en);
-      if (rect) setPending({ c, p, start: s, end: en, ...place(rect) });
+    const here = focus && focus.c === c && focus.p === p;
+    if (marked || here) { openThread(c, p, span, here ? intent : null); return; } // a marked sentence, or switching sentence in an open thread
+    if (touch) {
+      const rect = rangeRect(e.currentTarget, a, b);
+      if (rect) setPending({ c, p, spans: [span], ...place(rect) });
     }
   }
 
-  function openThread(c: number, p: number, span: Span, why: Intent = null) {
-    setPending(null);
+  function openThread(c: number, p: number, span: Span | null, why: Intent = null) {
+    setPending(null); setTip(null);
     window.getSelection()?.removeAllRanges();
     setIntent(why);
-    setFocus({ c, p, span });
+    setFocus({ c, p, span: spanFor(c, p, span) });
   }
 
-  function highlight(c: number, p: number, span: Span, on: boolean) {
+  function highlight(c: number, p: number, spans: Span[], on: boolean) {
     setErr("");
     const before = hl;
-    setHl((list) => {
-      const same = (h: HighlightRange) => h.c === c && h.p === p && h.start === (span?.start ?? null) && h.end === (span?.end ?? null);
-      const hit = list.find(same);
-      if (on) return hit ? list.map((h) => (same(h) ? { ...h, n: h.n + (h.mine ? 0 : 1), mine: true } : h)) : [...list, { c, p, start: span?.start ?? null, end: span?.end ?? null, n: 1, mine: true }];
-      return list.map((h) => (same(h) && h.mine ? { ...h, n: h.n - 1, mine: false } : h)).filter((h) => h.n > 0);
-    });
+    setHl((list) => applyHighlight(list, c, p, spans, on));
     const text = chapters[c].paragraphs[p];
     start(async () => {
-      try { await setHighlight(storyId, { chapter: c, paragraph: p }, on, span ? { ...span, quote: text.slice(span.start, span.end) } : null); }
+      try { await setHighlight(storyId, { chapter: c, paragraph: p }, on, spans.map((sp) => ({ ...sp, quote: text.slice(sp.start, sp.end) }))); }
       catch (x) { setHl(before); setErr((x as Error).message); }
     });
   }
 
-  // --- story-level summary ------------------------------------------------------------------------
-  const top = useMemo(() => [...hl].sort((a, b) => b.n - a.n).slice(0, 3), [hl]);
-  const kinds = useMemo(() => countKinds(data.comments.filter((c) => !c.parent_id)), [data.comments]);
+  function onHover(e: React.MouseEvent) {
+    const el = (e.target as HTMLElement).closest("[data-n]") as HTMLElement | null;
+    if (!el || window.matchMedia("(hover: none)").matches) { if (tip) setTip(null); return; }
+    setTip({ x: e.clientX, y: e.clientY - 14, text: countLine(Number(el.dataset.n), el.dataset.mine === "1") });
+  }
+
+  const goTo = (c: number, p: number, span: Span | null, why: Intent = null) => {
+    document.getElementById(`p-${c}-${p}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    openThread(c, p, span, why);
+  };
+
+  // --- end of story --------------------------------------------------------------------------------
+  const top = useMemo(() => [...stats].filter((x) => x.n >= 2).sort((a, b) => b.n - a.n).slice(0, 3), [stats]);
+  const kinds = useMemo(() => countKinds(data.comments.filter((x) => !x.parent_id)), [data.comments]);
+  const [mc, mp] = mainKey ? mainKey.split(":").map(Number) : [0, 0];
 
   const threadFor = (c: number, p: number) => {
-    const k = keyOf(c, p), a = byPara.get(k) || { hl: [], comments: [] };
+    const k = keyOf(c, p), span = spanFor(c, p, focus!.span), st = statOf(c, p, span);
     return (
-      <Thread key={`${k}:${focus?.span?.start ?? "p"}`} storyId={storyId} c={c} p={p} chapterTitle={chapters[c].title}
-        text={chapters[c].paragraphs[p]} span={focus?.span ?? null} hl={a.hl} comments={a.comments} intent={intent}
-        canNote={data.canNote} relatedCount={k === mainKey ? data.related.length : 0}
-        onHighlight={(span, on) => highlight(c, p, span, on)} onClose={() => setFocus(null)} />
+      <Thread key={`${k}:${span.start}`} storyId={storyId} c={c} p={p} chapterTitle={chapters[c].title}
+        text={chapters[c].paragraphs[p]} span={span} n={st?.n || 0} mine={!!st?.mine} comments={commentsByPara.get(k) || []} intent={intent}
+        canNote={data.canNote} relatedCount={k === mainKey ? data.related.length : 0} canSwitch={sentences(chapters[c].paragraphs[p]).length > 1}
+        onHighlight={(on) => highlight(c, p, [span], on)} onClose={() => setFocus(null)} />
     );
   };
 
   const sheet = !inline && !wide && focus;
+  const anyMarks = popular.length > 0 || stats.some((x) => x.mine);
 
   return (
-    <div className={`reader${inline ? " inline" : ""}${showHeat ? "" : " noheat"}${focus ? " has-focus" : ""}`}>
+    <div className={`reader${inline ? " inline" : ""}${showMarks ? "" : " nomarks"}${focus ? " has-focus" : ""}`}>
       <div className="readbar">
-        <span>Select a sentence to highlight it or respond.</span>
-        <button className="heatbtn" aria-pressed={showHeat} onClick={toggleHeat}><i aria-hidden />Readers&apos; highlights {showHeat ? "on" : "off"}</button>
+        {!legendSeen && popular.length > 0 ? (
+          <p className="legend">
+            <span><u className="key-pop">Dotted lines</u> show what many readers highlighted. <mark className="key-mine">Filled</mark> ones are yours. Select any sentence to highlight it or respond.</span>
+            <button className="link sm" onClick={dismissLegend}>Got it</button>
+          </p>
+        ) : <span>Select a sentence to highlight it or respond.</span>}
+        {anyMarks && <button className="link sm marksbtn" onClick={toggleMarks}>{showMarks ? "Hide highlights" : "Show highlights"}</button>}
       </div>
-      <div className="rtext" ref={articleRef} onMouseUp={onMouseUp}>
+      <div className="rtext" onMouseUp={onMouseUp} onMouseMove={onHover} onMouseLeave={() => setTip(null)}>
         {chapters.map((ch, c) => (
           <section key={c}>
             {chapters.length > 1 && (
               <div className="row"><h2 className="chap"><em>{ROM[c] || c + 1}</em>{ch.title}</h2><div className="rail" /></div>
             )}
             {ch.paragraphs.map((text, p) => {
-              const k = keyOf(c, p), a = byPara.get(k), count = a?.comments.length || 0;
+              const k = keyOf(c, p), count = commentsByPara.get(k)?.length || 0;
               const isFocus = focus?.c === c && focus?.p === p;
-              const pend = pending && pending.c === c && pending.p === p ? pending : null;
+              const pend = pending && pending.c === c && pending.p === p ? pending.spans : null;
               return (
                 <div className={`row${isFocus ? " focus" : ""}${k === mainKey ? " pullrow" : ""}`} key={p} id={`p-${c}-${p}`}>
                   <div className="cell">
                     <p data-k={k} className={k === mainKey ? "pull" : undefined} onClick={(e) => onParaClick(e, c, p, text)}>
-                      <Marked text={text} ranges={a?.hl || []} pending={pend} focus={isFocus ? focus!.span : null} />
-                      {count > 0 && !wide && !inline && <button className="ibub" aria-label={`${count} comments`} onClick={(e) => { e.stopPropagation(); openThread(c, p, null); }}><Bubble /> {count}</button>}
-                      {count > 0 && inline && !isFocus && <button className="ibub" aria-label={`${count} comments`} onClick={(e) => { e.stopPropagation(); openThread(c, p, null); }}><Bubble /> {count}</button>}
+                      <Marked text={text} stats={stats.filter((x) => x.c === c && x.p === p)} popular={popular} pending={pend} focus={isFocus ? spanFor(c, p, focus!.span) : null} />
+                      {count > 0 && (!wide || inline) && !(inline && isFocus) && <button className="ibub" aria-label={`${count} comments`} onClick={(e) => { e.stopPropagation(); openThread(c, p, null); }}><Bubble /> {count}</button>}
                     </p>
                     {inline && isFocus && <div className="inthread">{threadFor(c, p)}</div>}
                   </div>
@@ -180,15 +210,16 @@ export default function StoryReader({ data, inline, open: openAt }: { data: Read
         ))}
       </div>
 
+      {tip && !pending && <div className="hltip" style={{ left: tip.x, top: tip.y }} role="tooltip">{tip.text}</div>}
+
       {pending && (
         <div className={`seltool${pending.below ? " below" : ""}`} style={{ left: pending.x, top: pending.y }} role="toolbar" aria-label="Respond to this sentence" onMouseDown={(e) => e.preventDefault()}>
           {(() => {
-            const span = { start: pending.start, end: pending.end };
-            const mine = hl.some((h) => h.c === pending.c && h.p === pending.p && h.mine && h.start === span.start && h.end === span.end);
+            const mine = pending.spans.every((sp) => statOf(pending.c, pending.p, sp)?.mine);
             return <>
-              <button onClick={() => { highlight(pending.c, pending.p, span, !mine); setPending(null); window.getSelection()?.removeAllRanges(); }}><Pen />{mine ? "Remove highlight" : "Highlight"}</button>
-              <button onClick={() => openThread(pending.c, pending.p, span, "comment")}><Bubble />Comment</button>
-              {data.canNote && <button onClick={() => openThread(pending.c, pending.p, span, "note")}>This shaped my thinking</button>}
+              <button onClick={() => { highlight(pending.c, pending.p, pending.spans, !mine); setPending(null); window.getSelection()?.removeAllRanges(); }}><Pen />{mine ? "Remove highlight" : "Highlight"}</button>
+              <button onClick={() => openThread(pending.c, pending.p, pending.spans[0], "comment")}><Bubble />Comment</button>
+              {data.canNote && <button onClick={() => openThread(pending.c, pending.p, pending.spans[0], "note")}>This shaped my thinking</button>}
             </>;
           })()}
         </div>
@@ -202,55 +233,69 @@ export default function StoryReader({ data, inline, open: openAt }: { data: Read
       )}
       {err && <p className="err">{err}</p>}
 
-      <section className="noticing" aria-labelledby="noticing-h">
-        <h2 id="noticing-h">What readers are noticing</h2>
-        {top.length === 0 ? <p className="note">No highlights yet. Select a sentence that stays with you.</p> : (
+      <div className="endmark" aria-hidden><span /></div>
+
+      <section className="endsec writerblock" aria-label="About the writer">
+        <span className="wav" style={{ background: `hsl(${hueOf(writer.name)} 32% 86%)`, color: `hsl(${hueOf(writer.name)} 35% 26%)` }} aria-hidden>{initialsOf(writer.name)}</span>
+        <div>
+          <p className="wname">{writer.href ? <Link href={writer.href}>{writer.name}</Link> : writer.name}{writer.example && <span className="example">Example</span>}</p>
+          {writer.desc && <p className="wdesc">{writer.desc}</p>}
+          {writer.bio && <p className="wbio">{writer.bio}</p>}
+          <div className="wact">
+            <button className="btn sm" onClick={() => goTo(mc, mp, null, data.canNote ? "note" : "comment")}>{data.canNote ? "This shaped my thinking" : "Respond to this story"}</button>
+            <Link className="link" href={`/write?from=${storyId}`}>Tell your own version</Link>
+          </div>
+          {more.length > 0 && (
+            <p className="wmore">More from this writer: {more.slice(0, 2).map((m, i) => <span key={m.id}>{i > 0 && " · "}<Link href={`/story/${m.id}`}>{m.title}</Link></span>)}</p>
+          )}
+        </div>
+      </section>
+
+      <section className="endsec" aria-labelledby="noticed-h">
+        <h2 id="noticed-h">What readers noticed</h2>
+        {top.length === 0 ? <p className="note">Nothing yet. Select a sentence that stays with you.</p> : (
           <ol className="tophl">
             {top.map((h, i) => {
-              const t = chapters[h.c]?.paragraphs[h.p] || "";
-              const q = h.start != null ? t.slice(h.start, h.end!) : t;
+              const q = chapters[h.c].paragraphs[h.p].slice(h.start, h.end);
               return (
                 <li key={i}>
-                  <blockquote>{q.length > 220 ? q.slice(0, 217) + "..." : q}</blockquote>
-                  <div className="meta"><span>{h.n} {h.n === 1 ? "reader" : "readers"} highlighted this</span>
-                    <button className="link" onClick={() => { document.getElementById(`p-${h.c}-${h.p}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); openThread(h.c, h.p, h.start != null ? { start: h.start, end: h.end! } : null); }}>Go to passage</button></div>
+                  <a href={`#p-${h.c}-${h.p}`} onClick={(e) => { e.preventDefault(); goTo(h.c, h.p, { start: h.start, end: h.end }); }}>{q}</a>
+                  <span className="cnt">{countLine(h.n, h.mine)}</span>
                 </li>
               );
             })}
           </ol>
         )}
-        {kinds.total > 0 && <p className="kinds">Readers responded with {kindSummary(kinds)}.</p>}
+        {kinds.total >= 5 && <p className="kinds">Readers responded with {kindSummary(kinds)}.</p>}
         {/* TODO: cluster comments into themes with AI once there is real reader volume (not built yet on purpose). */}
       </section>
+
+      <RelatedStories related={data.related} />
     </div>
   );
 }
 
-// --- the text of one paragraph, with reader highlights layered on in three strengths --------------
-function Marked({ text, ranges, pending, focus }: { text: string; ranges: HighlightRange[]; pending: { start: number; end: number } | null; focus: Span }) {
-  const cuts = new Set([0, text.length]);
-  const rs = ranges.map((r) => ({ s: r.start ?? 0, e: r.end ?? text.length, n: r.n, mine: r.mine }));
-  rs.forEach((r) => { cuts.add(r.s); cuts.add(r.e); });
-  if (pending) { cuts.add(pending.start); cuts.add(pending.end); }
-  if (focus) { cuts.add(focus.start); cuts.add(focus.end); }
-  const pts = [...cuts].filter((x) => x >= 0 && x <= text.length).sort((a, b) => a - b);
+// --- one paragraph's text: only popular sentences and your own get a mark --------------------------
+function Marked({ text, stats, popular, pending, focus }: { text: string; stats: SentenceStat[]; popular: SentenceStat[]; pending: Span[] | null; focus: Span | null }) {
   const out: React.ReactNode[] = [];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const a = pts[i], b = pts[i + 1];
-    if (a === b) continue;
-    let n = 0, mine = false;
-    rs.forEach((r) => { if (r.s <= a && r.e >= b) { n += r.n; mine = mine || r.mine; } });
-    const step = heatStep(n), pend = pending && pending.start <= a && pending.end >= b, foc = focus && focus.start <= a && focus.end >= b;
-    const cls = [step ? `hx h${step}` : "", mine ? "mine" : "", pend ? "pend" : "", foc ? "foc" : ""].filter(Boolean).join(" ");
-    out.push(cls ? <span key={a} className={cls}>{text.slice(a, b)}</span> : text.slice(a, b));
+  let at = 0;
+  for (const [a, b] of sentences(text)) {
+    if (a > at) out.push(text.slice(at, a));
+    const st = stats.find((x) => x.start === a && x.end === b);
+    const pop = !!st && popular.some((x) => x.c === st.c && x.p === st.p && x.start === a);
+    const pend = pending?.some((x) => x.start === a && x.end === b), foc = focus && focus.start === a && focus.end === b;
+    const cls = [pop ? "pop" : "", st?.mine ? "mine" : "", pend ? "pend" : "", foc ? "foc" : ""].filter(Boolean).join(" ");
+    out.push(cls ? <span key={a} className={cls} data-n={pop || st?.mine ? st!.n : undefined} data-mine={st?.mine ? "1" : undefined}>{text.slice(a, b)}</span> : text.slice(a, b));
+    at = b;
   }
+  if (at < text.length) out.push(text.slice(at));
   return <>{out}</>;
 }
 
 // --- one paragraph's conversation -----------------------------------------------------------------
-function Thread({ storyId, c, p, chapterTitle, text, span, hl, comments, intent, canNote, relatedCount, onHighlight, onClose }: {
-  storyId: string; c: number; p: number; chapterTitle: string; text: string; span: Span; hl: HighlightRange[]; comments: ReaderComment[];
-  intent: Intent; canNote: boolean; relatedCount: number; onHighlight: (span: Span, on: boolean) => void; onClose: () => void;
+function Thread({ storyId, c, p, chapterTitle, text, span, n, mine, comments, intent, canNote, relatedCount, canSwitch, onHighlight, onClose }: {
+  storyId: string; c: number; p: number; chapterTitle: string; text: string; span: Span; n: number; mine: boolean; comments: ReaderComment[];
+  intent: Intent; canNote: boolean; relatedCount: number; canSwitch: boolean; onHighlight: (on: boolean) => void; onClose: () => void;
 }) {
   const [body, setBody] = useState("");
   const [kind, setKind] = useState<Kind | null>(null);
@@ -262,10 +307,7 @@ function Thread({ storyId, c, p, chapterTitle, text, span, hl, comments, intent,
   const box = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { if (intent === "comment") box.current?.focus({ preventScroll: true }); }, [intent]);
 
-  const quote = span ? text.slice(span.start, span.end) : text;
-  const here = hl.filter((h) => (span ? h.start === span.start && h.end === span.end : h.start == null));
-  const n = here.reduce((a, h) => a + h.n, 0), mine = here.some((h) => h.mine);
-  const paraN = hl.reduce((a, h) => a + h.n, 0);
+  const quote = text.slice(span.start, span.end);
   const top = comments.filter((x) => !x.parent_id);
   const kids = (id: string) => comments.filter((x) => x.parent_id === id);
   const kinds = countKinds(top);
@@ -275,7 +317,7 @@ function Thread({ storyId, c, p, chapterTitle, text, span, hl, comments, intent,
     const v = body; setErr("");
     start(async () => {
       try {
-        await postComment(storyId, v, replyTo?.id ?? null, { chapter: c, paragraph: p }, !replyTo && span ? { ...span, quote } : null, replyTo ? null : kind);
+        await postComment(storyId, v, replyTo?.id ?? null, { chapter: c, paragraph: p }, !replyTo ? { ...span, quote } : null, replyTo ? null : kind);
         setBody(""); setReplyTo(null); setKind(null);
       } catch (x) { setErr((x as Error).message); }
     });
@@ -303,9 +345,10 @@ function Thread({ storyId, c, p, chapterTitle, text, span, hl, comments, intent,
       </div>
       <blockquote className="th-quote">{quote.length > 320 ? quote.slice(0, 317) + "..." : quote}</blockquote>
       <div className="th-hl">
-        <button className={`hlbtn2${mine ? " on" : ""}`} aria-pressed={mine} onClick={() => onHighlight(span, !mine)}><Pen />{mine ? "Highlighted" : "Highlight"}</button>
-        <span className="note">{n > 0 ? `${n} ${n === 1 ? "reader" : "readers"} highlighted ${span ? "this sentence" : "this passage"}` : paraN > 0 ? `${paraN} ${paraN === 1 ? "highlight" : "highlights"} in this passage` : "No highlights yet"}</span>
+        <button className={`hlbtn2${mine ? " on" : ""}`} aria-pressed={mine} onClick={() => onHighlight(!mine)}><Pen />{mine ? "Highlighted" : "Highlight"}</button>
+        <span className="cnt">{countLine(n, mine)}</span>
       </div>
+      <p className="th-sub">{mine ? "Saved to your highlights. Others see only the count." : "Highlights are saved to your profile. Others see only the count."}{canSwitch && " Click another sentence in this paragraph to switch."}</p>
       {kinds.total > 0 && <p className="th-kinds">{kindSummary(kinds)}</p>}
       {top.length === 0 ? <p className="note empty">No one has commented here yet. Start the conversation.</p>
         : <ul className="cms">{top.map((x) => <Row key={x.id} x={x} depth={0} />)}</ul>}
@@ -314,7 +357,7 @@ function Thread({ storyId, c, p, chapterTitle, text, span, hl, comments, intent,
           : <div className="kinds-pick" role="group" aria-label="Kind of response (optional)">
               {(Object.keys(KIND_LABEL) as Kind[]).map((k) => <button type="button" key={k} aria-pressed={kind === k} onClick={() => setKind(kind === k ? null : k)}>{k === "same" ? "Same here" : k === "question" ? "Question" : "Different view"}</button>)}
             </div>}
-        <textarea ref={box} rows={2} value={body} onChange={(e) => setBody(e.target.value)} placeholder={replyTo ? "Write a reply" : span ? "Respond to this sentence" : "Add to the conversation"} aria-label="Comment" />
+        <textarea ref={box} rows={2} value={body} onChange={(e) => setBody(e.target.value)} placeholder={replyTo ? "Write a reply" : "Respond to this sentence"} aria-label="Comment" />
         <div className="reply-go"><button className="btn sm" disabled={pending || !body.trim()}>{replyTo ? "Reply" : "Post"}</button></div>
       </form>
       {canNote && (
@@ -323,7 +366,7 @@ function Thread({ storyId, c, p, chapterTitle, text, span, hl, comments, intent,
             <>
               <button className="link" aria-expanded={noteOpen} onClick={() => setNoteOpen(!noteOpen)}>This shaped my thinking <span className="note">· private to the writer</span></button>
               {noteOpen && (
-                <form onSubmit={(e) => { e.preventDefault(); start(async () => { try { await sendNote(storyId, (span ? `"${quote}"\n\n` : "") + note, q, { chapter: c, paragraph: p }); setSent(true); } catch (x) { setErr((x as Error).message); } }); }}>
+                <form onSubmit={(e) => { e.preventDefault(); start(async () => { try { await sendNote(storyId, `"${quote}"\n\n` + note, q, { chapter: c, paragraph: p }); setSent(true); } catch (x) { setErr((x as Error).message); } }); }}>
                   <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="What it changed for you (optional)" aria-label="Private note" />
                   <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="A question for the writer (optional, no referral requests)" aria-label="Question for the writer" />
                   <button className="btn sm" disabled={pending}>Send privately</button>
@@ -333,7 +376,7 @@ function Thread({ storyId, c, p, chapterTitle, text, span, hl, comments, intent,
           )}
         </div>
       )}
-      {relatedCount > 0 && <a className="link th-rel" href="#related" onClick={onClose}>{relatedCount} related {relatedCount === 1 ? "story" : "stories"} from people who faced this moment ↓</a>}
+      {relatedCount > 0 && <a className="link th-rel" href="#related" onClick={onClose}>{relatedCount} {relatedCount === 1 ? "story" : "stories"} from others who faced this moment ↓</a>}
       {err && <p className="err">{err}</p>}
     </div>
   );

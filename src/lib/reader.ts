@@ -46,5 +46,59 @@ export function hueOf(s: string) {
   return h;
 }
 
-// 3 steps of highlight strength (no counts are shown in the text itself)
-export const heatStep = (n: number) => (n <= 0 ? 0 : n <= 2 ? 1 : n <= 6 ? 2 : 3);
+// --- highlights, counted per sentence -------------------------------------------------------------
+// A highlight row covers a sentence (or, for older rows, a whole paragraph: start = null). Every count the reader
+// sees is per sentence: the readers whose highlights overlap it.
+export type SentenceStat = { c: number; p: number; start: number; end: number; n: number; mine: boolean };
+export const POPULAR_MIN = 3; // readers
+export const POPULAR_TOP = 3; // sentences per story
+
+const overlaps = (h: HighlightRange, a: number, b: number) => h.start == null || (h.start < b && h.end! > a);
+
+export function sentenceStats(chapters: Chapter[], hl: HighlightRange[]): SentenceStat[] {
+  const byPara = new Map<string, HighlightRange[]>();
+  hl.forEach((h) => { const k = keyOf(h.c, h.p); byPara.set(k, [...(byPara.get(k) || []), h]); });
+  const out: SentenceStat[] = [];
+  byPara.forEach((list, k) => {
+    const [c, p] = k.split(":").map(Number);
+    const text = chapters[c]?.paragraphs[p];
+    if (text == null) return;
+    for (const [a, b] of sentences(text)) {
+      const on = list.filter((h) => overlaps(h, a, b));
+      const n = on.reduce((x, h) => x + h.n, 0);
+      if (n > 0) out.push({ c, p, start: a, end: b, n, mine: on.some((h) => h.mine) });
+    }
+  });
+  return out;
+}
+
+// The few sentences many readers marked. Only these get a mark in the text, so the page stays mostly clean.
+export function popularOf(stats: SentenceStat[]): SentenceStat[] {
+  return stats.filter((s) => s.n >= POPULAR_MIN).sort((a, b) => b.n - a.n || a.c - b.c || a.p - b.p || a.start - b.start).slice(0, POPULAR_TOP);
+}
+
+export function countLine(n: number, mine: boolean) {
+  if (mine) return n <= 1 ? "You highlighted this" : `You and ${n - 1} ${n - 1 === 1 ? "other" : "others"} highlighted this`;
+  return n === 0 ? "No one has highlighted this yet" : `${n} ${n === 1 ? "reader" : "readers"} highlighted this`;
+}
+
+// Optimistic update: add or remove the reader's own highlight on these sentences.
+export function applyHighlight(hl: HighlightRange[], c: number, p: number, spans: { start: number; end: number }[], on: boolean): HighlightRange[] {
+  let list = hl;
+  for (const sp of spans) {
+    if (on) {
+      const same = list.find((h) => h.c === c && h.p === p && h.start === sp.start && h.end === sp.end);
+      if (same?.mine) continue;
+      list = same ? list.map((h) => (h === same ? { ...h, n: h.n + 1, mine: true } : h)) : [...list, { c, p, start: sp.start, end: sp.end, n: 1, mine: true }];
+    } else {
+      list = list.map((h) => (h.c === c && h.p === p && h.mine && overlaps(h, sp.start, sp.end) ? { ...h, n: h.n - 1, mine: false } : h)).filter((h) => h.n > 0);
+    }
+  }
+  return list;
+}
+
+// Sentences touched by a selection [s, e).
+export function sentencesIn(text: string, s: number, e: number): { start: number; end: number }[] {
+  const all = sentences(text).filter(([a, b]) => a < e && b > s);
+  return (all.length ? all : sentences(text).filter(([a, b]) => s >= a && s <= b)).map(([start, end]) => ({ start, end }));
+}
