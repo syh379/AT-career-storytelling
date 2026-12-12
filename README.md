@@ -37,6 +37,8 @@ This is a functional prototype, not a production system. It has not been securit
 | Story database with privacy rules and seed data | Built, rules tested against local Postgres |
 | Explore: search and theme tags | Built (keyword search on title and subtitle) |
 | Read a story in chapters with its highlighted passage | Built |
-| Comments on a passage, related stories, private notes, saving | Next |
-| Tell your own story (prompts, voice, AI draft, approve, publish) | Next |
-| Writer profile and impact view | Next |
+| Comments and replies on a passage, related stories, private notes, saving | Built, not yet tested against a live Supabase project |
+| Tell your own story (three prompts, browser voice input, AI draft, edit, publish) | Built, not yet tested against a live Supabase project |
+| Writer profile, published list, private impact view, visibility, unpublish | Built, not yet tested against a live Supabase project |
+
+AI drafting uses Claude Opus 5.5 with structured output and server-side refusal fallback. It runs only on the server, uses only the teller's answers, and nothing publishes until the teller approves the edited draft.

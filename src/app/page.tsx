@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { THEMES, type FeedStory } from "@/lib/types";
+import Nav from "@/components/Nav";
 
 const FEATURED_FIRST = 4;
 
@@ -24,8 +25,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
 
   return (
     <main>
-      <div className="topbar"><span className="lbl">Explore</span><form action="/signout" method="post"><button className="btn line" style={{ minHeight: 34 }}>Sign out</button></form></div>
-      <h1 className="ask">What are you deciding?</h1>
+            <h1 className="ask">What are you deciding?</h1>
       <form className="search" action="/">
         <input name="q" defaultValue={q} placeholder="Software engineering, product, or research?" aria-label="Search stories" />
         {tag && <input type="hidden" name="tag" value={tag} />}
@@ -46,6 +46,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
           <div className="tags">{s.tags.map((t) => <span key={t}>#{t}</span>)}</div>
         </Link>
       ))}
+      <Nav active="explore" />
     </main>
   );
 }
