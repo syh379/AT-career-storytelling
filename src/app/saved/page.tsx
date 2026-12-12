@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { requireProfile } from "@/lib/profile";
 import type { FeedStory } from "@/lib/types";
 import { bylineOf } from "@/lib/story";
 import Nav from "@/components/Nav";
 
 export default async function Saved() {
-  const supabase = await createClient();
+  const { supabase } = await requireProfile();
   const { data: saves } = await supabase.from("saves").select("story_id, created_at").order("created_at", { ascending: false });
   const ids = (saves || []).map((s) => s.story_id);
   const { data } = ids.length ? await supabase.from("story_feed").select("*").in("id", ids) : { data: [] };

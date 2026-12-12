@@ -1,4 +1,4 @@
-const crypto=require('crypto'),fs=require('fs');const X=require('./examples.js');
+const crypto=require('crypto'),fs=require('fs');const A=require('./examples.js'),B=require('./examples2.js');const X={people:{...A.people,...B.people},stories:[...A.stories,...B.stories],comments:[...A.comments,...B.comments],replies:[...A.replies,...B.replies]};
 const uuid=s=>{const h=crypto.createHash('md5').update('career-stories:'+s).digest('hex');return `${h.slice(0,8)}-${h.slice(8,12)}-4${h.slice(13,16)}-a${h.slice(17,20)}-${h.slice(20,32)}`};
 const q=v=>v==null?'null':"'"+String(v).replace(/'/g,"''")+"'";
 const sa=k=>JSON.stringify({key:k,...X.people[k],example:true});

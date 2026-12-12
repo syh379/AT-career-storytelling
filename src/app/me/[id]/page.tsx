@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { requireProfile } from "@/lib/profile";
 import { ago } from "@/lib/story";
 import { setVisibility, unpublish } from "@/lib/actions";
 import Nav from "@/components/Nav";
@@ -8,7 +8,7 @@ import Nav from "@/components/Nav";
 // The writer's private view of one story. RLS returns the row only to its author, and notes only to sender or author.
 export default async function Impact({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const supabase = await createClient();
+  const { supabase } = await requireProfile();
   const { data: s } = await supabase.from("stories").select("*").eq("id", id).maybeSingle();
   if (!s) notFound();
   const [{ data: notes }, { count }] = await Promise.all([

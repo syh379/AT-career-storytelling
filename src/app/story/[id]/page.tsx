@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { requireProfile } from "@/lib/profile";
 import type { FeedStory } from "@/lib/types";
 import { ago, bylineOf, highlightText } from "@/lib/story";
 import Passage, { type CommentRow, type RelatedRow } from "@/components/Passage";
@@ -12,8 +12,7 @@ const ROM = ["I", "II", "III", "IV", "V", "VI"];
 export default async function Story({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string }> }) {
   const { id } = await params;
   const { from } = await searchParams;
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const { supabase, user } = await requireProfile();
   const { data } = await supabase.from("story_feed").select("*").eq("id", id).maybeSingle();
   if (!data) notFound();
   const s = data as FeedStory;
@@ -31,7 +30,7 @@ export default async function Story({ params, searchParams }: { params: Promise<
   const comments: CommentRow[] = ((cm || []) as unknown as CommentDb[]).map((c) => ({
     id: c.id, parent_id: c.parent_id, body: c.body, when: ago(c.created_at),
     who: desc(c.profiles) || c.seed_author?.description || "A reader",
-    mine: c.author_id === user?.id, example: !!c.seed_author?.example,
+    mine: c.author_id === user.id, example: !!c.seed_author?.example,
   }));
 
   // related: same shared moment, or linked to/from this story

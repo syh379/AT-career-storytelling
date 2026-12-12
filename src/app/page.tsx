@@ -1,23 +1,17 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { requireProfile } from "@/lib/profile";
 import { THEMES, type FeedStory } from "@/lib/types";
 import Nav from "@/components/Nav";
 
-const FEATURED_FIRST = 4;
-
 export default async function Explore({ searchParams }: { searchParams: Promise<{ q?: string; tag?: string }> }) {
   const { q = "", tag = "" } = await searchParams;
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  const { data: profile } = await supabase.from("profiles").select("id").eq("id", user!.id).maybeSingle();
-  if (!profile) redirect("/welcome");
+  const { supabase } = await requireProfile();
 
-  let query = supabase.from("story_feed").select("*").order("created_at", { ascending: false }).limit(50);
+  let query = supabase.from("story_feed").select("*").order("created_at", { ascending: false }).limit(100);
   if (tag) query = query.contains("tags", [tag]);
   if (q.trim()) {
     const term = q.trim().replace(/[%,()]/g, " ");
-    query = query.or(`title.ilike.%${term}%,dek.ilike.%${term}%`);
+    query = query.or(`title.ilike.%${term}%,dek.ilike.%${term}%,author_description.ilike.%${term}%,author_affiliation.ilike.%${term}%`);
   }
   const { data: stories, error } = await query;
   const list = (stories || []) as FeedStory[];
@@ -35,11 +29,11 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
           <Link key={t} href={t === tag ? "/" : `/?tag=${encodeURIComponent(t)}`} aria-current={t === tag}>{t}</Link>
         ))}
       </nav>
-      <div className="listhd"><span className="lbl">{heading}</span>{(q || tag) && <Link href="/" className="lbl">Clear</Link>}</div>
+      <div className="listhd"><span className="lbl">{heading}{list.length > 0 && <span className="count"> · {list.length}</span>}</span>{(q || tag) && <Link href="/" className="lbl">Clear</Link>}</div>
       {error && <p className="err">Stories could not load: {error.message}</p>}
       {list.length === 0 && !error && <p className="note">Nothing here yet.</p>}
       <div className="grid">
-      {list.slice(0, q || tag ? 50 : FEATURED_FIRST * 6).map((s) => (
+      {list.map((s) => (
         <Link key={s.id} href={`/story/${s.id}`} className="entry">
           <div className="byline"><b>{s.author_name || s.author_description}{s.is_seed && s.seed_author_key !== "teller" && <span className="example">Example</span>}</b>{s.author_name ? s.author_description : s.author_affiliation}</div>
           <div className="t">{s.title}</div>

@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/server";
+import { requireProfile } from "@/lib/profile";
 import Nav from "@/components/Nav";
 
 export default async function Published() {
-  const supabase = await createClient();
+  const { supabase } = await requireProfile();
   const { data } = await supabase.from("stories").select("id, title, dek, visibility, created_at").order("created_at", { ascending: false });
   return (
     <main>
