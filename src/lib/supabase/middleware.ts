@@ -21,7 +21,9 @@ export async function updateSession(request: NextRequest) {
   );
 
   const { data: { user } } = await supabase.auth.getUser();
-  const isPublic = PUBLIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p));
+  const path = request.nextUrl.pathname;
+  // /dev holds fixture-only previews and exists only under `next dev`
+  const isPublic = PUBLIC_PATHS.some((p) => path.startsWith(p)) || (process.env.NODE_ENV === "development" && path.startsWith("/dev/"));
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";

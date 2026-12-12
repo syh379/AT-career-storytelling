@@ -13,13 +13,22 @@ async function me() {
 }
 
 type Anchor = { chapter: number; paragraph: number };
+type Span = { start: number; end: number; quote: string } | null;
 const anchorOf = (a: Anchor) => ({ chapter: Math.max(0, Math.floor(a.chapter)), paragraph: Math.max(0, Math.floor(a.paragraph)) });
+const spanOf = (s: Span) =>
+  s && s.end > s.start && s.start >= 0
+    ? { start_offset: Math.floor(s.start), end_offset: Math.floor(s.end), quote: s.quote.trim().slice(0, 600) || null }
+    : { start_offset: null, end_offset: null };
+const KINDS = ["same", "question", "different"];
 
-export async function postComment(storyId: string, body: string, parentId: string | null, at: Anchor) {
+export async function postComment(storyId: string, body: string, parentId: string | null, at: Anchor, span: Span = null, kind: string | null = null) {
   const { supabase, uid } = await me();
   const text = body.trim().slice(0, 2000);
   if (!text) return;
-  const { error } = await supabase.from("comments").insert({ story_id: storyId, author_id: uid, body: text, parent_id: parentId, ...anchorOf(at) });
+  const { error } = await supabase.from("comments").insert({
+    story_id: storyId, author_id: uid, body: text, parent_id: parentId, ...anchorOf(at),
+    ...(parentId ? {} : spanOf(span)), kind: !parentId && kind && KINDS.includes(kind) ? kind : null,
+  });
   if (error) throw new Error(error.message);
   revalidatePath(`/story/${storyId}`);
 }
@@ -30,12 +39,17 @@ export async function sendNote(storyId: string, body: string, question: string, 
   if (error) throw new Error(error.message);
 }
 
-export async function setHighlight(storyId: string, at: Anchor, on: boolean) {
+// Highlight a sentence (span) or a whole paragraph (no span); on = false removes it.
+export async function setHighlight(storyId: string, at: Anchor, on: boolean, span: Span = null) {
   const { supabase, uid } = await me();
-  const a = anchorOf(at);
-  const { error } = on
-    ? await supabase.from("highlights").insert({ story_id: storyId, user_id: uid, ...a })
-    : await supabase.from("highlights").delete().eq("story_id", storyId).eq("user_id", uid).eq("chapter", a.chapter).eq("paragraph", a.paragraph);
+  const a = anchorOf(at), r = spanOf(span);
+  let error;
+  if (on) ({ error } = await supabase.from("highlights").insert({ story_id: storyId, user_id: uid, ...a, ...r }));
+  else {
+    let del = supabase.from("highlights").delete().eq("story_id", storyId).eq("user_id", uid).eq("chapter", a.chapter).eq("paragraph", a.paragraph);
+    del = r.start_offset == null ? del.is("start_offset", null) : del.eq("start_offset", r.start_offset).eq("end_offset", r.end_offset!);
+    ({ error } = await del);
+  }
   if (error && error.code !== "23505") throw new Error(error.message); // 23505: already highlighted
   revalidatePath(`/story/${storyId}`);
 }
