@@ -17,5 +17,6 @@ export type FeedStory = {
   author_bio: string | null;
   author_name: string | null;
   seed_author_key: string | null;
+  author_alias: string | null; // description-only stories by an account (migration 0003)
 };
 export const THEMES = ["Recruiting","Values","PhD","Research","Career switch","Entrepreneurship","Mentors","Product","Consulting","Family"];

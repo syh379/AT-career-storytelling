@@ -54,9 +54,12 @@ export default async function Story({ params, searchParams }: { params: Promise<
   const { data: rel } = await supabase.from("story_feed").select("*").or(ors.join(",")).neq("id", id).limit(8);
   const related: RelatedRow[] = ((rel || []) as FeedStory[]).filter((r) => highlightText(r)).map((r) => ({ id: r.id, title: r.title, who: bylineOf(r).primary, quote: highlightText(r)! }));
 
-  const { data: more } = s.author_id || s.seed_author_key
-    ? await (s.author_id ? supabase.from("story_feed").select("id,title,dek").eq("author_id", s.author_id) : supabase.from("story_feed").select("id,title,dek").eq("seed_author_key", s.seed_author_key!)).neq("id", id).limit(3)
+  // more from the same writer, on the same kind of page: named, description-only, or seeded
+  const sameWriter = s.author_id ? ["author_id", s.author_id] : s.author_alias ? ["author_alias", s.author_alias] : s.seed_author_key ? ["seed_author_key", s.seed_author_key] : null;
+  const { data: more } = sameWriter
+    ? await supabase.from("story_feed").select("id,title,dek").eq(sameWriter[0], sameWriter[1]).neq("id", id).limit(3)
     : { data: [] };
+  const writerHref = s.author_id ? `/writer/${s.author_id}` : s.author_alias ? `/writer/d/${s.author_alias}` : s.seed_author_key ? `/writer/seed/${s.seed_author_key}` : null;
 
   return (
     <main>
@@ -65,8 +68,7 @@ export default async function Story({ params, searchParams }: { params: Promise<
       <h1 className="st">{s.title}</h1>
       <p className="dek">{s.dek}</p>
       <div className="postmeta">
-        {s.author_id ? <Link href={`/writer/${s.author_id}`} className="byline"><b>{by.primary}{by.example && <span className="example">Example</span>}</b>{by.secondary}</Link>
-          : s.seed_author_key ? <Link href={`/writer/seed/${s.seed_author_key}`} className="byline"><b>{by.primary}{by.example && <span className="example">Example</span>}</b>{by.secondary}</Link>
+        {writerHref ? <Link href={writerHref} className="byline"><b>{by.primary}{by.example && <span className="example">Example</span>}</b>{by.secondary}</Link>
           : <div className="byline"><b>{by.primary}{by.example && <span className="example">Example</span>}</b>{by.secondary}</div>}
         <SaveButton storyId={id} saved={!!saved} />
       </div>
