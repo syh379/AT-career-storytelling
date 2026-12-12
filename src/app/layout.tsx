@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, Newsreader } from "next/font/google";
 import "./globals.css";
+import "./write-profile.css";
 
 const sans = DM_Sans({ subsets: ["latin"], variable: "--sans" });
 const serif = Newsreader({ subsets: ["latin"], variable: "--serif", style: ["normal", "italic"] });

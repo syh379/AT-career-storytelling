@@ -1,0 +1,32 @@
+/* Nav: Explore and Profile tabs, plus a Write button and a Dictate shortcut that are always in reach. */
+.tabbar{align-items:center;gap:22px}
+.tabbar .navtab{order:1}
+.tabbar .n-profile{order:4}
+.tabbar .navmic{order:2;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:999px;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none}
+.tabbar .navwrite{order:3;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 18px;border-radius:999px;background:var(--green);color:var(--ongreen);font:600 14px var(--sans),sans-serif;text-decoration:none}
+.tabbar .navwrite[aria-current=page]{background:var(--ink);color:var(--bg)}
+.tabbar .navmic:hover{background:var(--ground)}
+@media (min-width:900px){
+  .tabbar .brand{order:0}
+  .tabbar .navtab,.tabbar .n-profile{order:1}
+  .tabbar .navmic{order:2;margin-left:4px}
+  .tabbar .navwrite{order:3}
+}
+
+/* Profile */
+.startbtns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 8px}
+.startbtns .btn{gap:8px}
+.ptabs{display:flex;gap:22px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.ptabs a{min-height:42px;display:flex;align-items:center;gap:6px;font:500 15px var(--sans),sans-serif;color:var(--faint);text-decoration:none;border-bottom:1.5px solid transparent}
+.ptabs a[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+
+/* Write: mode switch and dictation */
+.modes{display:inline-flex;gap:4px;padding:4px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);margin:4px 0 22px}
+.modes button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;min-height:36px;padding:0 14px;border-radius:999px;font:500 14px var(--sans),sans-serif;color:var(--mute);cursor:pointer}
+.modes button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.dictate{display:grid;justify-items:center;text-align:center;gap:4px;margin:6px 0 18px}
+.bigmic{width:84px;height:84px;border-radius:999px;border:0;background:var(--green);color:var(--ongreen);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.bigmic svg{width:34px;height:34px}
+.bigmic.on{background:#c2410c;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(194,65,12,.35)}50%{box-shadow:0 0 0 14px rgba(194,65,12,0)}}
+@media (prefers-reduced-motion:reduce){.bigmic.on{animation:none}}

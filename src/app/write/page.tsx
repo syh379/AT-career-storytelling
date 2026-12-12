@@ -4,8 +4,8 @@ import type { FeedStory } from "@/lib/types";
 import Nav from "@/components/Nav";
 import WriteFlow from "./WriteFlow";
 
-export default async function Write({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
-  const { from } = await searchParams;
+export default async function Write({ searchParams }: { searchParams: Promise<{ from?: string; mode?: string }> }) {
+  const { from, mode } = await searchParams;
   const { supabase } = await requireProfile();
   let quote: string | null = null, title: string | null = null;
   if (from) {
@@ -15,8 +15,8 @@ export default async function Write({ searchParams }: { searchParams: Promise<{ 
   return (
     <main>
       <h1 className="ask">Every story here started as a moment.</h1>
-      <p className="dek">Answer three short questions, by voice or by typing. You get a draft in chapters to edit, and nothing is published until you approve it.</p>
-      <WriteFlow fromId={title ? from! : null} fromQuote={quote} fromTitle={title} />
+      <p className="dek">Talk it through or answer three short questions. You get a draft in chapters to edit, and nothing is published until you approve it.</p>
+      <WriteFlow fromId={title ? from! : null} fromQuote={quote} fromTitle={title} initialMode={mode === "dictate" ? "dictate" : "questions"} />
       <Nav active="write" />
     </main>
   );
