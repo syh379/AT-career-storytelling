@@ -15,7 +15,7 @@ const person = (k) => {
   throw new Error("unknown person " + k);
 };
 const sa = (k) => q(JSON.stringify(person(k))) + "::jsonb";
-const ref = (k) => (person(k), `(select sa from _people where k = ${q(k)})`);
+const ref = sa; // inline: the Supabase CLI sends seed statements as one pipelined batch, so no temp tables
 const ago = (days, salt) => { const h = parseInt(crypto.createHash("md5").update(salt).digest("hex").slice(0, 4), 16) % 20; return `now() - interval '${days} days ${h} hours'`; };
 const has = (s, c, p) => s && s.chapters[c] && typeof s.chapters[c].paragraphs[p] === "string";
 
@@ -41,8 +41,9 @@ function activity(storyId, writerKey, text, a) {
       rows.push(`(${q(uuid(`hl:${storyId}:${h.chapter}:${h.paragraph}:${i}`))},${h.chapter},${h.paragraph},${q(who)},${(1 + ((i * 5 + h.paragraph) % 27)) * 24 + hours})`);
     }
   }
-  // one statement per story; seed_author comes from the _people table built at the top of the file
-  if (rows.length) out += `insert into public.highlights (id,story_id,chapter,paragraph,seed_author,created_at)\nselect v.id::uuid, ${q(storyId)}::uuid, v.c, v.p, pp.sa, now() - make_interval(hours => v.h)\nfrom (values ${rows.join(",")}) v(id,c,p,k,h) join _people pp on pp.k = v.k\non conflict (id) do nothing;\n`;
+  // one statement per story; the people it needs are listed once in its own CTE
+  const used = [...new Set(rows.map((r) => r.split(",")[3].slice(1, -1)))];
+  if (rows.length) out += `insert into public.highlights (id,story_id,chapter,paragraph,seed_author,created_at)\nwith pp(k, sa) as (values ${used.map((k) => `(${q(k)},${sa(k)})`).join(",")})\nselect v.id::uuid, ${q(storyId)}::uuid, v.c, v.p, pp.sa, now() - make_interval(hours => v.h)\nfrom (values ${rows.join(",")}) v(id,c,p,k,h) join pp on pp.k = v.k\non conflict (id) do nothing;\n`;
   const comments = a.comments || [], refs = new Map(comments.map((c) => [c.ref, c]));
   const ordered = [...comments.filter((c) => !c.reply_to), ...comments.filter((c) => c.reply_to)];
   for (const c of ordered) {
@@ -60,7 +61,6 @@ function activity(storyId, writerKey, text, a) {
   return out;
 }
 
-o += "-- 0. Everyone who appears below, once.\ncreate temp table if not exists _people (k text primary key, sa jsonb not null);\ninsert into _people values\n" + [...Object.keys(readers), ...Object.keys(writers)].map((k) => `(${q(k)},${sa(k)})`).join(",\n") + "\non conflict (k) do nothing;\n\n";
 o += "-- 1. Longer text for the fictional example stories (never the founder's own).\n";
 for (const s of stories) {
   if (s.highlight && !has(s, s.highlight.chapter, s.highlight.paragraph)) throw new Error("bad writer highlight " + s.id);

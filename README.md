@@ -15,6 +15,16 @@ This is a functional prototype, not a production system. It has not been securit
 4. `cp .env.example .env.local` and fill in the project URL and anon key.
 5. `npm install && npm run dev`, then open http://localhost:3000.
 
+## Database setup (Supabase CLI, no copy-pasting)
+Once per machine: `brew install supabase/tap/supabase`, then `supabase login` and, in this folder, `supabase link --project-ref <your-project-ref>`.
+
+Then, whenever migrations or seed files change:
+```
+supabase db push --include-seed --dry-run   # shows what would run
+supabase db push --include-seed             # applies new migrations, then the seed files listed in supabase/config.toml
+```
+The seed files are safe to run again. If a database already had a migration applied by hand in the SQL editor, mark it once with `supabase migration repair --status applied <version>` so `db push` skips it.
+
 ## Privacy model
 | Data | Who can read it |
 |---|---|
