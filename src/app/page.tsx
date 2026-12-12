@@ -1,95 +1,51 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { THEMES, type FeedStory } from "@/lib/types";
 
-export default function Home() {
+const FEATURED_FIRST = 4;
+
+export default async function Explore({ searchParams }: { searchParams: Promise<{ q?: string; tag?: string }> }) {
+  const { q = "", tag = "" } = await searchParams;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: profile } = await supabase.from("profiles").select("id").eq("id", user!.id).maybeSingle();
+  if (!profile) redirect("/welcome");
+
+  let query = supabase.from("story_feed").select("*").order("created_at", { ascending: false }).limit(50);
+  if (tag) query = query.contains("tags", [tag]);
+  if (q.trim()) {
+    const term = q.trim().replace(/[%,()]/g, " ");
+    query = query.or(`title.ilike.%${term}%,dek.ilike.%${term}%`);
+  }
+  const { data: stories, error } = await query;
+  const list = (stories || []) as FeedStory[];
+  const heading = q ? `Stories about “${q}”` : tag ? `Stories tagged ${tag.toLowerCase()}` : "Stories to start with";
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>src/app/page.tsx</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
-
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+    <main>
+      <div className="topbar"><span className="lbl">Explore</span><form action="/signout" method="post"><button className="btn line" style={{ minHeight: 34 }}>Sign out</button></form></div>
+      <h1 className="ask">What are you deciding?</h1>
+      <form className="search" action="/">
+        <input name="q" defaultValue={q} placeholder="Software engineering, product, or research?" aria-label="Search stories" />
+        {tag && <input type="hidden" name="tag" value={tag} />}
+      </form>
+      <nav className="tagrow" aria-label="Themes">
+        {THEMES.map((t) => (
+          <Link key={t} href={t === tag ? "/" : `/?tag=${encodeURIComponent(t)}`} aria-current={t === tag}>{t}</Link>
+        ))}
+      </nav>
+      <div className="listhd"><span className="lbl">{heading}</span>{(q || tag) && <Link href="/" className="lbl">Clear</Link>}</div>
+      {error && <p className="err">Stories could not load: {error.message}</p>}
+      {list.length === 0 && !error && <p className="note">Nothing here yet.</p>}
+      {list.slice(0, q || tag ? 50 : FEATURED_FIRST * 4).map((s) => (
+        <Link key={s.id} href={`/story/${s.id}`} className="entry">
+          <div className="byline"><b>{s.author_name || s.author_description}{s.is_seed && s.seed_author_key !== "teller" && <span className="example">Example</span>}</b>{s.author_name ? s.author_description : s.author_affiliation}</div>
+          <div className="t">{s.title}</div>
+          <p className="d">{s.dek}</p>
+          <div className="tags">{s.tags.map((t) => <span key={t}>#{t}</span>)}</div>
+        </Link>
+      ))}
+    </main>
   );
 }

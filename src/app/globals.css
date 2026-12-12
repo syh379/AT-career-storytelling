@@ -1,42 +1,38 @@
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-}
+:root{color-scheme:light dark;--bg:light-dark(#fcfdfb,#10140f);--ground:light-dark(#f3f8f0,#0a1a12);--ink:light-dark(#0b0829,#eef1ea);--mute:light-dark(#5d5a73,#a4ab9f);--faint:light-dark(#8a889b,#7d8579);--line:light-dark(#e4e7e0,#2a3127);--green:light-dark(#4f8052,#8fc4a4);--ongreen:light-dark(#fff,#0d2118);--gold:#f0cd6e;--goldsoft:light-dark(#fbefc9,#4a3f1c)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans),system-ui,sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 20px 96px}
+a{color:inherit}
+.serif{font-family:var(--serif),Georgia,serif}
+h1.ask{font-family:var(--serif),Georgia,serif;font-weight:400;font-size:38px;line-height:1.05;letter-spacing:-.02em;margin:24px 0 16px}
+.lbl{font-size:13px;font-weight:600;color:var(--mute);margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;border:0;background:var(--green);color:var(--ongreen);font:600 15px var(--sans),sans-serif;padding:0 20px;cursor:pointer;text-decoration:none}
+.btn.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.fld{display:grid;gap:6px;margin:0 0 18px}
+.fld span{font-size:14px;font-weight:600}
+.fld small{font-weight:400;color:var(--mute)}
+.fld input,.fld textarea{width:100%;border:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:12px;background:none;padding:10px 12px;font:16px var(--sans),sans-serif;color:var(--ink)}
+.fld input:focus,.fld textarea:focus{outline:0;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.search{display:flex;gap:10px;border-bottom:1.5px solid var(--ink);padding:6px 0 12px}
+.search input{flex:1;border:0;background:none;font:19px var(--serif),Georgia,serif;color:var(--ink);outline:0}
+.tagrow{display:flex;gap:8px;overflow-x:auto;padding:12px 0;scrollbar-width:none}
+.tagrow a{flex:none;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);padding:7px 14px;font-size:13px;text-decoration:none;white-space:nowrap}
+.tagrow a[aria-current=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.listhd{display:flex;justify-content:space-between;margin:22px 0 0;padding-bottom:10px;border-bottom:1px solid var(--ink)}
+.entry{display:block;padding:18px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.entry .t{font-family:var(--serif),Georgia,serif;font-size:22px;line-height:1.15;margin:8px 0 4px}
+.entry .d{font-size:15px;color:var(--mute);margin:0 0 6px}
+.tags{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--faint)}
+.byline{font-size:13px;color:var(--mute);line-height:1.35}
+.byline b{display:block;color:var(--ink);font-size:14px}
+.example{font-size:11px;color:var(--faint);margin-left:6px;font-weight:400}
+h1.st{font-family:var(--serif),Georgia,serif;font-weight:500;font-size:34px;line-height:1.08;letter-spacing:-.02em;margin:14px 0 8px}
+.dek{font-size:17px;color:var(--mute);margin:0 0 16px}
+.chap{font-family:var(--serif),Georgia,serif;font-weight:500;font-size:22px;margin:30px 0 12px}
+.chap em{font-style:normal;color:var(--faint);margin-right:8px}
+.story p{font-family:var(--serif),Georgia,serif;font-size:19px;line-height:1.62;margin:0 0 18px}
+.story p.hl{background:var(--goldsoft);border-left:3px solid var(--gold);padding:10px 14px;margin-inline:-14px}
+.topbar{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.topbar a{text-decoration:none;color:var(--green);font-weight:500}
+.note{font-size:13px;color:var(--mute)}
+.err{color:light-dark(#a3302a,#ff9b8f);font-size:14px}

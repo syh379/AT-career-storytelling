@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Career stories
 
-## Getting Started
+A place to find a story for the decision you're facing, respond to the passage that hit home, and tell your own.
+This is a functional prototype, not a production system. It has not been security-reviewed or load-tested.
 
-First, run the development server:
+## Stack
+- Next.js 15 (App Router) for the web app
+- Supabase for email sign-in (one-time magic links, so the app stores no passwords) and Postgres
+- Row-level security in Postgres decides who can read what (see `supabase/migrations/0001_init.sql`)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Run it locally
+1. Create a free Supabase project.
+2. In the Supabase SQL editor, run `supabase/migrations/0001_init.sql`, then `supabase/seed.sql`.
+3. In Authentication > URL Configuration, add `http://localhost:3000/auth/confirm` as a redirect URL.
+4. `cp .env.example .env.local` and fill in the project URL and anon key.
+5. `npm install && npm run dev`, then open http://localhost:3000.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Privacy model
+| Data | Who can read it |
+|---|---|
+| Published stories | Signed-in users, through the `story_feed` view |
+| Author of an anonymous story | Nobody but the author (the view strips it) |
+| Name on a story | Only when the writer marks it "named" |
+| Comments | Signed-in users |
+| Private notes to a writer | The sender and that story's author |
+| Saved stories | Only the person who saved them |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Seed data rules
+- `supabase/seed.sql` holds the founder's own stories plus clearly fictional examples, labeled "Example" in the app.
+- Do not add an interviewee's story, or a real person's comment, until that person has agreed to it being shown.
+- Seed stories carry no account (`author_id` is null).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Status
+| Feature | State |
+|---|---|
+| Email sign-in and profile description | Built |
+| Story database with privacy rules and seed data | Built, rules tested against local Postgres |
+| Explore: search and theme tags | Built (keyword search on title and subtitle) |
+| Read a story in chapters with its highlighted passage | Built |
+| Comments on a passage, related stories, private notes, saving | Next |
+| Tell your own story (prompts, voice, AI draft, approve, publish) | Next |
+| Writer profile and impact view | Next |
