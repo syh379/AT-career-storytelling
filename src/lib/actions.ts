@@ -12,19 +12,32 @@ async function me() {
   return { supabase, uid: user.id };
 }
 
-export async function postComment(storyId: string, body: string, parentId: string | null) {
+type Anchor = { chapter: number; paragraph: number };
+const anchorOf = (a: Anchor) => ({ chapter: Math.max(0, Math.floor(a.chapter)), paragraph: Math.max(0, Math.floor(a.paragraph)) });
+
+export async function postComment(storyId: string, body: string, parentId: string | null, at: Anchor) {
   const { supabase, uid } = await me();
   const text = body.trim().slice(0, 2000);
   if (!text) return;
-  const { error } = await supabase.from("comments").insert({ story_id: storyId, author_id: uid, body: text, parent_id: parentId });
+  const { error } = await supabase.from("comments").insert({ story_id: storyId, author_id: uid, body: text, parent_id: parentId, ...anchorOf(at) });
   if (error) throw new Error(error.message);
   revalidatePath(`/story/${storyId}`);
 }
 
-export async function sendNote(storyId: string, body: string, question: string) {
+export async function sendNote(storyId: string, body: string, question: string, at: Anchor) {
   const { supabase, uid } = await me();
-  const { error } = await supabase.from("notes").insert({ story_id: storyId, sender_id: uid, body: body.trim().slice(0, 2000) || null, question: question.trim().slice(0, 500) || null });
+  const { error } = await supabase.from("notes").insert({ story_id: storyId, sender_id: uid, body: body.trim().slice(0, 2000) || null, question: question.trim().slice(0, 500) || null, ...anchorOf(at) });
   if (error) throw new Error(error.message);
+}
+
+export async function setHighlight(storyId: string, at: Anchor, on: boolean) {
+  const { supabase, uid } = await me();
+  const a = anchorOf(at);
+  const { error } = on
+    ? await supabase.from("highlights").insert({ story_id: storyId, user_id: uid, ...a })
+    : await supabase.from("highlights").delete().eq("story_id", storyId).eq("user_id", uid).eq("chapter", a.chapter).eq("paragraph", a.paragraph);
+  if (error && error.code !== "23505") throw new Error(error.message); // 23505: already highlighted
+  revalidatePath(`/story/${storyId}`);
 }
 
 export async function toggleSave(storyId: string, saved: boolean) {

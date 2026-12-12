@@ -1,0 +1,357 @@
+[
+ {
+  "id": "dcceb985-9254-428f-a380-a50171d4b5c4",
+  "chapters": [
+   {
+    "title": "The fall",
+    "paragraphs": [
+     "My first fall at CMU, the job search was everywhere. People mass-applying. Another career fair, another round of interviews, another info session. People landing interviews, failing them, polishing their resumes. Everywhere I went on campus, it was the same conversation.",
+     "There was no breather, and no room to ask the longer questions: what am I really trying to get out of a job? What kind of work actually aligns with my values?",
+     "I felt trapped, and disconnected from everything around me. When I think about a job, I want a place where I can work at my highest potential: a mission I believe in, or work that truly stretches me. Almost no one around me talked about that."
+    ]
+   },
+   {
+    "title": "Looking elsewhere",
+    "paragraphs": [
+     "So I went looking for ways to challenge my own perspective. One was entrepreneurship, which never clicked for me until I realised it is less about knowing how to build a company and more about having a well-defined problem, the initiative to talk to customers and build a team, and the resilience to keep going when things don't go your way."
+    ]
+   },
+   {
+    "title": "A turning point",
+    "paragraphs": [
+     "In spring I took a course called AI Venture Studio. It became a cornerstone. Instead of only being a coder, I found there was a lot I enjoyed being closer to: people, business, design, product.",
+     "At the same time, the team I'd started with in undergrad began asking how to reach more people and turn the work into a real product. All of it happening at once pushed me over the edge: maybe I don't want to just be a software engineer. There are other ways my potential can make an impact."
+    ]
+   },
+   {
+    "title": "A beam of hope",
+    "paragraphs": [
+     "None of it has been smooth or linear. But that year, for the first time, I saw a beam of hope."
+    ]
+   }
+  ],
+  "highlights": [
+   {
+    "chapter": 0,
+    "paragraph": 1,
+    "count": 15
+   },
+   {
+    "chapter": 0,
+    "paragraph": 2,
+    "count": 10
+   },
+   {
+    "chapter": 2,
+    "paragraph": 1,
+    "count": 8
+   },
+   {
+    "chapter": 1,
+    "paragraph": 0,
+    "count": 6
+   }
+  ],
+  "comments": [
+   {
+    "ref": "c1",
+    "chapter": 0,
+    "paragraph": 1,
+    "by": "r_theo",
+    "body": "This is my campus too, every fall. I've never heard anyone in a career fair line ask what they actually want out of a job.",
+    "reply_to": null,
+    "days_ago": 6
+   },
+   {
+    "ref": "c2",
+    "chapter": 0,
+    "paragraph": 1,
+    "by": "r_lucia",
+    "body": "I'd push back gently: a career fair can be a place to ask that, if you ask recruiters about the work instead of the role. But I know the pace doesn't leave much room.",
+    "reply_to": null,
+    "days_ago": 11
+   },
+   {
+    "ref": "c3",
+    "chapter": 0,
+    "paragraph": 1,
+    "by": "r_sam_b",
+    "body": "I tried that this year. Most recruiters only had a minute, but two of them actually answered, and those were the two I followed up with.",
+    "reply_to": "c2",
+    "days_ago": 9
+   },
+   {
+    "ref": "c4",
+    "chapter": 0,
+    "paragraph": 1,
+    "by": "r_arjun",
+    "body": "As an international student the pressure doubles because of timelines. Reading this I realized I haven't asked the values question once.",
+    "reply_to": null,
+    "days_ago": 3
+   },
+   {
+    "ref": "c5",
+    "chapter": 1,
+    "paragraph": 0,
+    "by": "r_ines",
+    "body": "This matches how I think about it: a well-defined problem and the resilience to keep going. Knowing how to build a company is the part you can learn later.",
+    "reply_to": null,
+    "days_ago": 14
+   },
+   {
+    "ref": "c6",
+    "chapter": 2,
+    "paragraph": 1,
+    "by": "r_hiro",
+    "body": "'Maybe I don't want to just be a software engineer.' I'm an engineering intern and I've been noticing how much I like talking to the people who use what we build.",
+    "reply_to": null,
+    "days_ago": 8
+   },
+   {
+    "ref": "c7",
+    "chapter": 2,
+    "paragraph": 1,
+    "by": "r_dmitri",
+    "body": "Worth noticing early. It took me eight years.",
+    "reply_to": "c6",
+    "days_ago": 7
+   },
+   {
+    "ref": "c8",
+    "chapter": 0,
+    "paragraph": 2,
+    "by": "r_jonah",
+    "body": "Wanting work that stretches you, and almost no one around you talking about it. That's the lonely part, and it's real.",
+    "reply_to": null,
+    "days_ago": 17
+   }
+  ],
+  "notes": [
+   {
+    "chapter": 0,
+    "paragraph": 1,
+    "by": "r_sam_b",
+    "body": "I've been comparing two offers by salary and title. This passage made me write down what I actually want out of a job before my next call with either of them.",
+    "question": "Did you find room for those questions during that fall, or only afterward?",
+    "days_ago": 5
+   },
+   {
+    "chapter": 1,
+    "paragraph": 0,
+    "by": "r_ines",
+    "body": "Framing entrepreneurship as a well-defined problem plus the resilience to keep going is closer to how my company actually works than most advice I get. It sent me back to rewrite my problem statement.",
+    "question": null,
+    "days_ago": 12
+   },
+   {
+    "chapter": 2,
+    "paragraph": 1,
+    "by": "r_hiro",
+    "body": "I had assumed that liking people and product meant I was a weaker engineer. Reading this made me think it might just be a different way to have an impact.",
+    "question": "What was the first sign that you liked being closer to people?",
+    "days_ago": 9
+   }
+  ]
+ },
+ {
+  "id": "1eeb2d2e-1990-4dad-a73c-adae9a9de633",
+  "chapters": [
+   {
+    "title": "Ups and downs",
+    "paragraphs": [
+     "Learning the startup space has mostly not been smooth. Things rarely went the way I planned.",
+     "What kept me going was what I'd found in AI Venture Studio: talking to people, wearing different hats, and staying resilient when things don't go my way."
+    ]
+   }
+  ],
+  "highlights": [
+   {
+    "chapter": 0,
+    "paragraph": 1,
+    "count": 9
+   },
+   {
+    "chapter": 0,
+    "paragraph": 0,
+    "count": 6
+   }
+  ],
+  "comments": [
+   {
+    "ref": "c1",
+    "chapter": 0,
+    "paragraph": 0,
+    "by": "r_ines",
+    "body": "Pre-seed founder here. 'Things rarely went the way I planned' is basically every week. Good to see it written plainly.",
+    "reply_to": null,
+    "days_ago": 5
+   },
+   {
+    "ref": "c2",
+    "chapter": 0,
+    "paragraph": 1,
+    "by": "r_june",
+    "body": "Wearing different hats is what I'm trying to learn in my MBA. Talking to people is the hat I underestimated.",
+    "reply_to": null,
+    "days_ago": 10
+   },
+   {
+    "ref": "c3",
+    "chapter": 0,
+    "paragraph": 1,
+    "by": "r_noor",
+    "body": "Same. I thought analysis was the job until I had to explain it to someone who disagreed.",
+    "reply_to": "c2",
+    "days_ago": 8
+   },
+   {
+    "ref": "c4",
+    "chapter": 0,
+    "paragraph": 1,
+    "by": "r_pablo",
+    "body": "Staying resilient when things don't go your way is easier to read than to do. How long before the not-smooth part started to feel normal?",
+    "reply_to": null,
+    "days_ago": 4
+   },
+   {
+    "ref": "c5",
+    "chapter": 0,
+    "paragraph": 1,
+    "by": "r_caleb",
+    "body": "Not the writer, but for me it was months, not weeks. It never fully felt normal.",
+    "reply_to": "c4",
+    "days_ago": 3
+   }
+  ],
+  "notes": [
+   {
+    "chapter": 0,
+    "paragraph": 1,
+    "by": "r_pablo",
+    "body": "I've been treating every rejection as a sign I'm in the wrong field. Seeing talking to people and resilience named as what kept you going made me start counting conversations instead of outcomes.",
+    "question": "Which hat was the hardest to wear at first?",
+    "days_ago": 6
+   },
+   {
+    "chapter": 0,
+    "paragraph": 0,
+    "by": "r_claire",
+    "body": "Coming back after a gap, I expected the path to be straight once I'd decided. This reminded me that not smooth is normal, not a sign I chose wrong.",
+    "question": null,
+    "days_ago": 15
+   }
+  ]
+ },
+ {
+  "id": "7270daf1-406d-4d24-a455-fcfab84ab2ac",
+  "chapters": [
+   {
+    "title": "A new student",
+    "paragraphs": [
+     "This fall, the program connected me with a student one year behind me. She had just arrived and wanted to know what to expect: the courses, the job search, internships.",
+     "She was already feeling the pressure I'd felt. We both cared about the meaning behind the work, not just the paycheck.",
+     "I helped her look for research on campus and introduced her to people who think the same way. Somewhere in there, it became a mentorship."
+    ]
+   }
+  ],
+  "highlights": [
+   {
+    "chapter": 0,
+    "paragraph": 2,
+    "count": 11
+   },
+   {
+    "chapter": 0,
+    "paragraph": 1,
+    "count": 9
+   },
+   {
+    "chapter": 0,
+    "paragraph": 0,
+    "count": 4
+   }
+  ],
+  "comments": [
+   {
+    "ref": "c1",
+    "chapter": 0,
+    "paragraph": 1,
+    "by": "r_ayo",
+    "body": "Caring about the meaning behind the work, not just the paycheck, is easier when someone a year ahead says it out loud first.",
+    "reply_to": null,
+    "days_ago": 7
+   },
+   {
+    "ref": "c2",
+    "chapter": 0,
+    "paragraph": 2,
+    "by": "r_maria",
+    "body": "Introducing her to people who think the same way. That's what I hope someone does for my daughter.",
+    "reply_to": null,
+    "days_ago": 12
+   },
+   {
+    "ref": "c3",
+    "chapter": 0,
+    "paragraph": 2,
+    "by": "r_jonah",
+    "body": "Someone did that for me in my first month, and it's part of why I'm still here.",
+    "reply_to": "c2",
+    "days_ago": 10
+   },
+   {
+    "ref": "c4",
+    "chapter": 0,
+    "paragraph": 0,
+    "by": "r_arjun",
+    "body": "When I arrived I wanted exactly this: someone to tell me what to expect from courses and internships before I made the mistakes myself.",
+    "reply_to": null,
+    "days_ago": 5
+   },
+   {
+    "ref": "c5",
+    "chapter": 0,
+    "paragraph": 2,
+    "by": "r_lucia",
+    "body": "'Somewhere in there, it became a mentorship.' That's how the good ones usually start, without a title.",
+    "reply_to": null,
+    "days_ago": 15
+   },
+   {
+    "ref": "c6",
+    "chapter": 0,
+    "paragraph": 2,
+    "by": "r_kwame",
+    "body": "Agreed. My best mentor never called it that.",
+    "reply_to": "c5",
+    "days_ago": 14
+   }
+  ],
+  "notes": [
+   {
+    "chapter": 0,
+    "paragraph": 2,
+    "by": "r_ayo",
+    "body": "I've been waiting until I feel established before helping anyone. This made me think one year ahead is already enough to be useful to someone.",
+    "question": "How did you decide who to introduce her to?",
+    "days_ago": 4
+   },
+   {
+    "chapter": 0,
+    "paragraph": 1,
+    "by": "r_arjun",
+    "body": "When I arrived I assumed I was the only one who cared more about meaning than pay. Reading that you both felt it made that pressure feel less private.",
+    "question": null,
+    "days_ago": 11
+   },
+   {
+    "chapter": 0,
+    "paragraph": 0,
+    "by": "r_fatima",
+    "body": "I'm considering industry and have been avoiding asking anyone a step ahead of me what to expect. This nudged me to just ask.",
+    "question": "What did she ask you that you wish you had asked someone?",
+    "days_ago": 8
+   }
+  ]
+ }
+]

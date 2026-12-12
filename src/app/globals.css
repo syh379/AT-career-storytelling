@@ -79,6 +79,21 @@ h1.st{font-family:var(--serif),Georgia,serif;font-weight:500;font-size:34px;line
 .wbar{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
 .more{margin-top:26px}
 .mark{background:var(--goldsoft)}
+/* Paragraph annotations: a gold rule marks paragraphs readers responded to; the writer's line keeps its tint */
+.hint{margin:14px 0 0}
+.para{position:relative;margin:0 0 18px}
+.story .para p{margin:0;cursor:pointer;border-radius:2px;transition:background .15s}
+.para.active:not(.main) p{border-left:2px solid var(--gold);padding-left:12px;margin-left:-14px}
+.para.main p{background:var(--goldsoft);box-shadow:none;border-left:3px solid var(--gold);padding:10px 14px;margin-inline:-14px}
+.para.minehl:not(.main) p{background:color-mix(in srgb,var(--goldsoft) 70%,transparent)}
+.para:not(.main) p:hover{background:color-mix(in srgb,var(--goldsoft) 45%,transparent)}
+.para .trigger{display:block;margin:4px 0 0;min-height:28px;text-align:left;font-size:13px;color:var(--mute)}
+.para:not(.active):not(.open) .trigger{position:absolute;right:0;bottom:-24px;opacity:0;min-height:0;font-size:12px;color:var(--faint)}
+.para:not(.active):not(.open):hover .trigger,.para .trigger:focus-visible{opacity:1}
+.para.open p{background:color-mix(in srgb,var(--goldsoft) 55%,transparent)}
+.para .aside{margin:10px 0 8px}
+.hlrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 0 8px}
+.activity{font-size:12px;color:var(--faint);margin-top:6px}
 /* Web layout: reading pages stay a comfortable column; list pages widen; nav moves to the top on larger screens */
 main.wide{max-width:1120px}
 .profile{display:grid;gap:8px}
@@ -97,3 +112,4 @@ main.wide{max-width:1120px}
   h1.st{font-size:42px}
 }
 @media (min-width:1200px){.grid{grid-template-columns:repeat(3,1fr)}}
+.resp .q{font-style:italic;color:var(--mute);font-size:15px}

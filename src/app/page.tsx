@@ -15,6 +15,8 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
   }
   const { data: stories, error } = await query;
   const list = (stories || []) as FeedStory[];
+  const { data: act } = list.length ? await supabase.from("story_activity").select("story_id, comments, highlights").in("story_id", list.map((s) => s.id)) : { data: [] };
+  const activity = new Map(((act || []) as { story_id: string; comments: number; highlights: number }[]).map((a) => [a.story_id, a]));
   const heading = q ? `Stories about “${q}”` : tag ? `Stories tagged ${tag.toLowerCase()}` : "Stories to start with";
 
   return (
@@ -39,6 +41,7 @@ export default async function Explore({ searchParams }: { searchParams: Promise<
           <div className="t">{s.title}</div>
           <p className="d">{s.dek}</p>
           <div className="tags">{s.tags.map((t) => <span key={t}>#{t}</span>)}</div>
+          {(() => { const a = activity.get(s.id); const parts = [a?.highlights && `${a.highlights} highlights`, a?.comments && `${a.comments} comments`].filter(Boolean); return parts.length ? <div className="activity">{parts.join(" · ")}</div> : null; })()}
         </Link>
       ))}
       </div>

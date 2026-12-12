@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { requireProfile } from "@/lib/profile";
 import type { FeedStory } from "@/lib/types";
 import { ago, bylineOf, highlightText } from "@/lib/story";
-import Passage, { type CommentRow, type RelatedRow } from "@/components/Passage";
+import Paragraph, { type CommentRow, type RelatedRow } from "@/components/Paragraph";
 import SaveButton from "@/components/SaveButton";
 import Nav from "@/components/Nav";
 
@@ -20,18 +20,32 @@ export default async function Story({ params, searchParams }: { params: Promise<
   const { data: own } = await supabase.from("stories").select("id").eq("id", id).maybeSingle();
   const mine = !!own;
 
-  const [{ data: cm }, { data: saved }, { data: fromStory }] = await Promise.all([
-    supabase.from("comments").select("id, parent_id, body, created_at, author_id, seed_author, profiles(description)").eq("story_id", id).order("created_at", { ascending: true }),
+  const [{ data: cm }, { data: saved }, { data: fromStory }, { data: hc }] = await Promise.all([
+    supabase.from("comments").select("id, parent_id, body, created_at, author_id, seed_author, chapter, paragraph, profiles(description)").eq("story_id", id).order("created_at", { ascending: true }),
     supabase.from("saves").select("story_id").eq("story_id", id).maybeSingle(),
     from ? supabase.from("story_feed").select("id, title").eq("id", from).maybeSingle() : Promise.resolve({ data: null }),
+    supabase.from("highlight_counts").select("chapter, paragraph, n, mine").eq("story_id", id),
   ]);
-  type CommentDb = { id: string; parent_id: string | null; body: string; created_at: string; author_id: string | null; seed_author: { description?: string; example?: boolean } | null; profiles: { description: string } | { description: string }[] | null };
+  type CommentDb = { id: string; parent_id: string | null; body: string; created_at: string; author_id: string | null; chapter: number | null; paragraph: number | null; seed_author: { description?: string; example?: boolean } | null; profiles: { description: string } | { description: string }[] | null };
   const desc = (p: CommentDb["profiles"]) => (Array.isArray(p) ? p[0]?.description : p?.description);
-  const comments: CommentRow[] = ((cm || []) as unknown as CommentDb[]).map((c) => ({
-    id: c.id, parent_id: c.parent_id, body: c.body, when: ago(c.created_at),
-    who: desc(c.profiles) || c.seed_author?.description || "A reader",
-    mine: c.author_id === user.id, example: !!c.seed_author?.example,
-  }));
+  // Group comments and highlight counts by paragraph. Comments from before paragraph anchors existed
+  // belong to the writer's highlighted passage (or the first paragraph when there is none).
+  const mainKey = s.highlight ? `${s.highlight.chapter}:${s.highlight.paragraph}` : "0:0";
+  const byPara = new Map<string, CommentRow[]>();
+  const commentsDb = (cm || []) as unknown as CommentDb[];
+  const keyOf = (c: CommentDb) => (c.chapter == null || c.paragraph == null ? mainKey : `${c.chapter}:${c.paragraph}`);
+  const parentKey = new Map(commentsDb.map((c) => [c.id, keyOf(c)]));
+  for (const c of commentsDb) {
+    const k = c.parent_id ? parentKey.get(c.parent_id) || keyOf(c) : keyOf(c); // replies stay with their parent
+    const row: CommentRow = {
+      id: c.id, parent_id: c.parent_id, body: c.body, when: ago(c.created_at),
+      who: desc(c.profiles) || c.seed_author?.description || "A reader",
+      mine: c.author_id === user.id, example: !!c.seed_author?.example,
+    };
+    byPara.set(k, [...(byPara.get(k) || []), row]);
+  }
+  const hlBy = new Map(((hc || []) as { chapter: number; paragraph: number; n: number; mine: boolean }[]).map((h) => [`${h.chapter}:${h.paragraph}`, h]));
+  const totalComments = commentsDb.length;
 
   // related: same shared moment, or linked to/from this story
   const ors = [`linked_story_id.eq.${id}`];
@@ -56,18 +70,19 @@ export default async function Story({ params, searchParams }: { params: Promise<
           : <div className="byline"><b>{by.primary}{by.example && <span className="example">Example</span>}</b>{by.secondary}</div>}
         <SaveButton storyId={id} saved={!!saved} />
       </div>
+      <p className="note hint">Tap any paragraph to highlight it, comment, or see what other readers said.</p>
       <article className="story">
         {s.chapters.map((c, ci) => (
           <section key={ci}>
             {s.chapters.length > 1 && <h2 className="chap"><em>{ROM[ci] || ci + 1}</em>{c.title}</h2>}
-            {c.paragraphs.map((p, pi) =>
-              s.highlight && s.highlight.chapter === ci && s.highlight.paragraph === pi
-                ? <div id="passage" key={pi}><Passage storyId={id} text={p} comments={comments} related={related} canNote={!mine && !s.is_seed} /></div>
-                : <p key={pi}>{p}</p>)}
+            {c.paragraphs.map((p, pi) => {
+              const k = `${ci}:${pi}`, isMain = !!s.highlight && k === mainKey, h = hlBy.get(k);
+              return <Paragraph key={pi} storyId={id} chapter={ci} paragraph={pi} text={p} main={isMain} comments={byPara.get(k) || []} highlights={h?.n || 0} mine={!!h?.mine} related={isMain ? related : []} canNote={!mine && !s.is_seed} />;
+            })}
           </section>
         ))}
       </article>
-      {!s.highlight && <p className="note">{comments.length} comments.</p>}
+      <p className="note">{totalComments} {totalComments === 1 ? "comment" : "comments"} on this story.</p>
       <div className="tags">{s.tags.map((t) => <Link key={t} href={`/?tag=${encodeURIComponent(t)}`}>#{t}</Link>)}</div>
       {(more || []).length > 0 && <div className="more"><p className="lbl">More from this writer</p>{(more as { id: string; title: string; dek: string }[]).map((m) => <Link key={m.id} className="entry" href={`/story/${m.id}`}><div className="t">{m.title}</div><p className="d">{m.dek}</p></Link>)}</div>}
       <p style={{ marginTop: 28 }}><Link className="btn line" href={`/write?from=${id}`}>Have your own version of this? Tell it</Link></p>
