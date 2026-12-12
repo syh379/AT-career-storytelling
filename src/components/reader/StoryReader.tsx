@@ -10,9 +10,11 @@ import RelatedStories from "./RelatedStories";
 
 const ROM = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 type Span = { start: number; end: number };
-type Focus = { c: number; p: number; span: Span | null };
+type Seg = { c: number; p: number; start: number; end: number }; // one paragraph's part of a highlight or selection
+type Focus = { c: number; p: number; span: Span | null; segs?: Seg[] };
 // a selection waiting for an action ("new"), or one of your own highlights that was just made or clicked ("own")
-type Pending = { c: number; p: number; start: number; end: number; x: number; y: number; below: boolean; mode: "new" | "own"; native?: boolean };
+// segs: the selection or highlight, one piece per paragraph it covers (a highlight can run across paragraph breaks)
+type Pending = { segs: Seg[]; x: number; y: number; below: boolean; mode: "new" | "own"; native?: boolean };
 type Intent = "comment" | "note" | null;
 export type WriterInfo = { name: string; desc: string | null; bio: string | null; href: string | null; example: boolean };
 
@@ -86,6 +88,25 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
     return m;
   }, [data.comments]);
 
+  // paragraphs in reading order, to walk across paragraph breaks
+  const order = useMemo(() => chapters.flatMap((ch, c) => ch.paragraphs.map((_, p) => ({ c, p }))), [chapters]);
+  const idxOf = (c: number, p: number) => order.findIndex((x) => x.c === c && x.p === p);
+  const lenOf = (c: number, p: number) => chapters[c].paragraphs[p].length;
+  // your highlight run at (c, p), followed across paragraph breaks when it runs to the end of one and the next starts with yours
+  function chainAt(c: number, p: number, run: Range): Seg[] {
+    const segs: Seg[] = [{ c, p, ...run }];
+    for (let i = idxOf(c, p), cur = run; cur.start === 0 && i > 0; ) {
+      const q = order[--i], prev = myRuns(hl, q.c, q.p, lenOf(q.c, q.p)).find((r) => r.end >= lenOf(q.c, q.p));
+      if (!prev) break; segs.unshift({ ...q, ...prev }); cur = prev;
+    }
+    for (let i = idxOf(c, p), cur = run; cur.end >= lenOf(order[i].c, order[i].p) && i < order.length - 1; ) {
+      const q = order[++i], next = myRuns(hl, q.c, q.p, lenOf(q.c, q.p)).find((r) => r.start === 0);
+      if (!next) break; segs.push({ ...q, ...next }); cur = next;
+    }
+    return segs;
+  }
+  const segText = (segs: Seg[]) => segs.map((x) => chapters[x.c].paragraphs[x.p].slice(x.start, x.end)).join("\n\n");
+
   const toggleMarks = () => { const v = !showMarks; setShowMarks(v); try { localStorage.setItem("cs:marks", v ? "on" : "off"); } catch {} };
   const dismissLegend = () => { setLegendSeen(true); try { localStorage.setItem("cs:legend", "seen"); } catch {} };
 
@@ -108,22 +129,31 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
     return { x: Math.min(Math.max(rect.left + rect.width / 2, 150), window.innerWidth - 150), y: below ? rect.bottom + 10 : rect.top - 10, below };
   };
 
-  // Turn the current selection into a pending range (snapped to whole words, clamped to its first paragraph).
+  // Turn the current selection into pending segments, snapped to whole words; it may cross paragraph breaks.
   function pickSelection(native: boolean) {
     const sel = window.getSelection();
     if (!sel || sel.isCollapsed || !sel.rangeCount) return;
-    const r = sel.getRangeAt(0), pa = paraOf(r.startContainer);
-    if (!pa) return;
-    const t = pa.textContent || "";
-    const s0 = offsetIn(pa, r.startContainer, r.startOffset);
-    const e0 = paraOf(r.endContainer) === pa ? offsetIn(pa, r.endContainer, r.endOffset) : t.length;
-    const k = pa.dataset.k!, [c, p] = k.split(":").map(Number), text = chapters[c].paragraphs[p];
-    const { start: s, end: e } = snapWords(text, s0, Math.min(e0, text.length));
-    if (e - s < 2) return;
-    const rect = native ? r.getBoundingClientRect() : rangeRect(pa, s, e) || r.getBoundingClientRect();
-    const at = place(rect, native);
-    setPending({ c, p, start: s, end: e, ...at, mode: "new", native });
-    if (!native) { justSelected.current = true; sel.removeAllRanges(); } // the selection becomes one clean band right away
+    const r = sel.getRangeAt(0);
+    let pa = paraOf(r.startContainer), pb = paraOf(r.endContainer);
+    const all = [...document.querySelectorAll<HTMLElement>(".rtext p[data-k]")];
+    // a selection that starts or ends between paragraphs (on a heading, say) snaps to the nearest paragraph inside it
+    if (!pa) pa = all.find((x) => r.intersectsNode(x)) || null;
+    if (!pb) pb = [...all].reverse().find((x) => r.intersectsNode(x)) || null;
+    if (!pa || !pb) return;
+    const ia = all.indexOf(pa), ib = all.indexOf(pb);
+    const segs: Seg[] = [];
+    for (let i = ia; i <= ib; i++) {
+      const el = all[i], [c, p] = el.dataset.k!.split(":").map(Number), text = chapters[c].paragraphs[p];
+      const s0 = i === ia && paraOf(r.startContainer) === el ? offsetIn(el, r.startContainer, r.startOffset) : 0;
+      const e0 = i === ib && paraOf(r.endContainer) === el ? offsetIn(el, r.endContainer, r.endOffset) : text.length;
+      const w = snapWords(text, s0, Math.min(e0, text.length));
+      if (w.end - w.start >= 2) segs.push({ c, p, ...w });
+    }
+    if (!segs.length) return;
+    const first = all.find((x) => x.dataset.k === keyOf(segs[0].c, segs[0].p))!;
+    const rect = native ? r.getBoundingClientRect() : rangeRect(first, segs[0].start, segs[0].end) || r.getBoundingClientRect();
+    setPending({ segs, ...place(rect, native), mode: "new", native });
+    if (!native) { justSelected.current = true; setTimeout(() => { justSelected.current = false; }, 0); sel.removeAllRanges(); } // the selection becomes one clean band right away
   }
   const onMouseUp = () => { if (!window.matchMedia("(hover: none)").matches) pickSelection(false); };
 
@@ -136,7 +166,7 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
     const own = myRuns(hl, c, p, text.length).find((r) => pos >= r.start && pos <= r.end);
     if (own) {
       const rect = rangeRect(e.currentTarget, own.start, own.end);
-      if (rect) setPending({ c, p, ...own, ...place(rect, false), mode: "own" });
+      if (rect) setPending({ segs: chainAt(c, p, own), ...place(rect, false), mode: "own" });
       return;
     }
     const [a, b] = sentenceAt(text, pos), span = { start: a, end: b };
@@ -145,28 +175,34 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
     const touch = (e.nativeEvent as PointerEvent).pointerType === "touch" || window.matchMedia("(hover: none)").matches;
     if (touch) {
       const rect = rangeRect(e.currentTarget, a, b);
-      if (rect) setPending({ c, p, ...span, ...place(rect, true), mode: "new" });
+      if (rect) setPending({ segs: [{ c, p, ...span }], ...place(rect, true), mode: "new" });
     }
   }
 
-  function openThread(c: number, p: number, span: Span | null, why: Intent = null) {
+  function openThread(c: number, p: number, span: Span | null, why: Intent = null, segs?: Seg[]) {
     setPending(null); setTip(null);
     window.getSelection()?.removeAllRanges();
     setIntent(why);
-    setFocus({ c, p, span: spanFor(c, p, span) });
+    setFocus({ c, p, span: spanFor(c, p, span), segs: segs && segs.length > 1 ? segs : undefined });
   }
+  // a conversation on a selection lives with its first paragraph and quotes all of it
+  const threadOn = (segs: Seg[], why: Intent) => openThread(segs[0].c, segs[0].p, { start: segs[0].start, end: segs[0].end }, why, segs);
 
-  // on: save r as yours (merged with your highlights it touches); off: remove yours that overlap r
-  function highlight(c: number, p: number, r: Range, on: boolean) {
+  // on: save each segment as yours (merged with your highlights it touches); off: remove yours that overlap them
+  function highlight(segs: Seg[], on: boolean): Seg[] {
     setErr("");
-    const before = hl, text = chapters[c].paragraphs[p];
-    const { list, run } = applyHighlight(hl, c, p, r, on, text.length);
+    const before = hl, runs: Seg[] = [];
+    let list = hl;
+    for (const sg of segs) {
+      const res = applyHighlight(list, sg.c, sg.p, sg, on, lenOf(sg.c, sg.p));
+      list = res.list; runs.push({ c: sg.c, p: sg.p, ...res.run });
+    }
     setHl(list);
     start(async () => {
-      try { await setHighlight(storyId, { chapter: c, paragraph: p }, on, { ...run, quote: text.slice(run.start, run.end) }); }
+      try { await setHighlight(storyId, on, runs.map((r) => ({ chapter: r.c, paragraph: r.p, start: r.start, end: r.end, quote: chapters[r.c].paragraphs[r.p].slice(r.start, r.end) }))); }
       catch (x) { setHl(before); setErr((x as Error).message); }
     });
-    return run;
+    return runs;
   }
 
   function onHover(e: React.MouseEvent) {
@@ -187,11 +223,13 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
 
   const threadFor = (c: number, p: number) => {
     const k = keyOf(c, p), text = chapters[c].paragraphs[p], span = spanFor(c, p, focus!.span), st = rangeCount(text, stats, hl, c, p, span);
+    const segs: Seg[] = focus!.segs || [{ c, p, ...span }];
+    const mineAll = st.mine || segs.some((x) => rangeCount(chapters[x.c].paragraphs[x.p], stats, hl, x.c, x.p, x).mine);
     return (
       <Thread key={`${k}:${span.start}:${span.end}`} storyId={storyId} c={c} p={p} chapterTitle={chapters[c].title}
-        text={text} span={span} n={st.n} mine={st.mine} comments={commentsByPara.get(k) || []} intent={intent}
+        text={text} span={span} quote={segText(segs)} n={st.n} mine={mineAll} comments={commentsByPara.get(k) || []} intent={intent}
         canNote={data.canNote} relatedCount={k === mainKey ? data.related.length : 0} canSwitch={sentences(chapters[c].paragraphs[p]).length > 1}
-        onHighlight={(on) => { highlight(c, p, span, on); }} onClose={() => setFocus(null)} />
+        onHighlight={(on) => { highlight(segs, on); }} onClose={() => setFocus(null)} />
     );
   };
 
@@ -218,12 +256,13 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
             {ch.paragraphs.map((text, p) => {
               const k = keyOf(c, p), count = commentsByPara.get(k)?.length || 0;
               const isFocus = focus?.c === c && focus?.p === p;
-              const pend = pending && pending.mode === "new" && !pending.native && pending.c === c && pending.p === p ? pending : null;
+              const pend = pending && pending.mode === "new" && !pending.native ? pending.segs.find((x) => x.c === c && x.p === p) || null : null;
+              const focSeg = focus?.segs?.find((x) => x.c === c && x.p === p) || (isFocus ? spanFor(c, p, focus!.span) : null);
               return (
                 <div className={`row${isFocus ? " focus" : ""}${k === mainKey ? " pullrow" : ""}`} key={p} id={`p-${c}-${p}`}>
                   <div className="cell">
                     <p data-k={k} className={k === mainKey ? "pull" : undefined} onClick={(e) => onParaClick(e, c, p, text)}>
-                      <Marked text={text} stats={stats.filter((x) => x.c === c && x.p === p)} popular={popular.filter((x) => x.c === c && x.p === p)} mine={myRuns(hl, c, p, text.length)} pending={pend} focus={isFocus ? spanFor(c, p, focus!.span) : null} />
+                      <Marked text={text} stats={stats.filter((x) => x.c === c && x.p === p)} popular={popular.filter((x) => x.c === c && x.p === p)} mine={myRuns(hl, c, p, text.length)} pending={pend} focus={focSeg} />
                       {count > 0 && (!wide || inline) && !(inline && isFocus) && <button className="ibub" aria-label={`${count} comments`} onClick={(e) => { e.stopPropagation(); openThread(c, p, null); }}><Bubble /> {count}</button>}
                     </p>
                     {inline && isFocus && <div className="inthread">{threadFor(c, p)}</div>}
@@ -246,15 +285,15 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
       {pending && (
         <div className={`seltool${pending.below ? " below" : ""}`} style={{ left: pending.x, top: pending.y }} role="toolbar" aria-label="Respond to this sentence" onMouseDown={(e) => e.preventDefault()}>
           {(() => {
-            const r = { start: pending.start, end: pending.end }, done = () => { setPending(null); window.getSelection()?.removeAllRanges(); };
+            const g = pending.segs, done = () => { setPending(null); window.getSelection()?.removeAllRanges(); };
             return pending.mode === "new" ? <>
-              <button onClick={() => { const run = highlight(pending.c, pending.p, r, true); window.getSelection()?.removeAllRanges(); setPending({ ...pending, ...run, mode: "own", native: false }); }}><Pen />Highlight</button>
-              <button onClick={() => openThread(pending.c, pending.p, r, "comment")}><Bubble />Comment</button>
-              {data.canNote && <button onClick={() => openThread(pending.c, pending.p, r, "note")}>This shaped my thinking</button>}
+              <button onClick={() => { const runs = highlight(g, true); window.getSelection()?.removeAllRanges(); setPending({ ...pending, segs: runs, mode: "own", native: false }); }}><Pen />Highlight</button>
+              <button onClick={() => threadOn(g, "comment")}><Bubble />Comment</button>
+              {data.canNote && <button onClick={() => threadOn(g, "note")}>This shaped my thinking</button>}
             </> : <>
-              <button onClick={() => { highlight(pending.c, pending.p, r, false); done(); }}><Pen />Remove</button>
-              <button onClick={() => openThread(pending.c, pending.p, r, "comment")}><Bubble />Comment</button>
-              {data.canNote && <button onClick={() => openThread(pending.c, pending.p, r, "note")}>Add note</button>}
+              <button onClick={() => { highlight(g, false); done(); }}><Pen />Remove</button>
+              <button onClick={() => threadOn(g, "comment")}><Bubble />Comment</button>
+              {data.canNote && <button onClick={() => threadOn(g, "note")}>Add note</button>}
             </>;
           })()}
         </div>
@@ -341,8 +380,8 @@ function Marked({ text, stats, popular, mine, pending, focus }: {
 }
 
 // --- one paragraph's conversation -----------------------------------------------------------------
-function Thread({ storyId, c, p, chapterTitle, text, span, n, mine, comments, intent, canNote, relatedCount, canSwitch, onHighlight, onClose }: {
-  storyId: string; c: number; p: number; chapterTitle: string; text: string; span: Span; n: number; mine: boolean; comments: ReaderComment[];
+function Thread({ storyId, c, p, chapterTitle, text, span, quote, n, mine, comments, intent, canNote, relatedCount, canSwitch, onHighlight, onClose }: {
+  storyId: string; c: number; p: number; chapterTitle: string; text: string; span: Span; quote: string; n: number; mine: boolean; comments: ReaderComment[];
   intent: Intent; canNote: boolean; relatedCount: number; canSwitch: boolean; onHighlight: (on: boolean) => void; onClose: () => void;
 }) {
   const [body, setBody] = useState("");
@@ -355,7 +394,7 @@ function Thread({ storyId, c, p, chapterTitle, text, span, n, mine, comments, in
   const box = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { if (intent === "comment") box.current?.focus({ preventScroll: true }); }, [intent]);
 
-  const quote = text.slice(span.start, span.end);
+  void text;
   const top = comments.filter((x) => !x.parent_id);
   const kids = (id: string) => comments.filter((x) => x.parent_id === id);
   const kinds = countKinds(top);
@@ -391,7 +430,7 @@ function Thread({ storyId, c, p, chapterTitle, text, span, n, mine, comments, in
         <span className="lbl">{ROM[c] || c + 1}. {chapterTitle}</span>
         <button className="x" onClick={onClose} aria-label="Close">×</button>
       </div>
-      <blockquote className="th-quote">{quote.length > 320 ? quote.slice(0, 317) + "..." : quote}</blockquote>
+      <blockquote className="th-quote">{quote.length > 280 ? quote.slice(0, 277).trimEnd() + "..." : quote}</blockquote>
       <div className="th-hl">
         <button className={`hlbtn2${mine ? " on" : ""}`} aria-pressed={mine} onClick={() => onHighlight(!mine)}><Pen />{mine ? "Highlighted" : "Highlight"}</button>
         <span className="cnt">{countLine(n, mine)}</span>
@@ -405,7 +444,7 @@ function Thread({ storyId, c, p, chapterTitle, text, span, n, mine, comments, in
           : <div className="kinds-pick" role="group" aria-label="Kind of response (optional)">
               {(Object.keys(KIND_LABEL) as Kind[]).map((k) => <button type="button" key={k} aria-pressed={kind === k} onClick={() => setKind(kind === k ? null : k)}>{k === "same" ? "Same here" : k === "question" ? "Question" : "Different view"}</button>)}
             </div>}
-        <textarea ref={box} rows={2} value={body} onChange={(e) => setBody(e.target.value)} placeholder={replyTo ? "Write a reply" : "Respond to this sentence"} aria-label="Comment" />
+        <textarea ref={box} rows={2} value={body} onChange={(e) => setBody(e.target.value)} placeholder={replyTo ? "Write a reply" : "Respond to this passage"} aria-label="Comment" />
         <div className="reply-go"><button className="btn sm" disabled={pending || !body.trim()}>{replyTo ? "Reply" : "Post"}</button></div>
       </form>
       {canNote && (

@@ -6,6 +6,25 @@ import Nav, { MicIcon, PenIcon } from "@/components/Nav";
 
 const VIS_LABEL: Record<string, string> = { anonymous: "Anonymous", named: "Named", description: "Description only" };
 
+// One line per highlight; a highlight that runs across a paragraph break is stored as one row per paragraph, so join them.
+type HlRow = { chapter: number; paragraph: number; start_offset: number | null; end_offset: number | null; quote: string | null };
+function joinAcrossParagraphs(story: FeedStory, rows: HlRow[]) {
+  const order = story.chapters.flatMap((ch, c) => ch.paragraphs.map((_, p) => `${c}:${p}`));
+  const items = rows.map((h) => {
+    const para = story.chapters[h.chapter]?.paragraphs[h.paragraph] ?? "";
+    const s = h.start_offset ?? 0, e = h.end_offset ?? para.length;
+    return { c: h.chapter, p: h.paragraph, i: order.indexOf(`${h.chapter}:${h.paragraph}`), s, e, len: para.length, text: para.slice(s, e) };
+  }).filter((x) => x.text && x.i >= 0).sort((a, b) => a.i - b.i || a.s - b.s);
+  const out: { text: string; c: number; p: number }[] = [];
+  let prev: (typeof items)[number] | null = null;
+  for (const x of items) {
+    if (prev && prev.e >= prev.len && x.s === 0 && x.i === prev.i + 1) out[out.length - 1].text += "\n\n" + x.text;
+    else out.push({ text: x.text, c: x.c, p: x.p });
+    prev = x;
+  }
+  return out;
+}
+
 export default async function Profile({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { tab: tabParam } = await searchParams;
   const tab = tabParam === "saved" ? "saved" : tabParam === "highlights" ? "highlights" : "published";
@@ -36,10 +55,7 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
     const byId = new Map(((data || []) as FeedStory[]).map((s) => [s.id, s]));
     hlGroups = ids.map((id) => byId.get(id)).filter((s): s is FeedStory => !!s).map((story) => ({
       story,
-      lines: myHl.filter((h) => h.story_id === story.id).map((h) => {
-        const para = story.chapters[h.chapter]?.paragraphs[h.paragraph] || "";
-        return { text: h.quote || (h.start_offset != null ? para.slice(h.start_offset, h.end_offset!) : para), c: h.chapter, p: h.paragraph };
-      }).filter((l) => l.text),
+      lines: joinAcrossParagraphs(story, myHl.filter((h) => h.story_id === story.id)),
     }));
   }
 

@@ -34,5 +34,5 @@
 /* profile: your highlights */
 .myhl .t{display:block;text-decoration:none}
 .myhl .byline{margin:2px 0 8px}
-.myhl .myq{display:block;margin-top:8px;padding:2px 0 2px 12px;border-left:2px solid var(--gold);font:16px/1.5 var(--serif),Georgia,serif;color:var(--ink);text-decoration:none}
+.myhl .myq{display:block;white-space:pre-line;margin-top:8px;padding:2px 0 2px 12px;border-left:2px solid var(--gold);font:16px/1.5 var(--serif),Georgia,serif;color:var(--ink);text-decoration:none}
 .myhl .myq:hover{background:var(--goldsoft)}

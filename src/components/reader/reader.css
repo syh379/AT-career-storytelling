@@ -57,7 +57,7 @@
 .th-head .lbl{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint)}
 .thread .x{border:0;background:none;font-size:22px;line-height:1;color:var(--mute);cursor:pointer;padding:2px 6px;border-radius:6px}
 .thread .x:hover{background:var(--ground)}
-.th-quote{margin:0 0 12px;padding:2px 0 2px 12px;border-left:2px solid var(--gold);font:italic 16px/1.5 var(--serif),Georgia,serif;color:var(--ink)}
+.th-quote{white-space:pre-line;margin:0 0 12px;padding:2px 0 2px 12px;border-left:2px solid var(--gold);font:italic 16px/1.5 var(--serif),Georgia,serif;color:var(--ink)}
 .th-hl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .th-hl .cnt{font-size:14px;color:var(--ink)}
 .th-sub{margin:6px 0 0;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:12px;line-height:1.45;color:var(--faint)}

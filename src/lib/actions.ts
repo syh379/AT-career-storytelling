@@ -39,22 +39,26 @@ export async function sendNote(storyId: string, body: string, question: string, 
   if (error) throw new Error(error.message);
 }
 
-// A highlight is exactly the words the reader selected, inside one paragraph. on: save span as yours, merged with
-// any of your highlights it touches (the client sends the merged span). off: remove your highlights that overlap it,
-// including an older whole-paragraph one.
-export async function setHighlight(storyId: string, at: Anchor, on: boolean, span: { start: number; end: number; quote: string }) {
+// A highlight is exactly the words the reader selected, stored one row per paragraph it covers (so it can run across
+// paragraph breaks without a new schema). on: save each piece as yours; the client sends each piece already merged with
+// any of your highlights it touches. off: remove your highlights that overlap the pieces, including older
+// whole-paragraph ones.
+type Piece = { chapter: number; paragraph: number; start: number; end: number; quote: string };
+export async function setHighlight(storyId: string, on: boolean, pieces: Piece[]) {
   const { supabase, uid } = await me();
-  const a = anchorOf(at), r = spanOf(span);
-  if (r.start_offset == null) return;
-  const s = r.start_offset, e = r.end_offset!;
-  // on: also clear the pieces the new span absorbs (touching counts); off: only those that overlap
-  const ov = on ? `and(start_offset.lte.${e},end_offset.gte.${s})` : `and(start_offset.lt.${e},end_offset.gt.${s})`;
-  const { error: delErr } = await supabase.from("highlights").delete().eq("story_id", storyId).eq("user_id", uid)
-    .eq("chapter", a.chapter).eq("paragraph", a.paragraph).or(`start_offset.is.null,${ov}`);
-  if (delErr) throw new Error(delErr.message);
-  if (on) {
-    const { error } = await supabase.from("highlights").insert({ story_id: storyId, user_id: uid, ...a, ...r });
-    if (error && error.code !== "23505") throw new Error(error.message);
+  for (const pc of pieces.slice(0, 40)) {
+    const a = anchorOf(pc), r = spanOf(pc);
+    if (r.start_offset == null) continue;
+    const s = r.start_offset, e = r.end_offset!;
+    // on: also clear the pieces the new one absorbs (touching counts); off: only those that overlap
+    const ov = on ? `and(start_offset.lte.${e},end_offset.gte.${s})` : `and(start_offset.lt.${e},end_offset.gt.${s})`;
+    const { error: delErr } = await supabase.from("highlights").delete().eq("story_id", storyId).eq("user_id", uid)
+      .eq("chapter", a.chapter).eq("paragraph", a.paragraph).or(`start_offset.is.null,${ov}`);
+    if (delErr) throw new Error(delErr.message);
+    if (on) {
+      const { error } = await supabase.from("highlights").insert({ story_id: storyId, user_id: uid, ...a, ...r });
+      if (error && error.code !== "23505") throw new Error(error.message);
+    }
   }
   revalidatePath(`/story/${storyId}`);
   revalidatePath("/me");
