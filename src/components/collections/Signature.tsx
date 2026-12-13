@@ -36,7 +36,6 @@ export default function Signature({ write, read = "#new" }: { write: string; rea
   const shown = still ? SUBJECTS[SUBJECTS.length - 1] : word.slice(0, n);
   return (
     <section className="sig" aria-label="Anyone can share a perspective on anything they've lived">
-      <p className="sig-k"><span>Perspectives</span><span>Career stories, told by the people who lived them</span></p>
       <h2 className="sig-h" aria-hidden="true">
         <span className="sig-a">Anyone can share a perspective on</span>
         <span className="sig-b"><span className="sig-t">{shown}</span><span className={`sig-c${!still && n > 0 && n < word.length ? " typing" : ""}`}>_</span></span>

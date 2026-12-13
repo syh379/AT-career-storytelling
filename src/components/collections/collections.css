@@ -347,9 +347,6 @@ main.wide.home{max-width:1400px;padding-left:48px;padding-right:48px}
 
 /* Signature statement at the top of Explore */
 .sig{padding:56px 0 40px;margin-bottom:8px;border-bottom:1px solid var(--line)}
-.sig-k{display:flex;gap:18px;margin:0 0 28px;font:500 12px/1 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
-.sig-k span:first-child{color:var(--ink)}
-.sig-k span+span::before{content:"/";margin-right:18px;color:var(--faint)}
 .sig-h{margin:0;font:700 clamp(40px,5.2vw,84px)/1.02 var(--sans),sans-serif;letter-spacing:-.035em;color:var(--ink)}
 .sig-a,.sig-b{display:block}
 .sig-b{min-height:1.02em;color:var(--ink)}

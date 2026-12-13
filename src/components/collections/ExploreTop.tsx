@@ -42,7 +42,7 @@ export function ExploreHero({ featured, rising, passage, links }: { featured?: C
       {featured && (
         <div className={`feat stack enter ${tintOf(featured.id)}`}>
           <Ribbon />
-          <span className="ckick"><StackIcon />Featured collection · {seasonLabel(featured) || plural(featured.count, "story", "stories")}{featured.example && <span className="example">Example</span>}</span>
+          <span className="ckick"><StackIcon />{seasonLabel(featured) || plural(featured.count, "story", "stories")}{featured.example && <span className="example">Example</span>}</span>
           <Link href={links.collection(featured.id)} className="feat-t">{featured.title}</Link>
           {featured.note && <p className="feat-n">{featured.note}</p>}
           <ol className="feat-list">
