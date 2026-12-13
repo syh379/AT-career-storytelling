@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { postComment, sendNote, setHighlight } from "@/lib/actions";
 import {
   applyHighlight, countLine, initialsOf, hueOf, keyOf, KIND_LABEL, mergeRuns, myRuns, popularOf, rangeCount, sentenceStats, sentences, snapWords,
   type Kind, type Range, type ReaderComment, type ReaderData, type SentenceStat,
 } from "@/lib/reader";
 import RelatedStories from "./RelatedStories";
+import { docLayout, type Fmt, type Run } from "@/lib/richdoc";
 
 const ROM = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 type Span = { start: number; end: number };
@@ -28,6 +29,8 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
   data: ReaderData; inline: boolean; open?: string; writer: WriterInfo; more: { id: string; title: string }[];
 }) {
   const { storyId, chapters, mainKey } = data;
+  // Formatting from the Tell editor, used only where its text matches the stored paragraph exactly.
+  const layout = useMemo(() => (data.doc ? docLayout(data.doc) : null), [data.doc]);
   const [wide, setWide] = useState(false);
   const [showMarks, setShowMarks] = useState(true);
   const [legendSeen, setLegendSeen] = useState(true);
@@ -250,19 +253,23 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
       <div className="rtext" onMouseUp={onMouseUp} onMouseMove={onHover} onMouseLeave={() => setTip(null)}>
         {chapters.map((ch, c) => (
           <section key={c}>
-            {chapters.length > 1 && (
-              <div className="row"><h2 className="chap"><em>{ROM[c] || c + 1}</em>{ch.title}</h2><div className="rail" /></div>
+            {(chapters.length > 1 || ch.title) && (
+              <div className="row"><h2 className="chap" style={layout?.[c]?.align ? { textAlign: layout[c].align as "center" | "right" } : undefined}>{chapters.length > 1 && <em>{ROM[c] || c + 1}</em>}
+                {layout?.[c]?.runs && layout[c].title === ch.title ? <FmtText text={ch.title} runs={layout[c].runs!} /> : ch.title}</h2><div className="rail" /></div>
             )}
             {ch.paragraphs.map((text, p) => {
               const k = keyOf(c, p), count = commentsByPara.get(k)?.length || 0;
               const isFocus = focus?.c === c && focus?.p === p;
               const pend = pending && pending.mode === "new" && !pending.native ? pending.segs.find((x) => x.c === c && x.p === p) || null : null;
               const focSeg = focus?.segs?.find((x) => x.c === c && x.p === p) || (isFocus ? spanFor(c, p, focus!.span) : null);
+              const lp = layout?.[c]?.paragraphs[p];
+              const fmt = lp && lp.text === text ? lp : null;
               return (
-                <div className={`row${isFocus ? " focus" : ""}${k === mainKey ? " pullrow" : ""}`} key={p} id={`p-${c}-${p}`}>
+                <div className={`row${isFocus ? " focus" : ""}${k === mainKey ? " pullrow" : ""}${fmt?.ruleBefore ? " ruled" : ""}`} key={p} id={`p-${c}-${p}`}>
                   <div className="cell">
-                    <p data-k={k} className={k === mainKey ? "pull" : undefined} onClick={(e) => onParaClick(e, c, p, text)}>
-                      <Marked text={text} stats={stats.filter((x) => x.c === c && x.p === p)} popular={popular.filter((x) => x.c === c && x.p === p)} mine={myRuns(hl, c, p, text.length)} pending={pend} focus={focSeg} />
+                    <p data-k={k} className={[k === mainKey ? "pull" : "", fmt && fmt.kind !== "p" ? `fmt-${fmt.kind}` : ""].filter(Boolean).join(" ") || undefined}
+                      style={fmt?.align ? { textAlign: fmt.align as "center" | "right" } : undefined} onClick={(e) => onParaClick(e, c, p, text)}>
+                      <Marked runs={fmt?.runs} text={text} stats={stats.filter((x) => x.c === c && x.p === p)} popular={popular.filter((x) => x.c === c && x.p === p)} mine={myRuns(hl, c, p, text.length)} pending={pend} focus={focSeg} />
                       {count > 0 && (!wide || inline) && !(inline && isFocus) && <button className="ibub" aria-label={`${count} comments`} onClick={(e) => { e.stopPropagation(); openThread(c, p, null); }}><Bubble /> {count}</button>}
                     </p>
                     {inline && isFocus && <div className="inthread">{threadFor(c, p)}</div>}
@@ -352,8 +359,8 @@ export default function StoryReader({ data, inline, open: openAt, writer, more }
 // --- one paragraph's text: only popular sentences and your own get a mark --------------------------
 // Each kind of mark is a list of runs; the text is cut at every run edge and neighbouring pieces with the same marks
 // are joined, so a highlight reads as one continuous band, never sentence-by-sentence boxes.
-function Marked({ text, stats, popular, mine, pending, focus }: {
-  text: string; stats: SentenceStat[]; popular: SentenceStat[]; mine: Range[]; pending: Range | null; focus: Range | null;
+function Marked({ text, stats, popular, mine, pending, focus, runs = [] }: {
+  text: string; stats: SentenceStat[]; popular: SentenceStat[]; mine: Range[]; pending: Range | null; focus: Range | null; runs?: Run[];
 }) {
   const layers: [string, Range[]][] = [
     ["pop", mergeRuns(popular.map((x) => ({ start: x.start, end: x.end })), text)],
@@ -363,20 +370,47 @@ function Marked({ text, stats, popular, mine, pending, focus }: {
   ];
   const cuts = new Set([0, text.length]);
   layers.forEach(([, rs]) => rs.forEach((r) => { cuts.add(r.start); cuts.add(r.end); }));
+  runs.forEach((r) => { cuts.add(r.start); cuts.add(r.end); });
   const pts = [...cuts].filter((x) => x >= 0 && x <= text.length).sort((a, b) => a - b);
-  const pieces: { a: number; b: number; cls: string }[] = [];
+  const pieces: { a: number; b: number; cls: string; fmt?: Fmt }[] = [];
   for (let i = 0; i < pts.length - 1; i++) {
     const a = pts[i], b = pts[i + 1];
     const cls = layers.filter(([, rs]) => rs.some((r) => r.start <= a && r.end >= b)).map(([k]) => k).join(" ");
+    const fmt = runs.find((r) => r.start <= a && r.end >= b)?.fmt;
     const last = pieces[pieces.length - 1];
-    if (last && last.cls === cls) last.b = b; else pieces.push({ a, b, cls });
+    if (last && last.cls === cls && last.fmt === fmt) last.b = b; else pieces.push({ a, b, cls, fmt });
   }
-  return <>{pieces.map(({ a, b, cls }) => {
-    if (!cls) return text.slice(a, b);
+  return <>{pieces.map(({ a, b, cls, fmt }) => {
+    const body = fmt ? <Fmted key={`f${a}`} fmt={fmt}>{text.slice(a, b)}</Fmted> : text.slice(a, b);
+    if (!cls) return body;
     const st = stats.find((x) => x.start <= a && x.end >= b) || stats.find((x) => x.start < b && x.end > a);
     const tag = cls.includes("pop") || cls.includes("mine");
-    return <span key={a} className={cls} data-n={tag && st ? st.n : undefined} data-mine={cls.includes("mine") ? "1" : undefined}>{text.slice(a, b)}</span>;
+    return <span key={a} className={cls} data-n={tag && st ? st.n : undefined} data-mine={cls.includes("mine") ? "1" : undefined}>{body}</span>;
   })}</>;
+}
+
+// Bold, italic, color and the rest from the Tell editor, wrapped around a stretch of text without changing it.
+// Text with the writer's formatting and nothing else (section headings).
+function FmtText({ text, runs }: { text: string; runs: Run[] }) {
+  const out: ReactNode[] = [];
+  let at = 0;
+  runs.forEach((r, i) => {
+    if (r.start > at) out.push(text.slice(at, r.start));
+    out.push(<Fmted key={i} fmt={r.fmt}>{text.slice(r.start, r.end)}</Fmted>);
+    at = Math.max(at, r.end);
+  });
+  out.push(text.slice(at));
+  return <>{out}</>;
+}
+function Fmted({ fmt, children }: { fmt: Fmt; children: string }) {
+  let el: React.ReactNode = children;
+  if (fmt.bold) el = <strong>{el}</strong>;
+  if (fmt.italic) el = <em>{el}</em>;
+  if (fmt.underline) el = <u>{el}</u>;
+  if (fmt.strike) el = <s>{el}</s>;
+  if (fmt.style) el = <span style={fmt.style}>{el}</span>;
+  if (fmt.href) el = <a href={fmt.href} target="_blank" rel="noopener noreferrer nofollow" onClick={(e) => e.stopPropagation()}>{el}</a>;
+  return <>{el}</>;
 }
 
 // --- one paragraph's conversation -----------------------------------------------------------------
@@ -433,12 +467,12 @@ function Thread({ storyId, c, p, chapterTitle, text, span, quote, n, mine, comme
       <blockquote className="th-quote">{quote.length > 280 ? quote.slice(0, 277).trimEnd() + "..." : quote}</blockquote>
       <div className="th-hl">
         <button className={`hlbtn2${mine ? " on" : ""}`} aria-pressed={mine} onClick={() => onHighlight(!mine)}><Pen />{mine ? "Highlighted" : "Highlight"}</button>
-        <span className="cnt">{countLine(n, mine)}</span>
+        {(n > 0 || mine) && <span className="cnt">{countLine(n, mine)}</span>}
       </div>
-      <p className="th-sub">{mine ? "Saved to your highlights. Others see only the count." : "Highlights are saved to your profile. Others see only the count."}{canSwitch && " Click another sentence in this paragraph to switch."}</p>
+      {/* One short line. A quiet passage just invites a response; otherwise say where highlights go. */}
+      <p className="th-sub">{n === 0 && !mine && top.length === 0 ? "Be the first to highlight or respond. Others only ever see a highlight count." : mine ? "Saved to your highlights. Others see only the count." : "Highlights are saved to your profile. Others see only the count."}{canSwitch && " Click another sentence in this paragraph to switch."}</p>
       {kinds.total > 0 && <p className="th-kinds">{kindSummary(kinds)}</p>}
-      {top.length === 0 ? <p className="note empty">No one has commented here yet. Start the conversation.</p>
-        : <ul className="cms">{top.map((x) => <Row key={x.id} x={x} depth={0} />)}</ul>}
+      {top.length > 0 && <ul className="cms">{top.map((x) => <Row key={x.id} x={x} depth={0} />)}</ul>}
       <form className="reply" onSubmit={post}>
         {replyTo ? <div className="note">Replying to <b>{replyTo.who}</b> <button type="button" className="link sm" onClick={() => setReplyTo(null)}>Cancel</button></div>
           : <div className="kinds-pick" role="group" aria-label="Kind of response (optional)">

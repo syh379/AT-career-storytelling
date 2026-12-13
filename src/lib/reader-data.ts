@@ -31,5 +31,5 @@ export function buildReaderData(s: FeedStory, rows: CommentDb[], hc: HighlightDb
     };
   });
   const highlights: HighlightRange[] = hc.filter((h) => has(h.chapter, h.paragraph)).map((h) => ({ c: h.chapter, p: h.paragraph, start: h.start_offset, end: h.end_offset, n: h.n, mine: h.mine }));
-  return { storyId: s.id, chapters: s.chapters, mainKey: main ? keyOf(main.chapter, main.paragraph) : null, highlights, comments, related, canNote };
+  return { storyId: s.id, chapters: s.chapters, mainKey: main ? keyOf(main.chapter, main.paragraph) : null, highlights, comments, related, canNote, doc: s.doc ?? null };
 }

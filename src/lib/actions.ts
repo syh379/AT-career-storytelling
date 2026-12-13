@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "./supabase/server";
 import { draftFromAnswers, type Draft } from "./draft";
-import { THEMES } from "./types";
+import { storyRow, type RowDraft } from "./tell/story-row";
 
 async function me() {
   const supabase = await createClient();
@@ -83,44 +83,38 @@ export async function makeDraft(answers: string[], fromStoryId: string | null) {
   return draftFromAnswers(answers.map((a) => a.slice(0, 4000)), prompt);
 }
 
-export async function publishStory(draft: Draft, visibility: "named" | "description" | "anonymous", linkedStoryId: string | null) {
+// style: the look and accent the teller picked (migration 0006). Until that migration is applied, the story publishes
+// without them.
+export async function publishStory(draft: Draft, visibility: "named" | "description" | "anonymous", linkedStoryId: string | null, style?: { look: string; accent: string }) {
   const { supabase, uid } = await me();
-  const chapters = draft.chapters
-    .map((c) => ({ title: c.title.trim().slice(0, 120), paragraphs: c.paragraphs.map((p) => p.trim()).filter(Boolean) }))
-    .filter((c) => c.paragraphs.length);
-  if (!draft.title.trim() || !chapters.length) throw new Error("A story needs a title and some text.");
-  // place the highlight: split it out of the paragraph that contains it, or append it to the first chapter
-  const hl = draft.highlight.trim();
-  let highlight: { chapter: number; paragraph: number } | null = null;
-  if (hl) {
-    outer: for (let ci = 0; ci < chapters.length; ci++) {
-      for (let pi = 0; pi < chapters[ci].paragraphs.length; pi++) {
-        const p = chapters[ci].paragraphs[pi];
-        const at = p.indexOf(hl);
-        if (at < 0) continue;
-        const before = p.slice(0, at).trim(), after = p.slice(at + hl.length).trim();
-        chapters[ci].paragraphs.splice(pi, 1, ...[before, hl, after].filter(Boolean));
-        highlight = { chapter: ci, paragraph: pi + (before ? 1 : 0) };
-        break outer;
-      }
-    }
-    if (!highlight) { chapters[0].paragraphs.push(hl); highlight = { chapter: 0, paragraph: chapters[0].paragraphs.length - 1 }; }
-  }
+  const built = storyRow(draft as RowDraft, style);
+  if (!built.row.title || !built.row.chapters.length) throw new Error("A story needs a title and some text.");
   let moment: string | null = null;
   if (linkedStoryId) {
     const { data } = await supabase.from("story_feed").select("moment").eq("id", linkedStoryId).maybeSingle();
     moment = data?.moment ?? null;
   }
-  const { data, error } = await supabase.from("stories").insert({
-    author_id: uid,
-    title: draft.title.trim().slice(0, 160),
-    dek: draft.dek.trim().slice(0, 300),
-    tags: draft.tags.filter((t) => THEMES.includes(t)).slice(0, 3),
-    chapters, highlight, visibility, moment, linked_story_id: linkedStoryId,
-  }).select("id").single();
+  const row = { ...built.row, author_id: uid, visibility, moment, linked_story_id: linkedStoryId };
+  const extra = built.extra;
+  // Look and formatting are saved with the text, never quietly dropped: if they can't be saved, publishing fails.
+  const { data, error } = await supabase.from("stories").insert({ ...row, ...extra }).select("id").single();
   if (error) throw new Error(error.message);
   revalidatePath("/");
-  redirect(`/story/${data.id}`);
+  redirect(`/story/${data!.id}?as=writer`);
+}
+
+// Save changes to a story its writer already published: text, formatting, look, themes and who sees it as theirs.
+// RLS lets only the author update the row. Reader highlights and comments stay anchored by paragraph.
+export async function updateStory(storyId: string, draft: Draft, visibility: "named" | "description" | "anonymous", style?: { look: string; accent: string }) {
+  const { supabase } = await me();
+  const built = storyRow(draft as RowDraft, style);
+  if (!built.row.title || !built.row.chapters.length) throw new Error("A story needs a title and some text.");
+  const { error } = await supabase.from("stories").update({ ...built.row, ...built.extra, visibility }).eq("id", storyId);
+  if (error) throw new Error(error.message);
+  revalidatePath("/");
+  revalidatePath("/me");
+  revalidatePath(`/story/${storyId}`);
+  redirect(`/story/${storyId}?as=writer`);
 }
 
 export async function setVisibility(storyId: string, visibility: "named" | "description" | "anonymous") {

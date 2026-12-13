@@ -156,3 +156,27 @@
   .has-focus .row:not(.focus) .mbub{opacity:.45}
 }
 @keyframes tipin{from{opacity:0}}
+/* Full desktop width (PM): a contents column on the left, the text in the middle at a readable measure,
+   and the conversation margin on the right, centered as one page. */
+.stoc{display:none}
+@media (min-width:1300px){
+  html:not(.owner-open) .storypage{max-width:1480px;grid-template-columns:220px minmax(0,1fr);column-gap:72px;padding-left:40px;padding-right:40px}
+  html:not(.owner-open) .storypage>.shead,html:not(.owner-open) .storypage>.reader{grid-column:2}
+  html:not(.owner-open) .storypage>.stoc{display:block;grid-column:1;grid-row:1/span 2}
+  html:not(.owner-open) .storypage h1.st{font-size:52px;max-width:900px}
+  html:not(.owner-open) .storypage .shead .dek{font-size:21px}
+  html:not(.owner-open) .storypage>.shead{max-width:none}
+  html:not(.owner-open) .storypage>.shead>*:not(h1){max-width:720px}
+  html:not(.owner-open) .storypage .shead,html:not(.owner-open) .reader>.readbar,html:not(.owner-open) .endmark,html:not(.owner-open) .endsec{max-width:720px}
+  html:not(.owner-open) .reader:not(.inline) .rtext .row{grid-template-columns:720px minmax(260px,1fr);column-gap:64px}
+}
+.stoc-in{position:sticky;top:110px;padding-top:150px;font:13px/1.4 var(--sans),sans-serif;color:var(--mute)}
+.stoc-k{margin:0 0 10px;font-weight:600;color:var(--ink)}
+.stoc-bar{height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+.stoc-bar i{display:block;height:100%;background:var(--ink);transition:width .2s linear}
+.stoc-p{margin:8px 0 0;font-size:12px}
+.stoc-list{list-style:none;margin:28px 0 0;padding:0;border-left:1px solid var(--line)}
+.stoc-list li a{display:flex;gap:10px;padding:7px 0 7px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--mute);text-decoration:none;transition:color .15s,border-color .15s}
+.stoc-list li a span{min-width:18px;font:italic 12px/1.6 var(--serif),Georgia,serif;color:var(--faint)}
+.stoc-list li a:hover{color:var(--ink)}
+.stoc-list li[aria-current] a{color:var(--ink);border-left-color:var(--ink);font-weight:600}

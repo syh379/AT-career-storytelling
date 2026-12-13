@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Logo from "@/components/Logo";
 import { createBrowserClient } from "@supabase/ssr";
 
 const client = () => createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
@@ -40,9 +41,13 @@ export default function Login() {
   }
 
   return (
-    <main>
-      <h1 className="ask">Stories for the moment you&apos;re in.</h1>
-      <p className="dek">Real people on the decisions that shaped their careers. Sign in with your email; we send a one-time link, so there is no password to remember.</p>
+    <main className="wide split">
+      <div className="split-l">
+        <span className="split-brand"><Logo /></span>
+        <h1 className="ask">Stories for the moment you&apos;re in.</h1>
+        <p className="dek">Real people on the decisions that shaped their careers. Sign in with your email; we send a one-time link, so there is no password to remember.</p>
+      </div>
+      <div className="split-r">
       {state === "sent" || state === "verifying" ? (
         <>
           <p>Check <b>{email}</b> for a sign-in link. Open it in this browser.</p>
@@ -62,6 +67,7 @@ export default function Login() {
           {state === "error" && <p className="err">{msg}</p>}
         </form>
       )}
+      </div>
     </main>
   );
 }

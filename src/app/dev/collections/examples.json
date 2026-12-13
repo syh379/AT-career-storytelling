@@ -1,0 +1,126 @@
+{
+ "collections": [
+  {
+   "id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e01",
+   "title": "What I wish I knew in first semester",
+   "note": "Nobody hands you the unwritten rules when you arrive. These writers figured them out the slow way and wrote them down, so you can skip a semester of guessing.",
+   "curator_label": "The founders",
+   "is_seed": true,
+   "season_start": null,
+   "season_end": null,
+   "published": true
+  },
+  {
+   "id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e02",
+   "title": "Hot takes",
+   "note": "Each of these argues with advice you have probably been given. A story earns a place here by showing what it cost to disagree, not by being loud about it.",
+   "curator_label": "The founders",
+   "is_seed": true,
+   "season_start": null,
+   "season_end": null,
+   "published": true
+  },
+  {
+   "id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e03",
+   "title": "Recruiting season",
+   "note": "For the weeks when every conversation is about applications. Read these before the next career fair, especially if you are not sure what you want yet.",
+   "curator_label": "The founders",
+   "is_seed": true,
+   "season_start": "2026-12-01",
+   "season_end": "2027-02-28",
+   "published": true
+  }
+ ],
+ "items": [
+  {
+   "collection_id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e01",
+   "story_id": "10b4af09-cce8-4724-a8d9-85e8ed0b04cb",
+   "position": 0,
+   "why": "For anyone who thinks switching majors means the first year was wasted."
+  },
+  {
+   "collection_id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e01",
+   "story_id": "871203b4-b3aa-4618-a06b-a7f83f0112f3",
+   "position": 1,
+   "why": "The cold email you keep not sending. This one turned into a research position."
+  },
+  {
+   "collection_id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e01",
+   "story_id": "b49ca1e0-41fc-429a-a5ea-ab4ac2fd0464",
+   "position": 2,
+   "why": "The unwritten rules of recruiting, written down by someone who had to learn them alone."
+  },
+  {
+   "collection_id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e01",
+   "story_id": "0cba165f-7c01-4363-aff8-85cf9d40faff",
+   "position": 3,
+   "why": "Read this before your first internship offer, not after. One form nearly cost this writer theirs."
+  },
+  {
+   "collection_id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e01",
+   "story_id": "d9c753b2-b1bb-4e91-a83a-486973fd1daa",
+   "position": 4,
+   "why": "What it looks like when someone takes your resume seriously, line by line."
+  },
+  {
+   "collection_id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e02",
+   "story_id": "9497c6e4-bf28-4047-aae6-d7c345d7fa91",
+   "position": 0,
+   "why": "Against the idea that the most researched application is the one that lands."
+  },
+  {
+   "collection_id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e02",
+   "story_id": "353b4a40-3050-4032-a330-66473fd8e61e",
+   "position": 1,
+   "why": "Saying no to the biggest customer cost a quarter. The case here is that it saved a year."
+  },
+  {
+   "collection_id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e02",
+   "story_id": "64fe754e-87a5-4ee3-a6c5-6ba6813b5156",
+   "position": 2,
+   "why": "A design portfolio with no screenshots, and why it worked."
+  },
+  {
+   "collection_id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e02",
+   "story_id": "bfbf9bde-20e4-4996-a9ad-effa626d558d",
+   "position": 3,
+   "why": "A promotion turned down the year a daughter was born, and why it is the no least regretted."
+  },
+  {
+   "collection_id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e02",
+   "story_id": "cbd09920-80c4-4e4d-a6c7-2839e3bb4ca6",
+   "position": 4,
+   "why": "Forty practice cases later: the case interview was never about the math."
+  },
+  {
+   "collection_id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e03",
+   "story_id": "398b6815-9b6b-46fc-afc5-81d83cc164d9",
+   "position": 0,
+   "why": "Forty applications in, one question from a mentor changed what to apply for."
+  },
+  {
+   "collection_id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e03",
+   "story_id": "cfc22383-f238-46d5-a119-1183c1b0d224",
+   "position": 1,
+   "why": "Walking out of info sessions turned out to be the most useful thing all year."
+  },
+  {
+   "collection_id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e03",
+   "story_id": "ffed0fb4-7607-48a1-a140-fc45e16a92e7",
+   "position": 2,
+   "why": "A yes said before dinner, and the year it took to ask why. Ask sooner."
+  },
+  {
+   "collection_id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e03",
+   "story_id": "b265ee16-a634-46af-a962-ab3461fe09b6",
+   "position": 3,
+   "why": "For when the hardest interview is explaining the internship at home."
+  },
+  {
+   "collection_id": "5c0a1d6e-1f0b-4c55-9a51-6f1b0c2a7e03",
+   "story_id": "c20deae2-1b7b-42ad-a919-3ff3f00ef794",
+   "position": 4,
+   "why": "A reminder that not taking an offer is also a choice you can make on purpose."
+  }
+ ]
+}

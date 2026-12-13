@@ -19,6 +19,7 @@ export type ReaderData = {
   comments: ReaderComment[];
   related: ReaderRelated[];
   canNote: boolean;
+  doc?: import("./richdoc").RichDoc | null; // formatting from the Tell editor; text always matches chapters
 };
 
 export const keyOf = (c: number, p: number) => `${c}:${p}`;
