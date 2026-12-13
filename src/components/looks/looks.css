@@ -1,7 +1,6 @@
 /* Story looks. Applied as .look-<key> on the story page and on the Tell previews (.lv). Each look restyles only the
    title, subtitle, chapter headings and body text; reader highlights and comments keep their own colors. */
 .accent-gold{--accent:#c9a227}.accent-sage{--accent:#4f8052}.accent-sky{--accent:#3b6fa8}.accent-rose{--accent:#b4536a}
-@media (prefers-color-scheme:dark){.accent-gold{--accent:#e0bf5a}.accent-sage{--accent:#8fc4a4}.accent-sky{--accent:#8db5e6}.accent-rose{--accent:#e39aac}}
 
 .lookspot{display:none}
 :is(.look-classic,.look-spotlight) :is(.rtext,.lv-body) .chap em{color:var(--accent)}

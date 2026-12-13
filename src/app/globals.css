@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#fcfdfb,#10140f);--ground:light-dark(#f3f8f0,#0a1a12);--ink:light-dark(#0b0829,#eef1ea);--mute:light-dark(#5d5a73,#a4ab9f);--faint:light-dark(#8a889b,#7d8579);--line:light-dark(#e4e7e0,#2a3127);--green:light-dark(#4f8052,#8fc4a4);--ongreen:light-dark(#fff,#0d2118);--gold:#f0cd6e;--goldsoft:light-dark(#fbefc9,#4a3f1c)}
+:root{color-scheme:light;--bg:light-dark(#f7f7f5,#0a0a0a);--ground:light-dark(#eaeaed,#181818);--ink:light-dark(#0b0829,#ededed);--mute:light-dark(#4e4870,#a8a8a8);--faint:light-dark(#8c89a1,#808080);--line:light-dark(#e2e2e7,#2b2b2b);--green:light-dark(#0b0829,#8fc4a4);--ongreen:light-dark(#fff,#0d2118);--gold:#f0cd6e;--goldsoft:light-dark(#fbefc9,#4a3f1c)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans),system-ui,sans-serif}
 main{max-width:640px;margin:0 auto;padding:24px 20px 96px}
@@ -129,5 +129,10 @@ main.wide{max-width:1400px}
   main.wide.split{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:96px;align-items:start;padding-top:12vh;min-height:80vh}
   main.wide.split .split-l .ask{font-size:56px;line-height:1.05;margin-top:16px}
   main.wide.split .split-l .dek{font-size:19px;max-width:520px}
-  main.wide.split .split-r{background:light-dark(#fff,#161b15);border:1px solid var(--line);border-radius:20px;padding:36px 36px 30px;box-shadow:0 18px 40px -28px rgba(0,0,0,.25)}
+  main.wide.split .split-r{background:light-dark(#fff,#171717);border:1px solid var(--line);border-radius:20px;padding:36px 36px 30px;box-shadow:0 18px 40px -28px rgba(0,0,0,.25)}
 }
+.devpw{margin-top:24px;padding-top:20px;border-top:1px dashed var(--line)}
+/* Wordmark with its "by Applied Teaming" line underneath */
+.logo-text{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;line-height:1}
+.logo-by{font:500 11px/1 var(--sans),sans-serif;letter-spacing:.01em;color:var(--mute)}
+.split-brand .logo-by{font-size:12px}

@@ -70,7 +70,7 @@ export default function CurateEditor({ initial, stories, actions, back, viewBase
   const publish = () => {
     if (!title.trim()) { setErr("Give the collection a title."); return; }
     if (!items.length) { setErr("Add at least one story before making it public."); return; }
-    run(async () => { const nid = dirty || !id ? await doSave() : id; await actions.publish(nid, true); setPublished(true); setMsg("Public. It shows on Explore for everyone now."); });
+    run(async () => { const nid = dirty || !id ? await doSave() : id; await actions.publish(nid, true); setPublished(true); setMsg("Public. It shows on Collections for everyone now."); });
   };
   const unpublish = () => run(async () => { if (id) { await actions.publish(id, false); setPublished(false); setMsg("Private. Only you can see it now."); } });
   const remove = () => { if (id && confirm("Delete this collection? The stories stay; only the collection goes.")) run(async () => { await actions.remove(id); router.push(back); }); };

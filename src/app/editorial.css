@@ -1,0 +1,63 @@
+/* Editorial building blocks shared by Explore, Your stories and the collections pages:
+   uppercase kickers, a ruled dateline, serif headlines, plain sans standfirsts (italic is kept for quotations),
+   and section rails with a heavy ink rule above and a hairline below. */
+.kicker{font:600 11.5px/1.4 var(--sans),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.dateline{margin:0 0 18px;padding:9px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ed-h1{font:400 40px/1.08 var(--serif),Georgia,serif;letter-spacing:-.015em;margin:0 0 12px;color:var(--ink)}
+.standfirst{margin:0;font:400 19px/1.5 var(--sans),sans-serif;color:var(--mute);max-width:60ch}
+.ed-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:22px;font-size:15px}
+.ed-rail{border-top:2px solid var(--ink);border-bottom:1px solid var(--line)}
+.ed-rail a{font:600 11.5px/1.4 var(--sans),sans-serif;letter-spacing:.08em;text-transform:uppercase}
+@media (min-width:900px){.ed-h1{font-size:52px}}
+
+/* Your stories: the masthead reads like a writer's page in a magazine */
+html:root .masthead{border-bottom:2px solid var(--ink)}
+html:root .mh-kick{margin:6px 0 0}
+html:root .mh-who h1{margin-top:6px}
+html:root .mh-sub{font:400 19px/1.5 var(--sans),sans-serif;color:var(--mute)}
+html:root .mh-stats{font:600 11.5px/1.4 var(--sans),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+html:root .mh-stats b{font:400 20px/1 var(--serif),Georgia,serif;letter-spacing:0;text-transform:none;color:var(--ink);margin-right:5px}
+html:root .idx-bar{border-bottom:1px solid var(--line)}
+html:root .ptabs a{font:600 11.5px/1.4 var(--sans),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);border-bottom-width:2px}
+html:root .ptabs a:hover{color:var(--ink)}
+html:root .ptabs a[aria-current=page],html:root .ptabs a[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+html:root .ptabs .count{font:400 14px var(--serif),Georgia,serif;letter-spacing:0;color:var(--faint)}
+html:root .idx-search input{font:400 14.5px var(--sans),sans-serif}
+html:root .idx-tags a{font:600 11px/1.4 var(--sans),sans-serif;letter-spacing:.08em;text-transform:uppercase}
+html:root .idx-d{font:400 16.5px/1.5 var(--sans),sans-serif;color:var(--mute)}
+html:root .idx-note{font:400 15px var(--sans),sans-serif;color:var(--mute)}
+
+/* Collections index: a contents page of numbered entries, closed by the most highlighted line */
+.ed-index{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.ed-entry{display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 14px;padding:28px 0;border-bottom:1px solid var(--line);text-decoration:none;color:inherit}
+.ed-entry .cnum{font:400 36px/1 var(--serif),Georgia,serif;color:var(--faint);padding-top:2px}
+.ed-entry-main>*{display:block}
+.ed-entry-main .post-d{display:-webkit-box}
+.ed-entry:hover .post-t{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
+.ed-close{display:block;margin-top:44px;padding-top:20px;border-top:2px solid var(--ink);text-decoration:none;color:inherit}
+.ed-close:hover .post-q{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+@media (max-width:600px){.ed-entry{grid-template-columns:40px minmax(0,1fr)}.ed-entry .cnum{font-size:24px}}
+
+/* A single collection: an open magazine spread rather than a boxed card */
+html:root .cview .chead{max-width:none;padding:0 0 30px;margin:8px 0 0;border:0;border-bottom:2px solid var(--ink);border-radius:0;background:none;box-shadow:none}
+html:root .cview .chead .ribbon{display:none}
+html:root .cview .chead .ckick{font:600 11.5px/1.4 var(--sans),sans-serif;letter-spacing:.08em}
+html:root .cview .chead h1{font-size:clamp(40px,5vw,56px);letter-spacing:-.015em}
+html:root .cview .cnote{border-left:2px solid var(--gold);font-size:21px;color:var(--mute);max-width:62ch}
+html:root .cview .ccur{font:600 11.5px/1.4 var(--sans),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+html:root .cview .ccur b{color:var(--ink);font-weight:700}
+html:root .centries li:first-child{border-top:0}
+html:root .cwhy{font-size:18px}
+html:root .cstory .cd{font:400 16.5px/1.5 var(--sans),sans-serif;color:var(--mute)}
+html:root .cstory .byline{font:600 11.5px/1.4 var(--sans),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+html:root .cstory .byline b{display:inline;font-size:inherit;color:var(--ink);margin-right:6px}
+html:root .crail .lbl{font:600 11.5px/1.4 var(--sans),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding-bottom:8px;border-bottom:2px solid var(--ink)}
+html:root .crail-tags span{font:600 11px/1.4 var(--sans),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+
+/* The passage anthology: serif pull quotes under a ruled header */
+html:root .cpass .chead{padding-bottom:28px;border-bottom:2px solid var(--ink);max-width:none}
+html:root .cpass .chead .dek{font:400 19px/1.5 var(--sans),sans-serif;color:var(--mute)}
+html:root .pq .pn{font:600 11px/1.4 var(--sans),sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+
+/* the collections index keeps the narrow reading column; home is wider */
+html:root main.feed.cindex-ed{max-width:680px}

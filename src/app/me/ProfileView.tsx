@@ -46,6 +46,7 @@ export default function ProfileView({ profile, tab, qParam, tag, published, pubS
       <header className="masthead">
         <span className="mh-av" aria-hidden="true">{name.trim()[0]?.toUpperCase()}</span>
         <div className="mh-who">
+          <p className="kicker mh-kick">Your stories</p>
           <h1>{name}</h1>
           {sub && <p className="mh-sub">{sub}</p>}
           {profile?.bio && <p className="mh-bio">{profile.bio}</p>}
@@ -111,7 +112,7 @@ export default function ProfileView({ profile, tab, qParam, tag, published, pubS
       {tab === "collections" && (() => {
         const shown = colls.filter((c) => !q || `${c.title} ${c.note}`.toLowerCase().includes(q));
         return <>
-          <p className="idx-note">Organize stories, yours and other people&apos;s, into collections. Save any story into one from its Save button. Private collections are only for you; public ones show on Explore for everyone.</p>
+          <p className="idx-note">Organize stories, yours and other people&apos;s, into collections. Save any story into one from its Save button. Private collections are only for you; public ones show on Collections for everyone.</p>
           <MyCollections list={shown} publish={publish}
             view={(id) => (demo ? `/dev/collections/${id}?mine=1` : `/collections/${id}`)} edit={(id) => (demo ? `/dev/curate/${id}` : `/curate/${id}`)} />
         </>;

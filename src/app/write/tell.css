@@ -1,7 +1,7 @@
 /* Tell: one flow for speaking, typing, or both, then a draft where every sentence shows what the teller said. */
 .tell{display:grid;gap:0}
 .starter{margin:4px 0 22px}
-.starter-line{font:italic 22px/1.3 var(--serif),Georgia,serif;margin:0 0 12px;color:var(--ink)}
+.starter-line{font:400 22px/1.3 var(--serif),Georgia,serif;margin:0 0 12px;color:var(--ink)}
 .starter .note{margin:10px 0 0}
 
 .takes{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:12px}

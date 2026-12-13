@@ -4,10 +4,9 @@ import type { Editor } from "@tiptap/react";
 import { publishStory, unpublish, updateStory } from "@/lib/actions";
 import { shapeTelling } from "@/lib/tell/actions";
 import { MicIcon, PenIcon } from "@/components/Nav";
-import LookView from "@/components/looks/LookView";
+import dynamic from "next/dynamic";
 import { ACCENTS, LOOKS, type Accent, type Look } from "@/lib/looks";
 import { chaptersToDoc, docToChapters, type RichDoc } from "@/lib/richdoc";
-import StoryEditor from "@/components/editor/StoryEditor";
 import { NamesPanel, withPicks, type Pick } from "./Names";
 import { THEMES } from "@/lib/types";
 import {
@@ -16,8 +15,14 @@ import {
 } from "@/lib/tell/text";
 import { EXAMPLE_TELLING } from "./example-telling";
 import { tid } from "./speech";
-import Composer from "./Composer";
+import { Sk } from "@/components/Skeleton";
 import "./tell.css";
+
+// The editor, preview and voice composer are the heaviest code in the app, and the start screen needs none of them:
+// load each one only when the writer gets to it, with a shimmering placeholder in the meantime.
+const StoryEditor = dynamic(() => import("@/components/editor/StoryEditor"), { loading: () => <div aria-busy="true"><Sk h={46} className="card" /><div style={{ height: 18 }} /><Sk w="70%" h={34} /><Sk h={18} /><Sk h={18} /><Sk w="80%" h={18} /></div> });
+const LookView = dynamic(() => import("@/components/looks/LookView"), { loading: () => <Sk h={420} className="card" /> });
+const Composer = dynamic(() => import("./Composer"), { loading: () => <div className="sk-page" style={{ margin: "0 auto" }} aria-busy="true"><Sk w="60%" h={34} /><div style={{ height: 18 }} /><Sk h={240} className="card" /></div> });
 
 const VIS = [["description", "Description only", "Readers see your description, not your name."], ["named", "Named", "Readers see your name and description."], ["anonymous", "Anonymous", "Only the story is shown."]] as const;
 
@@ -100,7 +105,7 @@ export default function TellFlow({ fromId, fromQuote, fromTitle, shapeAction = s
     window.scrollTo({ top: 0 });
   }
 
-  if (!restored) return null;
+  if (!restored) return <div className="sk-write" style={{ margin: "0 auto" }} aria-busy="true"><Sk w="44%" h={40} className="sk-center" /><div className="sk-cards"><Sk h={260} className="card" /><Sk h={260} className="card" /></div></div>;
   if (mode === "choose") return <StartChoice from={fromQuote ? { title: fromTitle, quote: fromQuote } : null} onPick={(m) => { setMode(m); window.scrollTo({ top: 0 }); }} />;
   if (mode === "tell") return <Composer saveKey={`tell:v1:${preview ? "preview" : fromId || "new"}`} shapeAction={shapeAction} fromId={fromId} preview={preview}
     from={fromQuote ? { title: fromTitle, quote: fromQuote } : null} onShaped={shaped} onBack={() => setMode("choose")} />;

@@ -5,12 +5,19 @@ import { createBrowserClient } from "@supabase/ssr";
 
 const client = () => createBrowserClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
 
+// Password sign-in exists only under `npm run dev`, to get past Supabase's email rate limit while building.
+// Next.js replaces NODE_ENV at build time, so production builds drop this form entirely.
+const DEV = process.env.NODE_ENV === "development";
+
 export default function Login() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "verifying" | "error">("idle");
   const [msg, setMsg] = useState("");
   const [codeErr, setCodeErr] = useState("");
+  const [pw, setPw] = useState("");
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwErr, setPwErr] = useState("");
 
   // /auth/confirm sends people back here with ?error=link when a link is expired, already used, or opened in another browser
   useEffect(() => {
@@ -40,6 +47,14 @@ export default function Login() {
     window.location.assign("/");
   }
 
+  async function signInWithPassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwBusy(true); setPwErr("");
+    const { error } = await client().auth.signInWithPassword({ email, password: pw });
+    if (error) { setPwBusy(false); setPwErr(error.message); return; }
+    window.location.assign("/");
+  }
+
   return (
     <main className="wide split">
       <div className="split-l">
@@ -65,6 +80,15 @@ export default function Login() {
           <label className="fld"><span>Email</span><input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></label>
           <button className="btn" disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Send sign-in link"}</button>
           {state === "error" && <p className="err">{msg}</p>}
+        </form>
+      )}
+      {DEV && state !== "sent" && state !== "verifying" && (
+        <form onSubmit={signInWithPassword} className="devpw">
+          <label className="fld"><span>Password <small>(dev only, uses the email above)</small></span>
+            <input type="password" required value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" />
+          </label>
+          <button className="btn" disabled={pwBusy || !email}>{pwBusy ? "Signing in…" : "Sign in with password"}</button>
+          {pwErr && <p className="err">{pwErr}</p>}
         </form>
       )}
       </div>

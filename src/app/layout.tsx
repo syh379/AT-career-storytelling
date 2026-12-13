@@ -3,6 +3,9 @@ import { Caveat, Courier_Prime, DM_Sans, Lora, Newsreader, Nunito, Oswald, Playf
 import "./globals.css";
 import "./write-profile.css";
 import "./buttons.css";
+import "./sidebar.css";
+import "./skeleton.css";
+import "./editorial.css";
 import ReadSource from "@/components/ReadSource";
 
 const sans = DM_Sans({ subsets: ["latin"], variable: "--sans" });

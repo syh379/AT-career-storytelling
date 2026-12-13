@@ -31,8 +31,8 @@ function PassageCard({ p, links }: { p: Passage | undefined; links: CollectionLi
   );
 }
 
-// The strip on Explore: collections in season, then the passage anthology.
-// Every collection in season lives on Explore (there is no separate collections page).
+// A strip of collections in season, then the passage anthology (used by the dev Explore preview).
+// The real collections index is src/app/collections/page.tsx.
 export function CollectionsRow({ list, passage, links, exclude, title = "Collections", curate }: { list: CollectionCard[]; passage?: Passage; links: CollectionLinks; exclude?: string; title?: string; curate?: string }) {
   const shown = forExplore(list).filter((c) => c.id !== exclude);
   if (!shown.length && !passage) return null;
@@ -56,10 +56,10 @@ export function CollectionView({ c, links, draft, others = [], owner }: { c: Col
   return (
     <article className={`cview ${tintOf(c.id)}`}>
       <Reveal />
-      <Link href={links.all} className="cback">← Explore</Link>
+      <Link href={links.all} className="cback">← Collections</Link>
       {owner ? (
         <div className="cowner">
-          <span>Your collection. Private means only you can see it; public shows it on Explore.</span>
+          <span>Your collection. Private means only you can see it; public shows it on Collections.</span>
           <PublicToggle id={c.id} published={c.published} publish={owner.publish} empty={c.count === 0} />
           <Link href={owner.edit} className="btn line sm">Edit</Link>
         </div>
@@ -102,7 +102,7 @@ export function PassagesView({ list, links }: { list: Passage[]; links: Collecti
   return (
     <div className="cpass">
       <Reveal />
-      <Link href={links.all} className="cback">← Explore</Link>
+      <Link href={links.all} className="cback">← Collections</Link>
       <header className="chead">
         <h1>The lines readers keep highlighting</h1>
         <p className="dek">The most highlighted sentences across every story. Readers only ever see the counts, never who. Each one opens in its story.</p>

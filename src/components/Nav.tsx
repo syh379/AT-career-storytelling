@@ -34,9 +34,9 @@ export default function Nav({ active, demo }: { active: Active; demo?: boolean }
     <nav className="tabbar" aria-label="Main">
       <Link href="/" className="brand" aria-label="Perspectives, home"><Logo /></Link>
       <div className="navtabs">
-        <Link href="/" className="navtab" aria-current={active === "explore" ? "page" : undefined}><CompassIcon /> Explore</Link>
-        <Link href="/write" className="navtab" aria-current={active === "write" ? "page" : undefined}><PenIcon /> Write</Link>
-        <Link href={demo ? "/dev/me" : "/me"} className="navtab" aria-current={mine ? "page" : undefined}><ShelfIcon /> Your stories</Link>
+        <Link href="/" className="navtab" title="Explore" aria-current={active === "explore" ? "page" : undefined}><CompassIcon /><span className="navtab-label">Explore</span></Link>
+        <Link href="/write" className="navtab" title="Write" aria-current={active === "write" ? "page" : undefined}><PenIcon /><span className="navtab-label">Write</span></Link>
+        <Link href={demo ? "/dev/me" : "/me"} className="navtab" title="Your stories" aria-current={mine ? "page" : undefined}><ShelfIcon /><span className="navtab-label">Your stories</span></Link>
       </div>
       <AccountMenu active={mine} demo={demo} />
     </nav>

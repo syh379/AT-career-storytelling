@@ -1,0 +1,55 @@
+/* Navigation as a left sidebar on larger screens, like most social apps; phones keep the bottom tab bar.
+   900-1439px: a slim icon rail. 1440px and up: the full sidebar with the logo, labels and your name.
+   Rules are prefixed with html:root so they win over the older top-bar styles in globals.css and write-profile.css. */
+:root{--side-w:0px}
+.acct-name{display:none}
+
+@media (min-width:900px){
+  :root{--side-w:76px}
+  html:root body:has(.tabbar){padding-left:var(--side-w)}
+
+  html:root .tabbar{top:0;bottom:0;left:0;right:auto;width:var(--side-w);flex-direction:column;align-items:center;justify-content:flex-start;
+    gap:6px;padding:22px 12px 20px;border:0;border-right:1px solid var(--line);background:var(--bg);backdrop-filter:none}
+  html:root .tabbar .brand{display:flex;margin:0 0 26px;padding:0 8px}
+  html:root .tabbar .brand .logo-text{display:none}
+  html:root .tabbar .brand .logo-mark{width:30px;height:30px}
+
+  html:root .tabbar .navtabs{order:1;flex-direction:column;align-items:stretch;gap:4px;width:100%}
+  html:root .tabbar .navtab{justify-content:center;gap:16px;min-height:50px;padding:0 13px;font:500 16px var(--sans),sans-serif}
+  html:root .tabbar .navtab svg{width:22px;height:22px;flex:none;color:currentColor}
+  html:root .tabbar .navtab:hover{background:var(--ground)}
+  html:root .tabbar .navtab[aria-current=page]{background:var(--ground);color:var(--ink);font-weight:600}
+  html:root .tabbar .navtab[aria-current=page] svg{color:var(--ink)}
+  /* labels stay readable to screen readers on the icon rail */
+  html:root .tabbar .navtab-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* account at the foot of the sidebar; its menu opens upward */
+  html:root .tabbar .acct,html:root .tabbar .acct-signin{order:5;margin-top:auto;width:100%}
+  html:root .tabbar .acct>summary{justify-content:center;gap:12px;padding:7px;border-radius:999px}
+  html:root .tabbar .acct>summary:hover{background:var(--ground)}
+  html:root .tabbar .acct-menu{top:auto;bottom:calc(100% + 8px);left:0;right:auto}
+
+  /* the top bar is gone, so content starts higher and sticky bars pin to the top edge */
+  html:root main{padding-top:48px}
+  html:root .storypage{padding-top:48px}
+  html:root .feed-bar{top:0}
+  html:root .se-tools,html:root .cu-top,html:root .doc-tools{top:0}
+  html:root :is(.crail,.profile>div:first-child,.tell.tcompose .tside,.tell.review .rside){top:32px}
+  html:root .studio-prev{top:16px;max-height:calc(100vh - 36px)}
+  html:root .cu-pick{top:76px}
+  html:root .stoc-in{top:46px}
+  html:root :is(.owner,.owner-tab){top:20px}
+  html:root #collections{scroll-margin-top:20px}
+}
+
+@media (min-width:1440px){
+  :root{--side-w:248px}
+  html:root .tabbar{align-items:stretch;padding:24px 16px 20px}
+  html:root .tabbar .brand{padding:0 12px}
+  html:root .tabbar .brand .logo-text{display:inline-flex}
+  html:root .tabbar .brand .logo-mark{width:26px;height:26px}
+  html:root .tabbar .navtab{justify-content:flex-start;padding:0 16px}
+  html:root .tabbar .navtab-label{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  html:root .tabbar .acct>summary{justify-content:flex-start;padding:7px 10px}
+  html:root .tabbar .acct-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:500 15px var(--sans),sans-serif;color:var(--ink)}
+}

@@ -28,7 +28,7 @@ export default function AccountMenu({ active, demo = false }: { active: boolean;
   const closeMenu = () => { if (box.current) box.current.open = false; };
   return (
     <details className="acct" ref={box}>
-      <summary aria-label="Your account" title="Your account" data-on={active || undefined}><span className="acct-av" aria-hidden="true">{initial}</span></summary>
+      <summary aria-label="Your account" title="Your account" data-on={active || undefined}><span className={`acct-av${me === undefined ? " sk round" : ""}`} aria-hidden="true">{me === undefined ? "" : initial}</span>{label && <span className="acct-name">{label}</span>}</summary>
       <div className="acct-menu" role="menu">
         {me && (
           <div className="acct-who">

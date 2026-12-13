@@ -14,5 +14,5 @@ export function LogoMark({ size = 26 }: { size?: number }) {
 }
 
 export default function Logo() {
-  return <><LogoMark /><span className="logo-word">perspectives</span></>;
+  return <><LogoMark /><span className="logo-text"><span className="logo-word">perspectives</span><span className="logo-by">by Applied Teaming</span></span></>;
 }

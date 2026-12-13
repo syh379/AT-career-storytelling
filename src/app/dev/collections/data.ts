@@ -14,7 +14,7 @@ const stories = new Map<string, FeedStory>((fixture.stories as Raw[]).map((r) =>
 }]));
 
 export const DEV_LINKS: CollectionLinks = {
-  collection: (id) => `/dev/collections/${id}`, all: "/dev/explore#collections", passages: "/dev/collections/passages", story: () => "/dev/story",
+  collection: (id) => `/dev/collections/${id}`, all: "/dev/collections", passages: "/dev/collections/passages", story: () => "/dev/story",
 };
 export const devCollections = () => assemble(examples.collections as CollectionRow[], examples.items as EntryRow[], stories);
 export const devPassages = (limit = 30) => anthology(fixture.highlights as PassageRow[], stories, limit);

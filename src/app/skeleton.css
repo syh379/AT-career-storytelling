@@ -1,0 +1,44 @@
+/* Loading placeholders: soft grey blocks with a slow glossy sweep, shaped like the content that is on its way. */
+.sk{display:block;border-radius:8px;background:linear-gradient(100deg,var(--ground) 35%,color-mix(in srgb,var(--ground) 30%,#fff) 50%,var(--ground) 65%);
+  background-size:300% 100%;animation:sk-shine 1.5s ease-in-out infinite}
+.sk.round{border-radius:9999px}
+.sk.card{border-radius:16px}
+@keyframes sk-shine{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.sk{animation:none}}
+
+.sk-page{max-width:680px}
+[role=status] .sk+.sk{margin-top:10px}
+.sk-row{display:flex;gap:14px;align-items:center}
+.sk-row .sk+.sk,.sk-topics .sk+.sk,.sk-cards .sk+.sk{margin-top:0}
+.sk-write .sk-center{margin:0 auto}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sk-gap{height:28px}
+
+/* home feed */
+.sk-topics{display:flex;gap:22px;padding:14px 0 12px;border-bottom:1px solid var(--line)}
+.sk-post{padding:26px 0;border-bottom:1px solid var(--line)}
+
+/* write: two start cards */
+.sk-write{max-width:1080px;text-align:center}
+.sk-write .sk-cards{display:grid;gap:24px;margin-top:36px}
+@media (min-width:760px){.sk-write .sk-cards{grid-template-columns:1fr 1fr}}
+.sk-write .sk.card{height:260px}
+
+/* your stories */
+.sk-me{max-width:1400px}
+.sk-mast{display:flex;gap:24px;align-items:center;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.sk-mast>div{flex:1;min-width:0}
+
+/* Explore: search, chips and shelves of cards */
+.sk-explore{max-width:1180px}
+.sk-explore .sk-center{display:grid;justify-items:center;gap:12px;max-width:620px;margin:20px auto 30px}
+.sk-explore .sk-search{margin-top:14px}
+.sk-chips{display:flex;gap:8px;overflow:hidden;margin-bottom:44px}
+.sk-chips .sk{flex:none;margin:0}
+.sk-shelf{margin-bottom:52px}
+.sk-shelf-row{display:grid;grid-auto-flow:column;grid-auto-columns:284px;gap:20px;overflow:hidden;margin-top:16px}
+.sk-card{display:grid;gap:10px;padding-bottom:16px;border-radius:var(--card-r);box-shadow:0 0 0 1px var(--line);background:#fff;overflow:hidden}
+.sk-card .sk{margin:0 16px}
+.sk-card .sk-cover{width:auto!important;height:auto!important;aspect-ratio:4/3;margin:0;border-radius:0}
+@media (max-width:640px){.sk-shelf-row{grid-auto-columns:78%}.sk-explore .sk-center{justify-items:start}}
+html:root [role=status].sk-explore .sk+.sk{margin-top:0}

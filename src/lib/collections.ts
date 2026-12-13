@@ -15,7 +15,7 @@ export type Collection = CollectionCard & { entries: CollectionEntry[] };
 export type Passage = { storyId: string; chapter: number; paragraph: number; text: string; n: number; title: string; who: string; example: boolean };
 export type CollectionLinks = { collection: (id: string) => string; all: string; passages: string; story: (id: string) => string };
 export const REAL_LINKS: CollectionLinks = {
-  collection: (id) => `/collections/${id}`, all: "/#collections", passages: "/collections/passages", story: (id) => `/story/${id}`,
+  collection: (id) => `/collections/${id}`, all: "/collections", passages: "/collections/passages", story: (id) => `/story/${id}`,
 };
 
 export type CollectionRow = {
