@@ -13,7 +13,7 @@ function Card({ c, links, i = 0 }: { c: CollectionCard; links: CollectionLinks; 
   return (
     <Link href={links.collection(c.id)} className={`ccard stack ${tintOf(c.id)}`} data-reveal style={{ "--i": i } as React.CSSProperties}>
       <Ribbon />
-      <span className="ck"><StackIcon />{season || "Collection"} · {plural(c.count, "story", "stories")}{c.example && <span className="example">Example</span>}</span>
+      <span className="ck"><StackIcon />{season && `${season} · `}{plural(c.count, "story", "stories")}{c.example && <span className="example">Example</span>}</span>
       <span className="ct">{c.title}</span>
       <span className="cn">{c.note}</span>
       <span className="cby">Picked by {c.curator}</span>
@@ -24,7 +24,7 @@ function Card({ c, links, i = 0 }: { c: CollectionCard; links: CollectionLinks; 
 function PassageCard({ p, links }: { p: Passage | undefined; links: CollectionLinks }) {
   return (
     <Link href={links.passages} className="ccard stack anth tint-gold" data-reveal>
-      <span className="ck"><MarkerIcon />Anthology · most highlighted</span>
+      <span className="ck"><MarkerIcon />Most highlighted</span>
       {p ? <q className="cq"><span className="sweep">{p.text}</span></q> : <span className="ct">The lines readers keep highlighting</span>}
       <span className="cby">{p ? `${p.n} readers highlighted this · ${p.who}` : "Sentences from every story, each linked back to its story"}</span>
     </Link>
@@ -66,7 +66,7 @@ export function CollectionView({ c, links, draft, others = [], owner }: { c: Col
       ) : draft && <p className="cdraft">{draft}</p>}
       <header className="chead enter">
         <Ribbon />
-        <span className="ckick">{season || "Collection"} · {plural(c.count, "story", "stories")}{c.example && <span className="example">Example</span>}</span>
+        <span className="ckick">{season && `${season} · `}{plural(c.count, "story", "stories")}{c.example && <span className="example">Example</span>}</span>
         <h1>{c.title}</h1>
         {c.note && <p className="cnote">{c.note}</p>}
         <p className="ccur">Picked by <b>{c.curator}</b></p>
@@ -104,7 +104,6 @@ export function PassagesView({ list, links }: { list: Passage[]; links: Collecti
       <Reveal />
       <Link href={links.all} className="cback">← Explore</Link>
       <header className="chead">
-        <span className="ckick">Anthology</span>
         <h1>The lines readers keep highlighting</h1>
         <p className="dek">The most highlighted sentences across every story. Readers only ever see the counts, never who. Each one opens in its story.</p>
       </header>
