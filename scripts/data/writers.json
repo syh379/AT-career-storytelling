@@ -1,0 +1,97 @@
+{
+ "maya": {
+  "description": "PhD student",
+  "affiliation": "Machine learning, third year",
+  "bio": "Chose a lab over an offer, and still thinks about it. Writes about research life and the people in it."
+ },
+ "dev": {
+  "description": "Software engineer",
+  "affiliation": "Education nonprofit",
+  "bio": "Builds tools for teachers. Spent two years at a large tech company first."
+ },
+ "ana": {
+  "description": "Product lead",
+  "affiliation": "Health startup",
+  "bio": "Started in consulting and left after two years. Writes about finding the right question."
+ },
+ "priya": {
+  "description": "Data scientist, two years in",
+  "affiliation": "Healthcare analytics",
+  "bio": "Switched from biology to data after a research internship. Writes about learning in public."
+ },
+ "marcus": {
+  "description": "Forward deployed engineer",
+  "affiliation": "AI startup",
+  "bio": "Spent three years as a backend engineer before moving closer to customers."
+ },
+ "lena": {
+  "description": "Fourth-year PhD student",
+  "affiliation": "Human-computer interaction",
+  "bio": "Studies how people decide what to learn. Teaches a section of intro programming."
+ },
+ "omar": {
+  "description": "International student, MS in CS",
+  "affiliation": "Recently graduated",
+  "bio": "Came on an F-1 visa. Writes about the paperwork nobody explains."
+ },
+ "jess": {
+  "description": "Product designer",
+  "affiliation": "Fintech",
+  "bio": "Left a design agency for an in-house role. Writes about craft and feedback."
+ },
+ "ravi": {
+  "description": "Engineering manager",
+  "affiliation": "Large tech company",
+  "bio": "Twelve years in, two kids, still figuring out what ambition means now."
+ },
+ "kim": {
+  "description": "Second-year undergrad",
+  "affiliation": "Cognitive science",
+  "bio": "Has changed majors once and is thinking about it again."
+ },
+ "tomas": {
+  "description": "Founder, first company",
+  "affiliation": "Education startup",
+  "bio": "Dropped out of a consulting offer to build something with a friend."
+ },
+ "nadia": {
+  "description": "Consultant turned operations lead",
+  "affiliation": "Logistics startup",
+  "bio": "Four years at a strategy firm, now runs operations for a 60-person company."
+ },
+ "ben": {
+  "description": "Postdoc weighing industry",
+  "affiliation": "Computational biology",
+  "bio": "Two years into a postdoc and keeping a list of reasons on both sides."
+ },
+ "aisha": {
+  "description": "First-generation college student, junior",
+  "affiliation": "Business and statistics",
+  "bio": "First in her family to go to college. Works part time at the campus library."
+ },
+ "grace": {
+  "description": "Nurse turned UX researcher",
+  "affiliation": "Health tech",
+  "bio": "Spent six years on a cardiac floor before learning research methods at night."
+ },
+ "diego": {
+  "description": "Product manager, three years in",
+  "affiliation": "B2B software",
+  "bio": "Came to product from customer support. Still answers support tickets on Fridays."
+ },
+ "hana": {
+  "description": "Back at work after caregiving",
+  "affiliation": "Software engineer",
+  "bio": "Took three years off to care for a parent, then returned to engineering."
+ },
+ "leo": {
+  "description": "First sales hire at a startup",
+  "affiliation": "Developer tools",
+  "bio": "Studied philosophy, sold textbooks in college, now sells to engineers."
+ },
+ "mei": {
+  "description": "Staff engineer and campus mentor",
+  "affiliation": "Cloud infrastructure",
+  "bio": "Mentors students through a campus program. Fifteen years in infrastructure."
+ }
+}

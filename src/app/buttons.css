@@ -1,0 +1,70 @@
+/* Perspectives button system (PM, 2026-12-12). Four kinds, black, white and grey only, near-square corners:
+   01 Primary   - core actions: solid ink block, light label, arrow when it takes you somewhere.
+   02 Secondary - supporting actions: clear with a 1.5px ink outline.
+   03 Tertiary  - low-emphasis actions: ink text on a 2px rule, no box.
+   04 Icon      - utility actions: a square with a thin grey outline around a line icon.
+   Rules are prefixed with html:root so they win over older per-component styles. */
+:root{
+  --btn-ink:light-dark(#21201e,#f1f0eb); --btn-on:light-dark(#ffffff,#151513);
+  --btn-edge:light-dark(#bdbab2,#4a4944); --btn-hover:light-dark(#f1f0ec,#1d1d1b); --btn-r:2px;
+  /* the old green accent becomes ink everywhere, and grounds turn neutral grey */
+  --green:var(--btn-ink); --ongreen:var(--btn-on); --ground:light-dark(#f3f3ef,#18181a);
+  --arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E");
+}
+
+/* 01 Primary */
+html:root .btn{border-radius:var(--btn-r);background:var(--btn-ink);color:var(--btn-on);box-shadow:none;border:0;
+  font:500 15px/1 var(--sans),sans-serif;letter-spacing:-.005em;min-height:48px;padding:0 22px;gap:14px;transition:background .15s,transform .15s}
+html:root .btn:hover:not(:disabled){background:light-dark(#000,#fff)}
+html:root .btn:active:not(:disabled){transform:translateY(1px)}
+html:root a.btn:not(.line):not(.noarrow)::after{content:"";width:18px;height:18px;flex:none;background:currentColor;
+  -webkit-mask:var(--arrow) center/contain no-repeat;mask:var(--arrow) center/contain no-repeat;transition:transform .2s}
+html:root a.btn:not(.line):hover::after{transform:translateX(3px)}
+html:root .btn.sm{min-height:38px;padding:0 14px;font-size:14px;gap:10px}
+html:root .btn.sm::after{width:15px;height:15px}
+html:root .btn[aria-pressed=true]{background:var(--btn-ink);color:var(--btn-on)}
+html:root :is(.bigmic,.c-mic){border-radius:var(--btn-r);background:var(--btn-ink);color:var(--btn-on)}
+
+/* 02 Secondary */
+html:root :is(.btn.line,.cu-tool,.tool-btn,.owner-tab){border-radius:var(--btn-r);background:transparent;color:var(--btn-ink);
+  box-shadow:inset 0 0 0 1.5px var(--btn-ink);border:0;font:500 15px/1 var(--sans),sans-serif}
+html:root :is(.btn.line,.cu-tool,.tool-btn,.owner-tab):hover:not(:disabled){background:var(--btn-hover)}
+html:root :is(.cu-tool,.tool-btn):disabled{box-shadow:inset 0 0 0 1.5px var(--btn-edge);color:var(--faint);background:transparent}
+html:root :is(.btn.line.sm,.cu-tool.sm){font-size:14px}
+html:root .btn.line[aria-pressed=true]{background:var(--btn-ink);color:var(--btn-on)}
+
+/* 03 Tertiary */
+html:root :is(.link,.topbar a,.cback,.crail-anth,.c-ghost,.startcard em){color:var(--btn-ink);font-weight:500;background:none;
+  text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:5px;text-decoration-color:var(--btn-ink);transition:text-decoration-color .15s,opacity .15s}
+html:root :is(.link,.topbar a,.cback,.crail-anth,.c-ghost):hover{text-decoration-thickness:2px}
+html:root .link.quiet,html:root .link.danger{text-decoration-color:var(--btn-edge)}
+html:root .c-ghost{box-shadow:none;border-radius:var(--btn-r)}
+
+/* 04 Icon */
+html:root :is(.cu-btns button,.c-x,.owner-x,.hlbtn2.icon){display:inline-grid;place-items:center;border-radius:var(--btn-r);background:transparent;
+  box-shadow:inset 0 0 0 1px var(--btn-edge);color:var(--btn-ink);border:0}
+html:root :is(.cu-btns button,.c-x,.owner-x):hover:not(:disabled){box-shadow:inset 0 0 0 1px var(--btn-ink);background:var(--btn-hover)}
+html:root .xbadge,html:root .newc-plus,html:root .startcard-ic{border-radius:var(--btn-r);background:transparent;box-shadow:inset 0 0 0 1px var(--btn-edge);color:var(--btn-ink)}
+
+/* Nav: the current place reads as a primary block, the others as quiet tertiary text */
+html:root .tabbar .navtab{border-radius:var(--btn-r)}
+html:root .tabbar .navtab[aria-current=page]{background:var(--btn-ink);color:var(--btn-on)}
+
+/* Segmented switches and filter chips share the same square corners */
+html:root :is(.seg,.ptog,.cu-from,.modes,.prev-looks){border-radius:var(--btn-r);background:transparent;box-shadow:inset 0 0 0 1px var(--btn-edge);padding:2px}
+html:root :is(.seg,.ptog,.cu-from,.modes,.prev-looks) button{border-radius:1px;box-shadow:none}
+html:root :is(.seg,.ptog,.cu-from,.modes,.prev-looks) button:is([aria-checked=true],[aria-selected=true],[aria-pressed=true],.on){background:var(--btn-ink);color:var(--btn-on)}
+html:root :is(.topic,.tagrow a,.idx-tags a,.stags a,.crail-tags span,.kinds-pick button,.chips button,.swatches button,.hlbtn2,.ibub,.mbub,.c-chip,.cdraft,.cu-state,.idx-meta .tag,.idx-meta .vis){border-radius:var(--btn-r)}
+html:root :is(.tagrow a,.idx-tags a,.topic)[aria-current=true],html:root .tagrow a[aria-current=true]{background:var(--btn-ink);color:var(--btn-on);box-shadow:none}
+html:root :is(.xsearch,.idx-search,.addtag input,.savem-new input){border-radius:var(--btn-r)!important}
+html:root :is(.savem-add,.ccard.newc,.startcard){border-radius:var(--btn-r)}
+html:root .startcard{box-shadow:inset 0 0 0 1px var(--btn-edge)}
+html:root .startcard:hover{box-shadow:inset 0 0 0 1.5px var(--btn-ink)}
+
+/* keyboard focus, everywhere */
+html:root :is(.btn,.link,.cu-tool,.tool-btn,.navtab,button,a):focus-visible{outline:2px solid var(--btn-ink);outline-offset:3px}
+
+/* status tags are not buttons: small and flat */
+html:root .cu-state{font:500 12px/1 var(--sans),sans-serif;padding:6px 9px;background:transparent;box-shadow:inset 0 0 0 1px var(--btn-edge);color:var(--mute)}
+html:root .cu-state.live{background:var(--btn-ink);color:var(--btn-on);box-shadow:none}
+html:root .startcard .startcard-ic{background:transparent;color:var(--btn-ink)}

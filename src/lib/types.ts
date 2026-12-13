@@ -17,5 +17,9 @@ export type FeedStory = {
   author_bio: string | null;
   author_name: string | null;
   seed_author_key: string | null;
+  author_alias: string | null; // description-only stories by an account (migration 0003)
+  look?: string | null;   // the look the teller picked, and its accent (migration 0006)
+  accent?: string | null;
+  doc?: import("./richdoc").RichDoc | null; // the formatted body from the Tell editor (migration 0007)
 };
 export const THEMES = ["Recruiting","Values","PhD","Research","Career switch","Entrepreneurship","Mentors","Product","Consulting","Family"];

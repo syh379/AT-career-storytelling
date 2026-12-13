@@ -1,0 +1,871 @@
+{
+ "comments": [
+  {
+   "author_id": null,
+   "body": "I'd gently push back on the idea that this kind of reason holds up on its own. Mine did for four years and then the funding didn't. A good question isn't a plan.",
+   "chapter": 0,
+   "created_at": "2026-11-22T05:19:08.340445+00:00",
+   "end_offset": null,
+   "id": "db41e12c-1b62-4a22-a13d-389de52e35b4",
+   "kind": "different",
+   "paragraph": 2,
+   "parent_id": null,
+   "profiles": null,
+   "quote": null,
+   "seed_author": {
+    "affiliation": "Considering industry",
+    "description": "Biology postdoc",
+    "example": true,
+    "key": "r_fatima"
+   },
+   "start_offset": null
+  },
+  {
+   "author_id": null,
+   "body": "I left consulting without a legal pad and kind of wish I'd had one. Even a bad list tells you something later.",
+   "chapter": 3,
+   "created_at": "2026-11-25T15:19:08.340445+00:00",
+   "end_offset": null,
+   "id": "7fcd4ac9-f6b8-4dd6-a0f0-f7c5b90fe440",
+   "kind": null,
+   "paragraph": 2,
+   "parent_id": null,
+   "profiles": null,
+   "quote": null,
+   "seed_author": {
+    "affiliation": "Former consultant",
+    "description": "Returning to work after a gap",
+    "example": true,
+    "key": "r_claire"
+   },
+   "start_offset": null
+  },
+  {
+   "author_id": null,
+   "body": "Being first-gen, 'nobody is paid to answer it' hits differently. My family's first question was who would pay me to ask it.",
+   "chapter": 0,
+   "created_at": "2026-11-29T12:19:08.340445+00:00",
+   "end_offset": null,
+   "id": "16403a76-577d-407f-a1d7-01539b3312fa",
+   "kind": null,
+   "paragraph": 2,
+   "parent_id": null,
+   "profiles": null,
+   "quote": null,
+   "seed_author": {
+    "affiliation": "Public policy",
+    "description": "First-generation grad student",
+    "example": true,
+    "key": "r_ayo"
+   },
+   "start_offset": null
+  },
+  {
+   "author_id": null,
+   "body": "That was my parents' question too. The honest answer, for now, is the university, for very little. I don't think it fully satisfied them.",
+   "chapter": 0,
+   "created_at": "2026-11-30T17:49:08.340445+00:00",
+   "end_offset": null,
+   "id": "5eaf9dc3-d604-4ba3-a383-6ff13301eb0d",
+   "kind": null,
+   "paragraph": 2,
+   "parent_id": "16403a76-577d-407f-a1d7-01539b3312fa",
+   "profiles": null,
+   "quote": null,
+   "seed_author": {
+    "affiliation": "Human-computer interaction",
+    "description": "Fourth-year PhD student",
+    "example": true,
+    "key": "lena"
+   },
+   "start_offset": null
+  },
+  {
+   "author_id": null,
+   "body": "Fifth year in mechanical engineering and my version of this line is buried under a lot of grant language now. I should go find it.",
+   "chapter": 0,
+   "created_at": "2026-12-04T01:19:08.340445+00:00",
+   "end_offset": 89,
+   "id": "f2e99da3-58d1-456d-aaf5-7794a8d9ac59",
+   "kind": null,
+   "paragraph": 2,
+   "parent_id": null,
+   "profiles": null,
+   "quote": "Near the bottom: I keep coming back to the same question and nobody is paid to answer it.",
+   "seed_author": {
+    "affiliation": "Fifth year",
+    "description": "PhD candidate, mechanical engineering",
+    "example": true,
+    "key": "r_kwame"
+   },
+   "start_offset": 0
+  },
+  {
+   "author_id": null,
+   "body": "Two years into a postdoc and keeping my own list. The delaying trick does not stop working, I can confirm.",
+   "chapter": 3,
+   "created_at": "2026-12-06T09:19:08.340445+00:00",
+   "end_offset": 168,
+   "id": "439b7edb-c7c7-4c5f-a59f-1f0aa171745b",
+   "kind": "same",
+   "paragraph": 2,
+   "parent_id": null,
+   "profiles": null,
+   "quote": "I haven't decided what I'll do after I finish, and I notice I am using the same trick of delaying it.",
+   "seed_author": {
+    "affiliation": "Computational biology",
+    "description": "Postdoc weighing industry",
+    "example": true,
+    "key": "ben"
+   },
+   "start_offset": 67
+  },
+  {
+   "author_id": null,
+   "body": "How did you know it was the one real reason and not just the most flattering one on the list?",
+   "chapter": 0,
+   "created_at": "2026-12-07T03:19:08.340445+00:00",
+   "end_offset": 89,
+   "id": "b63f7ef2-a007-404c-a54f-c576cc2a076f",
+   "kind": "question",
+   "paragraph": 2,
+   "parent_id": null,
+   "profiles": null,
+   "quote": "Near the bottom: I keep coming back to the same question and nobody is paid to answer it.",
+   "seed_author": {
+    "affiliation": "Deciding between offers",
+    "description": "Senior, economics",
+    "example": true,
+    "key": "r_sam_b"
+   },
+   "start_offset": 0
+  },
+  {
+   "author_id": null,
+   "body": "I didn't know, honestly. It was the only one I couldn't argue myself out of, which is the closest I got to a test.",
+   "chapter": 0,
+   "created_at": "2026-12-08T05:49:08.340445+00:00",
+   "end_offset": null,
+   "id": "8f05bb23-887e-46a9-aa41-3330c774d945",
+   "kind": null,
+   "paragraph": 2,
+   "parent_id": "b63f7ef2-a007-404c-a54f-c576cc2a076f",
+   "profiles": null,
+   "quote": null,
+   "seed_author": {
+    "affiliation": "Human-computer interaction",
+    "description": "Fourth-year PhD student",
+    "example": true,
+    "key": "lena"
+   },
+   "start_offset": null
+  },
+  {
+   "author_id": null,
+   "body": "Leaving 'delaying a decision' on the list is the most honest thing here. I'm undeclared and that's basically my whole strategy.",
+   "chapter": 1,
+   "created_at": "2026-12-09T01:19:08.340445+00:00",
+   "end_offset": 149,
+   "id": "ab1d8209-94c7-4e5c-a222-dc3d7e36c7f4",
+   "kind": null,
+   "paragraph": 1,
+   "parent_id": null,
+   "profiles": null,
+   "quote": "A PhD is five or six years of not deciding certain things, and I knew that going in.",
+   "seed_author": {
+    "affiliation": "Liberal arts college",
+    "description": "Sophomore, undeclared",
+    "example": true,
+    "key": "r_jonah"
+   },
+   "start_offset": 65
+  },
+  {
+   "author_id": null,
+   "body": "Saving this for when I have to decide.",
+   "chapter": null,
+   "created_at": "2026-12-12T11:58:18.788829+00:00",
+   "end_offset": null,
+   "id": "63fede18-0387-4bda-ab4b-c2839de708c6",
+   "kind": null,
+   "paragraph": null,
+   "parent_id": null,
+   "profiles": null,
+   "quote": null,
+   "seed_author": {
+    "affiliation": "Cognitive science",
+    "bio": "Has changed majors once and is thinking about it again.",
+    "description": "Second-year undergrad",
+    "example": true,
+    "key": "kim"
+   },
+   "start_offset": null
+  },
+  {
+   "author_id": null,
+   "body": "The last item on your list is the only one that ever kept me going too.",
+   "chapter": null,
+   "created_at": "2026-12-12T12:58:18.788829+00:00",
+   "end_offset": null,
+   "id": "ae106b48-e0f2-4f26-a7e1-bfd7f3c7edf3",
+   "kind": null,
+   "paragraph": null,
+   "parent_id": null,
+   "profiles": null,
+   "quote": null,
+   "seed_author": {
+    "affiliation": "Healthcare analytics",
+    "bio": "Switched from biology to data after a research internship. Writes about learning in public.",
+    "description": "Data scientist, two years in",
+    "example": true,
+    "key": "priya"
+   },
+   "start_offset": null
+  }
+ ],
+ "highlights": [
+  {
+   "chapter": 3,
+   "end_offset": 168,
+   "mine": false,
+   "n": 4,
+   "paragraph": 2,
+   "start_offset": 67
+  },
+  {
+   "chapter": 3,
+   "end_offset": 35,
+   "mine": false,
+   "n": 7,
+   "paragraph": 0,
+   "start_offset": 0
+  },
+  {
+   "chapter": 3,
+   "end_offset": 100,
+   "mine": false,
+   "n": 1,
+   "paragraph": 0,
+   "start_offset": 66
+  },
+  {
+   "chapter": 0,
+   "end_offset": 289,
+   "mine": false,
+   "n": 1,
+   "paragraph": 1,
+   "start_offset": 183
+  },
+  {
+   "chapter": 1,
+   "end_offset": 149,
+   "mine": false,
+   "n": 8,
+   "paragraph": 1,
+   "start_offset": 65
+  },
+  {
+   "chapter": 0,
+   "end_offset": 107,
+   "mine": false,
+   "n": 1,
+   "paragraph": 1,
+   "start_offset": 0
+  },
+  {
+   "chapter": 0,
+   "end_offset": 89,
+   "mine": false,
+   "n": 18,
+   "paragraph": 2,
+   "start_offset": 0
+  },
+  {
+   "chapter": 3,
+   "end_offset": 27,
+   "mine": false,
+   "n": 1,
+   "paragraph": 2,
+   "start_offset": 0
+  },
+  {
+   "chapter": 0,
+   "end_offset": 182,
+   "mine": false,
+   "n": 1,
+   "paragraph": 1,
+   "start_offset": 108
+  },
+  {
+   "chapter": 1,
+   "end_offset": 30,
+   "mine": false,
+   "n": 2,
+   "paragraph": 1,
+   "start_offset": 0
+  }
+ ],
+ "related": [
+  {
+   "author_affiliation": "Machine learning, third year",
+   "author_alias": null,
+   "author_bio": "Chose a lab over an offer, and still thinks about it. Writes about research life and the people in it.",
+   "author_description": "PhD student",
+   "author_id": null,
+   "author_name": null,
+   "chapters": [
+    {
+     "paragraphs": [
+      "Junior year, everyone in my year was interviewing. I applied to labs instead, and for months felt like I'd fallen behind.",
+      "In September the shared kitchen on our floor turned into a waiting room. Someone was always on a phone screen by the microwave, and someone else was always refreshing a portal. My roommate kept a spreadsheet with forty-one rows and a column called 'stage', color coded from gray to green.",
+      "Recruiting season made every choice feel like a ranking. Stepping out of it for one semester was the first time I could hear my own reasons.",
+      "My reasons were not impressive. I liked the feeling of not knowing the answer yet. I liked the people in one lab who argued kindly."
+     ],
+     "title": "Everyone was interviewing"
+    },
+    {
+     "paragraphs": [
+      "I sent three emails to professors in October. I rewrote the first one nine times and still misspelled the name of the paper I was asking about. Two never answered. The third wrote back two lines: come to group meeting Thursday, bring nothing.",
+      "Group meeting was in a room with no windows and a whiteboard nobody fully erased. A fourth-year student presented a plot that went the wrong direction, and instead of defending it, she asked the room what she had missed. Three people tried to help her at once, and one of them was wrong, and said so a minute later.",
+      "I walked back past the career center that evening. There was a line out the door for resume review. I remember feeling relieved and then guilty for feeling relieved."
+     ],
+     "title": "Three emails"
+    },
+    {
+     "paragraphs": [
+      "The first months were mostly failing quietly. A result that didn't replicate. A reading group where I said nothing. What kept me there was that the questions still felt like mine.",
+      "The result that didn't replicate took me five weeks to understand. It came down to a random seed and a preprocessing step someone had changed in a shared folder in August. When I finally found it, it was 1 a.m. and there was nobody to tell, so I wrote it on a sticky note and left it on my monitor.",
+      "The reading group was harder. I prepared notes every week and then watched the conversation move past the point I wanted to make. In December I finally asked a question, a basic one about why a baseline was so weak. The professor said, good, nobody else asked that, and moved on. I thought about it for days."
+     ],
+     "title": "The lab"
+    },
+    {
+     "paragraphs": [
+      "By spring my roommate had an offer from a large company with a signing bonus that was more than my stipend for the year. She was happy, and she was kind about it. She asked if I wanted her to forward my resume, just in case.",
+      "I said no, and then I opened the job board later that night and read postings for an hour. I didn't apply to any. I'm not sure if that was conviction or just being tired.",
+      "My parents asked about it at every holiday. Not unkindly. My dad wanted to know what the plan was if research didn't work out, and I gave him an answer that sounded better than what I actually had."
+     ],
+     "title": "What I gave up"
+    },
+    {
+     "paragraphs": [
+      "I don't know if a PhD was the right call. I do know it was a call I made, not one the calendar made for me.",
+      "I'm in my third year now. Some weeks I envy people with clear quarterly goals and a manager who tells them when they're done. Then I sit in group meeting and someone puts up a plot that goes the wrong way and asks what they missed, and I remember why I wrote those three emails.",
+      "My roommate and I still get dinner once a month. She asks about the research and I ask about her team. Neither of us has said out loud which of us chose better, and I think that is the right amount of honesty for now."
+     ],
+     "title": "Still unsure, but mine"
+    }
+   ],
+   "created_at": "2026-12-12T16:58:18.788829+00:00",
+   "dek": "Everyone in my year was interviewing. I applied to labs instead.",
+   "highlight": {
+    "chapter": 0,
+    "paragraph": 2
+   },
+   "id": "785fe45b-57a5-4548-a3c2-4027965c749e",
+   "is_seed": true,
+   "linked_story_id": null,
+   "moment": "job-hunt-why",
+   "seed_author_key": "maya",
+   "tags": [
+    "PhD",
+    "Recruiting",
+    "Research"
+   ],
+   "title": "The semester I stepped out of recruiting",
+   "visibility": "description"
+  },
+  {
+   "author_affiliation": "Education nonprofit",
+   "author_alias": null,
+   "author_bio": "Builds tools for teachers. Spent two years at a large tech company first.",
+   "author_description": "Software engineer",
+   "author_id": null,
+   "author_name": null,
+   "chapters": [
+    {
+     "paragraphs": [
+      "The offer came on a Tuesday. I said yes before dinner. It was the job my whole class was chasing.",
+      "The recruiter called at 3:40 while I was in the library basement, and I took the call in the stairwell because the signal was better there. She read the number twice, slowly, as if she knew I would want to hear it again. Then I called my mom from the same stairwell and she cried a little.",
+      "By six I had emailed back. I typed 'thrilled to accept', deleted 'thrilled', and then put it back. My roommate bought cheap sparkling wine and we drank it out of coffee mugs, and nobody asked what the team actually did, including me."
+     ],
+     "title": "Yes, immediately"
+    },
+    {
+     "paragraphs": [
+      "I took the job everyone wanted. A year in, I realised I'd never asked what I wanted the work to be for.",
+      "The work was fine. The people were kind. But on Sunday nights I couldn't explain why any of it mattered.",
+      "My team owned a settings page inside an ads dashboard. We spent one quarter moving a toggle from the left column to the right and measuring whether advertisers changed a default more often. They did, by about two percent. I wrote the launch note and got a nice reply from a director I had never met.",
+      "None of that was bad. When I tell this story people want a villain, and there wasn't one. There was just a gap between how hard I was working and how little I could say about who it was for."
+     ],
+     "title": "A year in"
+    },
+    {
+     "paragraphs": [
+      "Sunday nights became a routine. I did laundry, cooked rice for the week, and then sat on the edge of the bed with my calendar open, dreading nothing in particular. It wasn't the Monday meetings. It was explaining my job to myself and running out of words after the first sentence.",
+      "I started a note on my phone called 'for who'. Every time something at work felt useful to a specific person, I wrote it down. In eleven months it had six entries, and four of them were about helping a new hire set up a laptop.",
+      "My sister teaches fifth grade. Around then she complained on the phone that the gradebook software at her school logged her out every twenty minutes, and she lost comments she had typed for parents. I spent the whole call asking questions about it. She finally asked why I cared so much about her gradebook.",
+      "I didn't take that as a sign at the time. I just wrote it in the note, as entry number seven."
+     ],
+     "title": "Sunday nights"
+    },
+    {
+     "paragraphs": [
+      "I left for a nonprofit that builds tools for teachers. Less money, fewer perks. Sunday nights make sense now.",
+      "The pay cut was thirty-one percent. I did the math on a napkin and then again in a spreadsheet, because the napkin felt unserious. I moved to a smaller apartment with a radiator that knocks, and I stopped buying lunch.",
+      "The first thing I shipped was autosave for comment drafts. A teacher three states away emailed our support inbox to say she had stopped writing her report card comments in a separate document first. I printed the email. It is taped above my desk, slightly crooked."
+     ],
+     "title": "Leaving"
+    },
+    {
+     "paragraphs": [
+      "I don't think the first job was a mistake. It paid off a loan, it taught me how code review works at scale, and I met a manager there I still talk to. I just never asked the question before I signed.",
+      "Some months the budget here is uncertain and the grant renewal is all anyone talks about. I don't know if I can stay if that keeps happening. And I'm not sure I would have answered that Tuesday call any differently at twenty-two.",
+      "My old team still has a group chat. Last month someone posted that the toggle had moved back to the left column. I typed a joke, deleted it, and didn't reply at all."
+     ],
+     "title": "Still unsure"
+    }
+   ],
+   "created_at": "2026-12-12T16:58:18.788829+00:00",
+   "dek": "I said yes before dinner. It took a year to ask why.",
+   "highlight": {
+    "chapter": 1,
+    "paragraph": 0
+   },
+   "id": "ffed0fb4-7607-48a1-a140-fc45e16a92e7",
+   "is_seed": true,
+   "linked_story_id": null,
+   "moment": "job-hunt-why",
+   "seed_author_key": "dev",
+   "tags": [
+    "Big tech",
+    "Values",
+    "Career switch"
+   ],
+   "title": "The offer everyone wanted",
+   "visibility": "description"
+  },
+  {
+   "author_affiliation": "AI startup",
+   "author_alias": null,
+   "author_bio": "Spent three years as a backend engineer before moving closer to customers.",
+   "author_description": "Forward deployed engineer",
+   "author_id": null,
+   "author_name": null,
+   "chapters": [
+    {
+     "paragraphs": [
+      "Most weeks start on a call with a customer who is frustrated about something that is technically working as designed.",
+      "Last Monday it was a claims team at a regional insurer. Their export was dropping rows. It wasn't, exactly: it was filtering out records with a null field, which the spec said to do, which they had signed off on in March.",
+      "The job is to find out what they were actually trying to do.",
+      "In that case, they were trying to reconcile two systems by Friday for an audit, and the null rows were the ones the auditor cared about most. Nobody had told us about the audit. Nobody had told them the filter existed. Both of those were partly my fault."
+     ],
+     "title": "Monday"
+    },
+    {
+     "paragraphs": [
+      "The middle of the week is mostly on site, or on a video call with screen sharing, which is a worse version of on site. I sit next to someone who does the work and watch them do it. I take notes in a plain text file with timestamps, because I forget the small annoyances first, and those are usually the real problem.",
+      "One woman at the insurer had a sticky note on her monitor with three SQL queries she'd been given by a contractor two years ago. She ran them every morning and pasted the results into a spreadsheet. She didn't think of this as a workaround. It was just the job.",
+      "I spend a surprising amount of time on email that is not technical at all. Who owns this decision. Who needs to be on the next call. Whether the person who signs off is the same person who will use it."
+     ],
+     "title": "Midweek"
+    },
+    {
+     "paragraphs": [
+      "I still write a lot of code. It is smaller, messier, and closer to the person who will use it the next morning.",
+      "That week it was a two-hundred-line script that added the null rows back with a flag, plus a change to the export config. It is not code I would have been proud of as a backend engineer. There are no tests for one branch of it. It shipped Wednesday night and she used it Thursday at 8 a.m.",
+      "The harder part is what happens after. Every script like that becomes something our core team either absorbs into the product or quietly has to support forever. I'm still not good at deciding which, and the core team has opinions about it."
+     ],
+     "title": "The code"
+    },
+    {
+     "paragraphs": [
+      "Fridays I write up what I saw for the product team. Most of it doesn't get built. Some of it shows up in a planning doc four months later with someone else's framing, which I've decided is fine, most weeks.",
+      "I also try to call one customer who isn't upset about anything. Those calls are short and a little awkward, and they are where I hear about the problem nobody has escalated yet.",
+      "That Friday I also emailed the insurer to ask who else used the export. It turned out four people did, and two of them had their own spreadsheets built on top of it. I haven't figured out what to do with that yet."
+     ],
+     "title": "Friday"
+    },
+    {
+     "paragraphs": [
+      "If you liked backend work for the puzzles, you might miss them. If you liked it because someone was waiting on the result, you will probably like this.",
+      "I miss the puzzles sometimes. I miss long afternoons on one hard bug with nobody asking for an update. I don't miss them enough to go back, but I keep a side project for that reason, and I haven't touched it since September.",
+      "The other thing nobody mentions is how much of the job is being the person in the room when something is not going well. Some people find that draining. I mostly do too, but it's where I learn the most about what we actually built."
+     ],
+     "title": "Who it suits"
+    }
+   ],
+   "created_at": "2026-11-27T16:58:18.788829+00:00",
+   "dek": "Less heroics than the job posts suggest, more listening.",
+   "highlight": {
+    "chapter": 0,
+    "paragraph": 2
+   },
+   "id": "ce6154f4-b6a4-4b2c-a8f4-01b20699a3f1",
+   "is_seed": true,
+   "linked_story_id": null,
+   "moment": "job-hunt-why",
+   "seed_author_key": "marcus",
+   "tags": [
+    "Career switch",
+    "Product"
+   ],
+   "title": "What a forward deployed engineer actually does all week",
+   "visibility": "description"
+  },
+  {
+   "author_affiliation": "Large tech company",
+   "author_alias": null,
+   "author_bio": "Twelve years in, two kids, still figuring out what ambition means now.",
+   "author_description": "Engineering manager",
+   "author_id": null,
+   "author_name": null,
+   "chapters": [
+    {
+     "paragraphs": [
+      "A director role opened the month my daughter was due. My manager said it might not come around again.",
+      "He told me in a one on one that was supposed to be about headcount. The role covered about sixty engineers across two time zones. The person leaving it had been on calls at 6 a.m. and 10 p.m. most days for two years, and everyone knew it.",
+      "I said I'd think about it. I went home and didn't mention it to my wife for two days, which in hindsight told me something."
+     ],
+     "title": "The offer"
+    },
+    {
+     "paragraphs": [
+      "My son was four then. I had missed his first steps because I was on a launch call, and I had told myself that was normal, because it was. Plenty of people I respected had stories like that and told them almost fondly.",
+      "I made a list. On one side, the money, which was real, and the scope, and the fact that I'd wanted that title since I was twenty-six. On the other side, mostly one thing, written once and underlined.",
+      "My manager was supportive and also honest. He said the next opening at that level could be two years out, or five, or never in this org. He said it without pressure, which made it harder.",
+      "My wife read the list on the third night. She didn't tell me what to do. She asked what the director job would look like on a Tuesday, hour by hour, and I couldn't answer past 9 a.m."
+     ],
+     "title": "The weighing"
+    },
+    {
+     "paragraphs": [
+      "I said no because I already knew what I'd be missing, and I couldn't name what I'd gain beyond the title.",
+      "I told him on a Friday. He nodded and said okay, and we spent the rest of the meeting on headcount. A peer of mine got the role three weeks later and was good at it.",
+      "My daughter was born eleven days after that. I took the full leave. On the second night, holding her at 3 a.m., I felt sure. By the time I went back to work I felt less sure, because the peer was already reorganizing things I had opinions about."
+     ],
+     "title": "The no"
+    },
+    {
+     "paragraphs": [
+      "The next two years were not a sacrifice story. I was home for dinner most nights. I also sat in meetings where my old peer made calls I would have made differently, and I had to decide each time whether to say so. Mostly I didn't.",
+      "There were nights I wondered whether I'd just been afraid of the job and used the baby as a reason. I still can't fully rule that out.",
+      "I also had a skip-level meeting that year where my director asked, not unkindly, whether I was still interested in growing. I said yes. I didn't know how to say that growing might look different for a while, so I didn't."
+     ],
+     "title": "In between"
+    },
+    {
+     "paragraphs": [
+      "Another role came around. I took that one. I don't think the timing was luck, but I don't think it was a reward either.",
+      "It's a smaller group than the first one would have been. The calls are mostly in my time zone. My daughter is three and knows the word 'meeting' and says it like a complaint, which suggests I haven't gotten the balance as right as I'd like to think.",
+      "When people on my team ask me about this now, usually when they are expecting a child, I tell them what happened and not what to do. I tell them the peer was good at the job. I think that part matters, because it means I don't get a clean story where the role was a mistake.",
+      "My son is seven now. He doesn't remember any of this. I'm not sure what I expected him to remember."
+     ],
+     "title": "Three years later"
+    }
+   ],
+   "created_at": "2026-12-07T16:58:18.788829+00:00",
+   "dek": "The hardest no of my career, and the one I'm least sorry about.",
+   "highlight": {
+    "chapter": 2,
+    "paragraph": 0
+   },
+   "id": "bfbf9bde-20e4-4996-a9ad-effa626d558d",
+   "is_seed": true,
+   "linked_story_id": null,
+   "moment": "job-hunt-why",
+   "seed_author_key": "ravi",
+   "tags": [
+    "Family",
+    "Values",
+    "Mentors"
+   ],
+   "title": "Turning down a promotion the year my daughter was born",
+   "visibility": "description"
+  },
+  {
+   "author_affiliation": "B2B software",
+   "author_alias": null,
+   "author_bio": "Came to product from customer support. Still answers support tickets on Fridays.",
+   "author_description": "Product manager, three years in",
+   "author_id": null,
+   "author_name": null,
+   "chapters": [
+    {
+     "paragraphs": [
+      "For two years I answered support tickets. I started a doc of the same ten problems people kept hitting.",
+      "Our queue averaged about ninety tickets a day across four of us. By my second month I could tell from the subject line which of the ten it was going to be. Number one was the export that silently dropped rows past ten thousand. Number four was a permissions screen that let admins lock themselves out.",
+      "Next to each problem I kept a tally and pasted in two or three customer quotes, word for word. I didn't think of it as a product document. I thought of it as a way to stop typing the same apology.",
+      "I kept the doc in my personal drive for the first year, because I wasn't sure I was allowed to have opinions about the product. Nobody had told me I wasn't. Nobody had told me I was, either."
+     ],
+     "title": "The queue"
+    },
+    {
+     "paragraphs": [
+      "I shared it with an engineer, then a PM, then a director. Six months later I was asked to help fix them.",
+      "It wasn't a plan. The engineer fixed the export bug on a Friday afternoon because it annoyed him, and he forwarded my doc to his PM with one line: 'this is better than our backlog.' The PM added me to a planning meeting as a guest, which meant I sat in the corner and didn't talk.",
+      "I talked in the third one. Someone said a fix would only affect a few edge cases, and I said it was 214 tickets in the last quarter. The room got quiet in a way I wasn't sure was good.",
+      "Later I found out the director had read the doc on her phone in an airport and forwarded it to two other teams before she landed. I didn't meet her until much later, and she didn't remember doing it."
+     ],
+     "title": "The doc travels"
+    },
+    {
+     "paragraphs": [
+      "For about eight months I did both jobs: mornings in the queue, afternoons in planning meetings, writing short specs that the engineers rewrote. My manager in support was kind about it and also, reasonably, tired of covering my shifts.",
+      "I applied for an associate PM role internally and didn't get it. The feedback was that I needed more 'strategic thinking,' which nobody could define for me in a way I could practice.",
+      "I wrote my first spec for the permissions screen. It was four pages. The engineering lead sent it back with one comment at the top, 'What happens when the admin is the only admin?', and I didn't know, even though I had answered that ticket maybe sixty times.",
+      "There were weeks I thought about going back to support full time. The queue was hard, but at the end of a day I knew exactly how many people I had helped."
+     ],
+     "title": "Both jobs"
+    },
+    {
+     "paragraphs": [
+      "I spent the next year doing the parts of the job nobody had to give me permission for. I sat in on customer calls, I wrote release notes, and I learned to say 'I don't know yet' in a planning meeting without apologizing.",
+      "I also stopped calling myself 'just support' when I introduced myself. My manager pointed out that I said it every time, and that nobody else on the team did."
+     ],
+     "title": "The second try"
+    },
+    {
+     "paragraphs": [
+      "The title came after the work. I don't think it would have come the other way around.",
+      "When the role opened again a year later, the hiring manager was the PM from the corner meeting. I got it. I still don't know if I was ready or if he just knew me.",
+      "I still answer support tickets on Fridays. Partly it keeps me honest, and partly I'm not sure who I am in a planning meeting without them.",
+      "Last month a new support hire sent me a spreadsheet of the eight things customers kept asking about. I read it on a Friday, between tickets, and forwarded it to an engineer first."
+     ],
+     "title": "The title"
+    }
+   ],
+   "created_at": "2026-11-23T16:58:18.788829+00:00",
+   "dek": "Five hundred tickets were the best product training I had.",
+   "highlight": {
+    "chapter": 1,
+    "paragraph": 0
+   },
+   "id": "c7bfa71e-b68b-48e5-a755-133c0be5c389",
+   "is_seed": true,
+   "linked_story_id": null,
+   "moment": "job-hunt-why",
+   "seed_author_key": "diego",
+   "tags": [
+    "Product",
+    "Career switch"
+   ],
+   "title": "From support tickets to product manager",
+   "visibility": "description"
+  },
+  {
+   "author_affiliation": "Education startup",
+   "author_alias": null,
+   "author_bio": "Dropped out of a consulting offer to build something with a friend.",
+   "author_description": "Founder, first company",
+   "author_id": null,
+   "author_name": null,
+   "chapters": [
+    {
+     "paragraphs": [
+      "The consulting offer was the safe, impressive choice, and everyone in my program wanted it.",
+      "It came in October of my last year, with a starting salary of $112,000 and a signing bonus that would have paid off most of my loans. Forty-some people in my program applied. Six got offers, and I was one of them.",
+      "Around the same time, my friend Joaquin had been running a free tutoring tool out of his apartment, and three schools in our county were using it. He asked me, half joking, whether I wanted to make it a real thing.",
+      "Joaquin and I met in a statistics section freshman year, where we were the only two people who stayed after class to argue with the TA. He taught middle school math for two years after college before he started building the tool."
+     ],
+     "title": "The offer"
+    },
+    {
+     "paragraphs": [
+      "I had until December 1 to sign. I made a spreadsheet with two columns and kept adding rows until it stopped being useful. The consulting column was longer.",
+      "I declined on November 28, by email, in four sentences. The recruiter wrote back kindly and said the door was open if I changed my mind, which I have thought about more than I'd like to admit.",
+      "The night before I declined, I called Joaquin and asked him to talk me out of it. He said he wouldn't, because if I joined just because he asked, he'd spend every bad month feeling responsible for me.",
+      "I've never told my program advisor the full reason. She thought I had a better offer, and I let her think so."
+     ],
+     "title": "The decision"
+    },
+    {
+     "paragraphs": [
+      "We worked out of Joaquin's living room until March. He wrote code and I called school offices, mostly front desks, mostly during lunch, when someone might pick up.",
+      "Joaquin's roommate charged us forty dollars a month for the wifi and called it our office lease. We paid it on time every month, which at the beginning was the only bill we were sure about.",
+      "The first district that paid us did it with a purchase order for $3,000, sent by fax. I took a picture of the fax machine.",
+      "For a while I kept the recruiter's email starred in my inbox. I unstarred it in the summer, then starred it again in the fall, and I don't fully know why."
+     ],
+     "title": "The first months"
+    },
+    {
+     "paragraphs": [
+      "My mother asked what I would do if the company failed in a year. I said I'd know a lot more about why I wanted to build things.",
+      "She didn't argue. She asked how much the offer had paid, and when I told her, she was quiet for a while and then asked if I was eating enough. My father didn't say anything on that call, and he still hasn't said much.",
+      "I think my answer was honest, but it was also an answer that couldn't be wrong. I've wondered since whether that's why I gave it.",
+      "My mother came to this country with a nursing degree that wasn't recognized here, and worked as an aide for nine years before she could practice again. I think when she hears 'if it fails,' she hears something specific that I have never had to live through."
+     ],
+     "title": "The question"
+    },
+    {
+     "paragraphs": [
+      "We haven't failed yet. I know a lot more. Both things are true and neither makes the decision obviously right.",
+      "We have eleven paying school districts, two employees, and about seven months of money. I pay myself $2,400 a month. Some of my classmates are already on their second or third projects, and I read their updates late at night.",
+      "My mother still asks the question, in different words, most times we talk. I don't have a better answer yet.",
+      "Last month a district we had counted on didn't renew. The superintendent liked us, but their budget was cut, and that was the whole explanation. I didn't tell my mother about that one."
+     ],
+     "title": "A year in"
+    }
+   ],
+   "created_at": "2026-12-04T16:58:18.788829+00:00",
+   "dek": "My parents asked one question. I'm still answering it.",
+   "highlight": {
+    "chapter": 3,
+    "paragraph": 0
+   },
+   "id": "a5a9c132-667b-4b1e-a3a0-31d7dbd4a8a5",
+   "is_seed": true,
+   "linked_story_id": null,
+   "moment": "job-hunt-why",
+   "seed_author_key": "tomas",
+   "tags": [
+    "Entrepreneurship",
+    "Consulting"
+   ],
+   "title": "I turned down a consulting offer to build something with a friend",
+   "visibility": "description"
+  },
+  {
+   "author_affiliation": "Health startup",
+   "author_alias": null,
+   "author_bio": "Started in consulting and left after two years. Writes about finding the right question.",
+   "author_description": "Product lead",
+   "author_id": null,
+   "author_name": null,
+   "chapters": [
+    {
+     "paragraphs": [
+      "Every conversation was about who got which offer. I had to leave the room, literally, to remember why I came here.",
+      "It was October of my senior year, and the career center had booked the big lecture hall every Tuesday and Thursday at six. Firms brought pizza and slides with the same three photos of people laughing at a whiteboard. By the third week I could predict which slide would say \"impact\" and which would say \"culture.\"",
+      "My roommate kept a spreadsheet of deadlines on the fridge, color-coded by firm. I added my own rows to it. I did not want to be the only one who hadn't.",
+      "The career office sent an email every Monday with a count of how many seniors had signed offers so far. I think it was meant to be encouraging. By November it read like a scoreboard, and I started deleting it without opening it."
+     ],
+     "title": "Offer season"
+    },
+    {
+     "paragraphs": [
+      "I took walks during info sessions. It felt like skipping class. It was the most useful thing I did that year.",
+      "I would sign in at the door, stay for the first slide, and then slip out the side exit by the vending machines. The loop around the engineering quad took about twenty-five minutes if I didn't stop. I usually stopped at the bench near the bike racks.",
+      "On those walks I tried to answer one question out loud: what did I want to be working on at thirty? Some nights the answer was hospitals, because my mother had spent a winter in one and I kept thinking about how badly it was run. Some nights I had no answer at all, and I walked back in for the networking part anyway.",
+      "I never told anyone where I went. If someone asked, I said I had a call."
+     ],
+     "title": "The walks"
+    },
+    {
+     "paragraphs": [
+      "I still took the consulting job. It taught me to structure messy problems. It did not teach me which problems I cared about.",
+      "The offer came on a Friday in November with a 72-hour deadline. I signed it on Sunday night at my desk, with the spreadsheet still on the fridge and my row turning green. The relief lasted until about Tuesday.",
+      "My first project was a cost study for a regional insurer. I built a model with forty tabs and presented it to a vice president who thanked me and asked a question I couldn't answer: why did we pick these forty things to measure? My manager answered for me. Nobody, including me, ever circled back to it.",
+      "I stayed two years and did good work, by the standards I was given. I learned to like the people more than the projects. Some of them I still call when I have a messy problem and want someone to tell me where to start."
+     ],
+     "title": "Consulting"
+    },
+    {
+     "paragraphs": [
+      "I left after two years for a small health company, partly because of that question and partly because I was tired. I would like to say the walks led me there in a straight line. They didn't.",
+      "What they did was give me a habit. When a room gets loud about who is winning, I go outside for twenty minutes and ask what I would be doing if nobody were keeping score. I still don't always like the answer.",
+      "My old roommate is on the partner track now and seems happy, as far as I can tell. We never talk about that fall. I sometimes wonder whether she was walking somewhere too."
+     ],
+     "title": "After"
+    },
+    {
+     "paragraphs": [
+      "Last spring I went back to campus to speak on a panel about health careers. The panel was in the same lecture hall, and there was pizza. Afterward a student came up and asked, quietly, whether it was a mistake to skip the consulting info sessions that week.",
+      "I told her I had skipped most of them and still ended up in consulting, so I was not the right person to ask. Then I told her about the bench by the bike racks. I don't know if she went. I walked the loop myself on the way to my car, and it took twenty-five minutes, same as before."
+     ],
+     "title": "The bench"
+    }
+   ],
+   "created_at": "2026-12-12T16:58:18.788829+00:00",
+   "dek": "I took walks during info sessions. It was the most useful thing I did that year.",
+   "highlight": {
+    "chapter": 0,
+    "paragraph": 0
+   },
+   "id": "cfc22383-f238-46d5-a119-1183c1b0d224",
+   "is_seed": true,
+   "linked_story_id": null,
+   "moment": "job-hunt-why",
+   "seed_author_key": "ana",
+   "tags": [
+    "Recruiting",
+    "Consulting",
+    "Values"
+   ],
+   "title": "Leaving the room to remember why",
+   "visibility": "description"
+  }
+ ],
+ "story": {
+  "author_affiliation": "Human-computer interaction",
+  "author_alias": null,
+  "author_bio": "Studies how people decide what to learn. Teaches a section of intro programming.",
+  "author_description": "Fourth-year PhD student",
+  "author_id": null,
+  "author_name": null,
+  "chapters": [
+   {
+    "paragraphs": [
+     "Senior year I wrote down why I wanted a PhD. Prestige. Avoiding the job search. Delaying a decision.",
+     "I wrote it on a yellow legal pad during a fall when half my friends were flying out for on-site interviews. Every Friday someone came back to the dorm with a tote bag from a company. I had applications to six programs and a statement of purpose that used the word 'passionate' three times.",
+     "Near the bottom: I keep coming back to the same question and nobody is paid to answer it.",
+     "The question was about how people decide what to learn when nobody is telling them to. I had watched my younger brother teach himself guitar chords from videos and quit calculus in the same month, and I couldn't stop wondering why."
+    ],
+    "title": "The list"
+   },
+   {
+    "paragraphs": [
+     "I went through the list with a pen in January. Prestige I crossed out quickly, because it embarrassed me to see it written down. Avoiding the job search took longer. I had actually started one application and closed the tab at the cover letter.",
+     "Delaying a decision I left on. I still think it was partly true. A PhD is five or six years of not deciding certain things, and I knew that going in.",
+     "My roommate accepted an offer with a signing bonus larger than my first-year stipend. She was happy for me in a way that felt slightly careful, as if I had told her I was moving somewhere cold.",
+     "I mailed the last application on a Monday, an actual envelope for one program that still wanted paper transcripts. The woman at the post office asked if it was a job application. I said sort of, and she wished me luck anyway."
+    ],
+    "title": "Crossing things out"
+   },
+   {
+    "paragraphs": [
+     "The first two years were mostly coursework and a project that wasn't mine. I spent a semester building a survey tool for someone else's study. I was good at it and it made me quietly miserable.",
+     "In year two I changed topics, which is another story. What matters here is that the new topic was closer to that line on the legal pad than the old one was.",
+     "Coursework was its own kind of quiet failure. I took a statistics seminar where I understood about half of each lecture and spent the other half rereading my notes on the bus. I passed. Nobody asked me why I was there, and I didn't ask myself much either.",
+     "One evening that spring, in the lab after everyone had gone, I reread my statement of purpose. It was embarrassing. Underneath the word 'passionate' was the same question, and I could still feel it."
+    ],
+    "title": "The first two years"
+   },
+   {
+    "paragraphs": [
+     "I'm still working on that question. Some weeks the doubt is loud. It helps that the reason was mine.",
+     "The doubt is loudest in March, when friends post about promotions and I am grading forty intro programming assignments at the kitchen table. It is also loud whenever a paper gets rejected, which is often.",
+     "I still have the legal pad. The page has gone soft at the corners. I haven't decided what I'll do after I finish, and I notice I am using the same trick of delaying it."
+    ],
+    "title": "Five years in"
+   },
+   {
+    "paragraphs": [
+     "My students ask me sometimes whether they should do a PhD. I don't have an answer for them. I usually ask what they keep coming back to, and most of them look at me like I've asked for their password.",
+     "One student last fall said she kept coming back to why her grandmother never learned to read. I didn't know what to tell her. After she left I wrote the question on a sticky note, for no reason I could explain.",
+     "My stipend went up four percent this year. My roommate from senior year manages a team now. We still talk on Sundays, and she still asks careful questions."
+    ],
+    "title": "Office hours"
+   }
+  ],
+  "created_at": "2026-12-07T16:58:18.788829+00:00",
+  "dek": "I kept a list of reasons. Most of them were bad. One wasn't.",
+  "highlight": {
+   "chapter": 0,
+   "paragraph": 2
+  },
+  "id": "c20deae2-1b7b-42ad-a919-3ff3f00ef794",
+  "is_seed": true,
+  "linked_story_id": null,
+  "moment": "job-hunt-why",
+  "seed_author_key": "lena",
+  "tags": [
+   "PhD",
+   "Research",
+   "Values"
+  ],
+  "title": "Choosing a PhD while everyone around me chose offers",
+  "visibility": "description"
+ },
+ "_note": "Dev-only fixture: one fictional example story with its fictional reader activity, exported from the seed. Used by /dev/story to preview the reader without signing in."
+}

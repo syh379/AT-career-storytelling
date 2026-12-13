@@ -1,0 +1,22 @@
+{
+ "r_june":   {"description":"First-year MBA student","affiliation":"Career switcher from teaching"},
+ "r_theo":   {"description":"Junior, computer science","affiliation":"State university"},
+ "r_sofia":  {"description":"Software engineer, one year in","affiliation":"Fintech"},
+ "r_kwame":  {"description":"PhD candidate, mechanical engineering","affiliation":"Fifth year"},
+ "r_lucia":  {"description":"Career coach","affiliation":"University career center"},
+ "r_arjun":  {"description":"Master's student, AI","affiliation":"International student"},
+ "r_noor":   {"description":"Product analyst","affiliation":"E-commerce"},
+ "r_sam_b":  {"description":"Senior, economics","affiliation":"Deciding between offers"},
+ "r_elena":  {"description":"UX researcher","affiliation":"Public sector"},
+ "r_hiro":   {"description":"Engineering intern","affiliation":"Robotics startup"},
+ "r_maria":  {"description":"Parent of a college sophomore","affiliation":"Nurse practitioner"},
+ "r_caleb":  {"description":"Laid off last spring","affiliation":"Former recruiter"},
+ "r_fatima": {"description":"Biology postdoc","affiliation":"Considering industry"},
+ "r_jonah":  {"description":"Sophomore, undeclared","affiliation":"Liberal arts college"},
+ "r_wen":    {"description":"Data engineer, five years in","affiliation":"Logistics"},
+ "r_ines":   {"description":"Founder, pre-seed","affiliation":"Climate software"},
+ "r_dmitri": {"description":"Staff engineer","affiliation":"Thinking about management"},
+ "r_ayo":    {"description":"First-generation grad student","affiliation":"Public policy"},
+ "r_claire": {"description":"Returning to work after a gap","affiliation":"Former consultant"},
+ "r_pablo":  {"description":"Bootcamp graduate","affiliation":"Looking for a first dev job"}
+}
