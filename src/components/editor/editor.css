@@ -54,3 +54,8 @@
 .se-pop.se-swatches button i{width:20px;height:20px}
 .se-pop.se-swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
 .se-swname{grid-column:1/-1;font:500 12px var(--sans),sans-serif;color:var(--mute);padding:2px 2px 0}
+/* room for the first block's label under the toolbar, and square corners to match the button system */
+.se-body{padding-top:24px}
+.se-tools{border-radius:2px;margin-bottom:10px}
+.se-tools button,.se-tools select,.se-menu summary{border-radius:2px}
+.se-body>.blk::after{border-radius:2px}
