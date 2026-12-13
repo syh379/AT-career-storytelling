@@ -11,12 +11,15 @@ const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const fmtDate = (iso: string, withYear = false) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", ...(withYear ? { year: "numeric" } : {}) });
 
 export type Mine = { id: string; title: string; dek: string; visibility: string; created_at: string; tags: string[] | null; chapters: { title: string; paragraphs: string[] }[]; look: string | null; accent: string | null };
+export type MyComment = { body: string; kind: string | null; reply: boolean; quote: string; c: number | null; p: number | null; at: string };
+const KIND: Record<string, string> = { same: "Same here", question: "Question", different: "A different view" };
+
 export type ProfileProps = {
   profile: { display_name: string | null; description: string | null; affiliation: string | null; bio: string | null } | null;
   tab: "published" | "collections" | "saved" | "highlights"; qParam?: string; tag?: string;
   colls: CollectionCard[]; publish: (id: string, on: boolean) => Promise<void>;
   published: Mine[]; pubShown: Mine[]; saved: FeedStory[]; savedShown: FeedStory[]; savedCount: number;
-  hlGroups: { story: FeedStory; lines: { text: string; c: number; p: number }[] }[]; hlShown: ProfileProps["hlGroups"]; hlCount: number;
+  hlGroups: { story: FeedStory; lines: { text: string; c: number; p: number }[]; comments?: MyComment[] }[]; hlShown: ProfileProps["hlGroups"]; hlCount: number;
   themes: string[]; commentsBy: Record<string, number>; highlightsBy: Record<string, number>; q: string; demo?: boolean;
 };
 
@@ -64,7 +67,7 @@ export default function ProfileView({ profile, tab, qParam, tag, published, pubS
           <Link href={href({ tab: "published", tag: undefined })} aria-current={tab === "published" ? "page" : undefined}>Your stories <span className="count">{published.length}</span></Link>
           <Link href={href({ tab: "collections", tag: undefined })} aria-current={tab === "collections" ? "page" : undefined}>Collections <span className="count">{colls.length}</span></Link>
           <Link href={href({ tab: "saved", tag: undefined })} aria-current={tab === "saved" ? "page" : undefined}>Saved <span className="count">{savedCount}</span></Link>
-          <Link href={href({ tab: "highlights", tag: undefined })} aria-current={tab === "highlights" ? "page" : undefined}>Highlights <span className="count">{hlCount}</span></Link>
+          <Link href={href({ tab: "highlights", tag: undefined })} aria-current={tab === "highlights" ? "page" : undefined}>Highlights &amp; comments <span className="count">{hlCount}</span></Link>
         </nav>
         <form className="idx-search" action={base} role="search">
           {tab !== "published" && <input type="hidden" name="tab" value={tab} />}
@@ -130,12 +133,19 @@ export default function ProfileView({ profile, tab, qParam, tag, published, pubS
             ))}
           </ol>)}
       {tab === "highlights" && (hlGroups.length === 0
-        ? <p className="note">Sentences you highlight while reading land here. Other readers only ever see a count.</p>
-        : hlShown.map(({ story, lines }) => (
+        ? <p className="note">Sentences you highlight and comments you leave while reading land here. Other readers only ever see a count of your highlights.</p>
+        : hlShown.map(({ story, lines, comments = [] }) => (
           <div key={story.id} className="entry myhl">
             <Link href={`/story/${story.id}`} className="t">{story.title}</Link>
             <div className="byline">{bylineOf(story).primary}</div>
             {lines.map((l, i) => <Link key={i} href={`/story/${story.id}?open=${l.c}:${l.p}#p-${l.c}-${l.p}`} className="myq">{l.text}</Link>)}
+            {comments.map((m, i) => (
+              <Link key={`c${i}`} href={m.c == null ? `/story/${story.id}` : `/story/${story.id}?open=${m.c}:${m.p}#p-${m.c}-${m.p}`} className="mycm">
+                {m.quote && <span className="mycm-q">{m.quote}</span>}
+                <span className="mycm-b">{m.body}</span>
+                <span className="mycm-m"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true"><path d="M5 5h14v10H10l-5 4z" /></svg>{m.reply ? "Your reply" : (m.kind && KIND[m.kind]) || "Your comment"} · {fmtDate(m.at)}</span>
+              </Link>
+            ))}
           </div>
         )))}
       <Nav active="profile" demo={demo} />

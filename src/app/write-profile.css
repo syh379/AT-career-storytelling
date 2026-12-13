@@ -95,3 +95,10 @@
 .fld.chk{grid-template-columns:auto 1fr;align-items:start;gap:10px}
 .fld.chk input{width:18px;height:18px;margin-top:2px;box-shadow:none;accent-color:var(--green)}
 .fld.chk small{display:block;margin-top:2px;font-size:13px;line-height:1.45}
+/* your comments, under your highlights on the same story */
+.myhl .mycm{display:grid;gap:6px;margin-top:12px;padding:12px 14px;border-radius:2px;box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;color:var(--ink);transition:box-shadow .15s}
+.myhl .mycm:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.mycm-q{font:italic 14px/1.5 var(--serif),Georgia,serif;color:var(--mute);padding-left:10px;border-left:2px solid var(--line)}
+.mycm-b{font:15px/1.5 var(--sans),sans-serif;white-space:pre-line}
+.mycm-m{display:inline-flex;align-items:center;gap:6px;font:500 12px var(--sans),sans-serif;color:var(--mute)}
+.mycm-m svg{width:14px;height:14px}

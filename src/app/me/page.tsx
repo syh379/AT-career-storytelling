@@ -1,6 +1,6 @@
 import { requireProfile } from "@/lib/profile";
 import type { FeedStory } from "@/lib/types";
-import ProfileView, { type Mine } from "./ProfileView";
+import ProfileView, { type Mine, type MyComment } from "./ProfileView";
 import { myCollections } from "@/lib/collections-data";
 import { setCollectionPublished } from "@/lib/curate-actions";
 
@@ -32,12 +32,13 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
   const q = (qParam || "").trim().toLowerCase();
   const { supabase, user } = await requireProfile();
 
-  const [{ data: profile }, { data: mine }, { data: saves }, { data: hls }, colls] = await Promise.all([
+  const [{ data: profile }, { data: mine }, { data: saves }, { data: hls }, colls, { data: myCms }] = await Promise.all([
     supabase.from("profiles").select("display_name, description, affiliation, bio").eq("id", user.id).maybeSingle(),
     supabase.from("stories").select("id, title, dek, visibility, created_at, tags, chapters, look, accent").eq("author_id", user.id).order("created_at", { ascending: false }),
     supabase.from("saves").select("story_id, created_at").order("created_at", { ascending: false }),
     supabase.from("highlights").select("story_id, chapter, paragraph, start_offset, end_offset, quote, created_at").eq("user_id", user.id).order("created_at", { ascending: false }).limit(200),
     myCollections(supabase, user.id),
+    supabase.from("comments").select("story_id, chapter, paragraph, start_offset, end_offset, body, kind, parent_id, created_at").eq("author_id", user.id).order("created_at", { ascending: false }).limit(200),
   ]);
   const published = (mine || []) as Mine[];
   const ids = published.map((s) => s.id);
@@ -61,14 +62,24 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
   // your highlights, newest first, grouped by story
   type Hl = { story_id: string; chapter: number; paragraph: number; start_offset: number | null; end_offset: number | null; quote: string | null };
   const myHl = (hls || []) as Hl[];
-  let hlGroups: { story: FeedStory; lines: { text: string; c: number; p: number }[] }[] = [];
-  if (tab === "highlights" && myHl.length) {
-    const hids = [...new Set(myHl.map((h) => h.story_id))];
+  let hlGroups: { story: FeedStory; lines: { text: string; c: number; p: number }[]; comments: MyComment[] }[] = [];
+  type Cm = { story_id: string; chapter: number | null; paragraph: number | null; start_offset: number | null; end_offset: number | null; body: string; kind: string | null; parent_id: string | null; created_at: string };
+  const myCm = (myCms || []) as Cm[];
+  if (tab === "highlights" && (myHl.length || myCm.length)) {
+    // stories ordered by your latest highlight or comment on them
+    const latest = new Map<string, string>();
+    for (const r of [...(hls || []) as { story_id: string; created_at: string }[], ...myCm]) if ((latest.get(r.story_id) || "") < r.created_at) latest.set(r.story_id, r.created_at);
+    const hids = [...latest.keys()].sort((a, b) => (latest.get(b) || "").localeCompare(latest.get(a) || ""));
     const { data } = await supabase.from("story_feed").select("*").in("id", hids);
     const byId = new Map(((data || []) as FeedStory[]).map((s) => [s.id, s]));
     hlGroups = hids.map((id) => byId.get(id)).filter((s): s is FeedStory => !!s).map((story) => ({
       story,
       lines: joinAcrossParagraphs(story, myHl.filter((h) => h.story_id === story.id)),
+      comments: myCm.filter((m) => m.story_id === story.id).map((m): MyComment => {
+        const para = m.chapter == null || m.paragraph == null ? "" : story.chapters[m.chapter]?.paragraphs[m.paragraph] ?? "";
+        const bit = para.slice(m.start_offset ?? 0, m.end_offset ?? para.length);
+        return { body: m.body, kind: m.kind, reply: !!m.parent_id, quote: bit.length > 180 ? bit.slice(0, 177).trimEnd() + "…" : bit, c: m.chapter, p: m.paragraph, at: m.created_at };
+      }),
     }));
   }
 
@@ -77,9 +88,9 @@ export default async function Profile({ searchParams }: { searchParams: Promise<
     (!q || `${title} ${dek} ${(tags || []).join(" ")} ${body}`.toLowerCase().includes(q)) && (!tag || (tags || []).includes(tag));
   const pubShown = published.filter((s) => hit(s.title, s.dek, s.tags, s.chapters.flatMap((c) => c.paragraphs).join(" ")));
   const savedShown = saved.filter((s) => hit(s.title, s.dek, s.tags));
-  const hlShown = hlGroups.filter((g) => hit(g.story.title, g.story.dek, g.story.tags, g.lines.map((l) => l.text).join(" ")));
+  const hlShown = hlGroups.filter((g) => hit(g.story.title, g.story.dek, g.story.tags, [...g.lines.map((l) => l.text), ...(g.comments || []).map((m) => m.body)].join(" ")));
   const pool = tab === "published" ? published.map((s) => s.tags || []) : tab === "saved" ? saved.map((s) => s.tags) : hlGroups.map((g) => g.story.tags);
   const themes = [...new Set(pool.flat())].sort();
 
-  return <ProfileView {...{ profile, tab, qParam, tag, published, pubShown, saved, savedShown, savedCount: savedIds.length, hlGroups, hlShown, hlCount: myHl.length, themes, commentsBy, highlightsBy, q, colls, publish: setCollectionPublished }} />;
+  return <ProfileView {...{ profile, tab, qParam, tag, published, pubShown, saved, savedShown, savedCount: savedIds.length, hlGroups, hlShown, hlCount: myHl.length + myCm.length, themes, commentsBy, highlightsBy, q, colls, publish: setCollectionPublished }} />;
 }

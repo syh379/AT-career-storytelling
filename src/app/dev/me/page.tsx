@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import ProfileView, { type Mine } from "@/app/me/ProfileView";
-import { devMyCollections } from "../collections/data";
+import { devMyCollections, devStories } from "../collections/data";
+import type { FeedStory } from "@/lib/types";
 import { devPublish } from "../curate/actions";
 
 // Dev-only: the profile page with a fictional Example writer and stories, to check the layout without signing in.
@@ -16,9 +17,21 @@ export default async function DevMe({ searchParams }: { searchParams: Promise<{ 
   const { q: qParam, tag, tab } = await searchParams;
   const q = (qParam || "").trim().toLowerCase();
   const shown = STORIES.filter((s) => (!q || `${s.title} ${s.dek} ${(s.tags || []).join(" ")}`.toLowerCase().includes(q)) && (!tag || (s.tags || []).includes(tag)));
+  // Example highlights and comments on two fictional stories, for the Highlights & comments tab.
+  const [a, b] = devStories() as unknown as FeedStory[];
+  const first = (st: FeedStory, n = 1) => st.chapters[0].paragraphs[n] || st.chapters[0].paragraphs[0];
+  const hl = [
+    { story: a, lines: [{ text: first(a, 1).split(". ")[0] + ".", c: 0, p: 1 }],
+      comments: [
+        { body: "Same thing happened to me in my second year. I kept the list on my phone and never looked at it again.", kind: "same", reply: false, quote: first(a, 1).split(". ")[0] + ".", c: 0, p: 1, at: "2026-12-11T15:00:00Z" },
+        { body: "Did you ever tell your advisor about the list?", kind: "question", reply: false, quote: first(a, 2).slice(0, 120) + "…", c: 0, p: 2, at: "2026-12-10T15:00:00Z" },
+      ] },
+    { story: b, lines: [{ text: first(b, 0).split(". ")[0] + ".", c: 0, p: 0 }],
+      comments: [{ body: "Thank you, this is exactly the part I needed.", kind: null, reply: true, quote: "", c: null, p: null, at: "2026-12-09T15:00:00Z" }] },
+  ];
   return (
     <ProfileView demo profile={{ display_name: null, description: "Example writer, second-year grad student", affiliation: "Example University", bio: "Fictional profile for checking the layout." }}
-      tab={tab === "collections" ? "collections" : "published"} colls={devMyCollections()} publish={devPublish} qParam={qParam} tag={tag} published={STORIES} pubShown={shown} saved={[]} savedShown={[]} savedCount={2} hlGroups={[]} hlShown={[]} hlCount={5}
+      tab={tab === "collections" ? "collections" : tab === "highlights" ? "highlights" : "published"} colls={devMyCollections()} publish={devPublish} qParam={qParam} tag={tag} published={STORIES} pubShown={shown} saved={[]} savedShown={[]} savedCount={2} hlGroups={hl} hlShown={hl} hlCount={5}
       themes={[...new Set(STORIES.flatMap((s) => s.tags || []))].sort()} commentsBy={{ e1: 3, e2: 7 }} highlightsBy={{ e1: 12, e2: 4, e3: 1 }} q={q} />
   );
 }
