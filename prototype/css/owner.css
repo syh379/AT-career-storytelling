@@ -1,0 +1,41 @@
+/* The writer's panel beside their own story: a floating sheet inset from the window edges, quiet type, hairlines
+   rather than tiles, so it reads like a margin of the page rather than a dashboard. */
+.owner{--ow:340px;position:fixed;z-index:9;top:76px;right:20px;bottom:20px;width:var(--ow);overflow:auto;padding:18px 20px 24px;border-radius:18px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 12px 36px rgba(11,8,41,.07);font-size:14px}
+.owner-hd{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px}
+.owner-hd>div{display:grid;gap:2px}
+.owner-hd small{font-size:12px;color:var(--faint)}
+.owner-hd b{font:600 17px var(--sans),sans-serif;color:var(--ink)}
+.owner-x{border:0;background:none;font-size:22px;line-height:1;color:var(--mute);cursor:pointer;width:32px;height:32px;margin:-4px -8px 0 0;border-radius:999px}
+.owner-x:hover{background:var(--ground)}
+.owner-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.owner-acts .btn{min-height:40px;padding:0 12px;font-size:14px;justify-content:center}
+.owner .owner-del{color:#b02a37;box-shadow:inset 0 0 0 1px color-mix(in srgb,#b02a37 40%,transparent)}
+.owner .owner-del:hover{background:color-mix(in srgb,#b02a37 7%,transparent)}
+.owner-hint{font-size:12.5px;color:var(--faint);margin:8px 0 0;line-height:1.45}
+.owner-stats{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 0;padding:12px 0;border-block:1px solid var(--line)}
+.owner-stats span{display:grid;gap:1px;padding-left:12px;font-size:12px;color:var(--mute)}
+.owner-stats span:first-child{padding-left:0}
+.owner-stats span+span{border-left:1px solid var(--line)}
+.owner-stats b{font:500 22px var(--serif),Georgia,serif;color:var(--ink)}
+.owner section{margin-top:20px}
+.owner h3{font:600 13px var(--sans),sans-serif;color:var(--ink);margin:0 0 10px}
+.owner-quotes{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.owner-quotes li{display:grid;gap:3px;padding-left:12px;border-left:2px solid var(--gold)}
+.owner-quotes button{border:0;background:none;padding:0;text-align:left;cursor:pointer;font:15px/1.45 var(--serif),Georgia,serif;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.owner-quotes button:hover{text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.owner-quotes small{font-size:12px;color:var(--faint)}
+.owner-quotes p{margin:0}
+.owner-quotes .body{font:italic 15px/1.45 var(--serif),Georgia,serif}
+.owner-dl{margin:0;display:grid}
+.owner-dl>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line)}
+.owner-dl>div:last-child{border-bottom:1px solid var(--line)}
+.owner-dl dt{color:var(--faint)}
+.owner-dl dd{margin:0;display:flex;align-items:center;gap:6px;text-align:right;color:var(--ink)}
+.owner-dl dd i{width:9px;height:9px;border-radius:999px;display:inline-block;flex:none}
+.owner-tab{position:fixed;z-index:9;top:76px;right:20px;border:0;border-radius:999px;padding:9px 16px;background:var(--bg);color:var(--ink);font:600 13px var(--sans),sans-serif;cursor:pointer;box-shadow:0 0 0 1px var(--line),0 6px 20px rgba(11,8,41,.08)}
+.owner-tab:hover{background:var(--ground)}
+/* wide screens: center the story (text plus its comment margin) in the space left of the panel */
+@media (min-width:1100px){
+  .owner-open .storypage{max-width:none;margin:0 380px 0 0;grid-template-columns:680px minmax(0,260px);column-gap:40px;justify-content:center}
+}
+@media (max-width:1099px){.owner{top:auto;bottom:84px;right:12px;left:12px;width:auto;max-height:70vh;box-shadow:0 0 0 1px var(--line),0 -10px 40px rgba(11,8,41,.15)}.owner-tab{top:auto;bottom:84px}}

@@ -1,0 +1,61 @@
+/* Story looks. Applied as .look-<key> on the story page and on the Tell previews (.lv). Each look restyles only the
+   title, subtitle, chapter headings and body text; reader highlights and comments keep their own colors. */
+.accent-gold{--accent:#c9a227}.accent-sage{--accent:#4f8052}.accent-sky{--accent:#3b6fa8}.accent-rose{--accent:#b4536a}
+
+.lookspot{display:none}
+:is(.look-classic,.look-spotlight) :is(.rtext,.lv-body) .chap em{color:var(--accent)}
+
+/* Journal: sans text, small spaced chapter labels in the accent, no numerals */
+.look-journal h1.st{font-family:var(--sans),sans-serif;font-weight:600;letter-spacing:-.01em}
+.look-journal :is(.rtext,.lv-body) .chap{font:600 12px var(--sans),sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--accent)}
+.look-journal :is(.rtext,.lv-body) .chap em{display:none}
+.look-journal :is(.rtext p[data-k],.lv-body p){font-family:var(--sans),sans-serif;font-size:17px;line-height:1.75}
+
+/* Spotlight: the opening paragraph sets the scene in large type */
+.look-spotlight :is(.rtext,.lv-body)>section:first-of-type p:first-of-type{padding:2px 0 2px 18px;border-left:3px solid var(--accent);font:italic 400 24px/1.45 var(--serif),Georgia,serif;letter-spacing:-.005em;color:var(--ink)}
+.lv.mini.look-spotlight .lv-body>section:first-of-type p:first-of-type{font-size:17px}
+
+/* Timeline: chapters as stops on a vertical line in the accent */
+.look-timeline :is(.rtext,.lv-body)>section{position:relative;padding-left:26px;border-left:2px solid color-mix(in srgb,var(--accent) 45%,transparent)}
+.look-timeline :is(.rtext,.lv-body)>section:last-child{border-left-color:transparent}
+.look-timeline :is(.rtext,.lv-body) .chap{position:relative}
+.look-timeline :is(.rtext,.lv-body) .chap::before{content:"";position:absolute;left:-32px;top:.3em;width:12px;height:12px;border-radius:999px;background:var(--accent);box-shadow:0 0 0 4px var(--bg)}
+.look-timeline :is(.rtext,.lv-body) .chap em{font:600 12px var(--sans),sans-serif;letter-spacing:.08em;color:var(--accent)}
+
+/* Tell previews */
+.lv{font-family:var(--sans),sans-serif}
+.lv h1.st{margin-top:0}
+:where(.lv) .lv-body p{font:19px/1.62 var(--serif),Georgia,serif;margin:0 0 16px}
+.lv .lv-body section{padding-bottom:4px}
+.lv.mini{pointer-events:none;max-height:330px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.lv.mini h1.st{font-size:24px}
+.lv.mini .dek{font-size:14px}
+.lv.mini .chap{font-size:17px;margin:14px 0 8px}
+.lv.mini.look-journal .lv-body .chap{font-size:11px}
+.lv.mini .lookspot{font-size:19px;margin:10px 0 4px}
+.lv.mini .lv-body p{font-size:15px;line-height:1.55;margin-bottom:10px}
+.lv.mini.look-journal .lv-body p{font-size:14px}
+.look-timeline .lv-body{padding-left:8px}
+
+/* The same extras when a formatted story is shown to readers or in previews */
+.lv-body.rich h3.sub{font:600 20px/1.3 var(--serif),Georgia,serif;margin:22px 0 8px}
+.lv-body.rich blockquote{margin:0 0 16px;padding:2px 0 2px 18px;border-left:3px solid var(--accent,var(--gold));font-style:italic;color:var(--mute)}
+.lv-body.rich blockquote p{margin:0 0 8px;font-style:italic;color:var(--mute)}
+.lv-body.rich ul,.lv-body.rich ol{margin:0 0 16px;padding-left:1.3em;font:19px/1.62 var(--serif),Georgia,serif}
+.lv-body.rich hr{border:0;border-top:1px solid var(--line);margin:26px 0}
+
+/* Story page: block formats from the Tell editor (the text inside stays exactly the stored paragraph) */
+.rtext section{counter-reset:oli}
+.rtext p.fmt-h3{font:600 21px/1.35 var(--serif),Georgia,serif;margin-top:8px}
+.rtext p.fmt-quote{padding-left:18px;border-left:3px solid var(--accent,var(--gold));font-style:italic;color:var(--mute)}
+.rtext p.fmt-li,.rtext p.fmt-oli{position:relative;padding-left:1.4em}
+.rtext p.fmt-li::before{content:"•";position:absolute;left:.3em}
+.rtext p.fmt-oli{counter-increment:oli}
+.rtext p.fmt-oli::before{content:counter(oli) ".";position:absolute;left:0}
+.rtext .row.ruled{border-top:1px solid var(--line);padding-top:22px;margin-top:10px}
+.rtext p a{color:var(--green)}
+
+/* Tell preview: the block being edited (and the one under the mouse) is lit, matching the editor */
+.prev-paper [data-b]{border-radius:6px;transition:background .12s,box-shadow .12s;cursor:pointer}
+.prev-paper [data-b].is-hover{background:color-mix(in srgb,var(--ground) 80%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,var(--ground) 80%,transparent)}
+.prev-paper [data-b].is-linked{background:color-mix(in srgb,var(--accent) 12%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 12%,transparent)}

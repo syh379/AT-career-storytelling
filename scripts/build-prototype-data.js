@@ -1,0 +1,169 @@
+// Builds prototype/data.js: the app's seed data (stories, comments, highlights, notes, collections) as plain JSON,
+// for the frontend-only prototype in prototype/. Reads the same files `supabase db push --include-seed` runs, so the
+// prototype shows exactly what a freshly seeded database would.
+// Usage: node scripts/build-prototype-data.js
+const fs = require("fs"), path = require("path");
+const root = path.join(__dirname, "..");
+const read = (f) => fs.readFileSync(path.join(root, f), "utf8");
+
+// One fixed "now", so relative times (now() - interval '3 days 6 hours') come out the same on every build.
+const NOW = Date.parse("2026-12-14T12:00:00Z");
+
+// --- a small reader for the SQL these seed files use ------------------------------------------------------------
+// Reads a parenthesized, comma-separated list starting at s[i] === "(", returning raw value expressions and the index after ")".
+function tuple(s, i) {
+  if (s[i] !== "(") throw new Error("expected ( at " + i + ": " + s.slice(i, i + 40));
+  const vals = [];
+  let j = i + 1, start = j, depth = 0;
+  for (; j < s.length; j++) {
+    const ch = s[j];
+    if (ch === "'") { j++; while (j < s.length && !(s[j] === "'" && s[j + 1] !== "'")) j += s[j] === "'" ? 2 : 1; continue; }
+    if (ch === "(") depth++;
+    else if (ch === ")") { if (depth === 0) { vals.push(s.slice(start, j).trim()); return { vals, end: j + 1 }; } depth--; }
+    else if (ch === "," && depth === 0) { vals.push(s.slice(start, j).trim()); start = j + 1; }
+  }
+  throw new Error("unclosed tuple");
+}
+// Reads "(...),(...),(...)" from s[i].
+function tuples(s, i) {
+  const out = [];
+  for (;;) {
+    while (/\s/.test(s[i])) i++;
+    const t = tuple(s, i); out.push(t.vals); i = t.end;
+    while (/\s/.test(s[i])) i++;
+    if (s[i] !== ",") return { rows: out, end: i };
+    i++;
+  }
+}
+const unq = (x) => x.slice(1, -1).replace(/''/g, "'");
+function interval(txt) {
+  let ms = 0;
+  for (const [, n, u] of txt.matchAll(/(\d+)\s*(day|hour|minute)s?/g)) ms += Number(n) * { day: 864e5, hour: 36e5, minute: 6e4 }[u];
+  return ms;
+}
+// Turns one value expression into JS.
+function value(x) {
+  if (/^null$/i.test(x)) return null;
+  if (/^(true|false)$/i.test(x)) return x.toLowerCase() === "true";
+  if (/^-?\d+(\.\d+)?$/.test(x)) return Number(x);
+  // now() followed by any number of "± interval '...'" or "± make_interval(hours => n)"
+  if (/^now\(\)/i.test(x)) {
+    let t = NOW, rest = x.slice(5).trim(), m;
+    while (rest && (m = /^([-+])\s*(?:interval\s*'([^']*)'|make_interval\(hours\s*=>\s*(\d+)\))\s*/i.exec(rest))) {
+      t += (m[1] === "-" ? -1 : 1) * (m[2] != null ? interval(m[2]) : Number(m[3]) * 36e5);
+      rest = rest.slice(m[0].length);
+    }
+    if (!rest) return new Date(t).toISOString();
+  }
+  let m;
+  m = x.match(/^('(?:[^']|'')*')(?:::([a-z_\[\]]+))?$/is);
+  if (m) {
+    const str = unq(m[1]), type = (m[2] || "").toLowerCase();
+    if (type === "jsonb" || type === "json") return JSON.parse(str);
+    if (type === "text[]") return str === "{}" ? [] : str.slice(1, -1).match(/"(?:[^"\\]|\\.)*"|[^,]+/g).map((t) => (t[0] === '"' ? JSON.parse(t) : t));
+    return str;
+  }
+  throw new Error("unknown value: " + x.slice(0, 80));
+}
+
+const stories = new Map(), comments = new Map(), highlights = [], notes = [];
+let order = 0;
+
+function run(file) {
+  const sql = read(file);
+  // Statements in these files start at the beginning of a line.
+  const starts = [...sql.matchAll(/^(insert into public\.(\w+)|update public\.stories)/gm)];
+  for (const st of starts) {
+    const at = st.index, table = st[2];
+    if (!table) { // update public.stories set chapters = '...'::jsonb[, highlight = '...'::jsonb] where id = '...' (never the founder's)
+      const m = /^update public\.stories set chapters = ('(?:[^']|'')*')::jsonb(?:, highlight = (?:('(?:[^']|'')*')::jsonb|(null)))? where id = '([0-9a-f-]{36})'/.exec(sql.slice(at));
+      if (!m) throw new Error("unreadable update in " + file);
+      const s = stories.get(m[4]);
+      if (s && s.seed_author_key !== "teller") { s.chapters = JSON.parse(unq(m[1])); if (m[2]) s.highlight = JSON.parse(unq(m[2])); else if (m[3]) s.highlight = null; }
+      continue;
+    }
+    const head = /^insert into public\.\w+ \(([^)]*)\)\s*/.exec(sql.slice(at));
+    const cols = head[1].split(",").map((c) => c.trim());
+    let i = at + head[0].length;
+    if (sql.startsWith("values", i)) {
+      i += "values".length;
+      while (/\s/.test(sql[i])) i++;
+      for (const raw of tuples(sql, i).rows) {
+        const row = Object.fromEntries(cols.map((c, k) => [c, value(raw[k])]));
+        add(table, row);
+      }
+    } else if (sql.startsWith("with pp", i)) { // highlights: readers' seed_author by key, then (id, c, p, key, hours, s0, s1) rows
+      const pp = tuples(sql, sql.indexOf("(values", i) + "(values".length);
+      const people = new Map(pp.rows.map((r) => [value(r[0]), value(r[1])]));
+      const sel = /select v\.id::uuid, '([0-9a-f-]{36})'::uuid/.exec(sql.slice(pp.end));
+      const from = sql.indexOf("from (values", pp.end) + "from (values".length;
+      for (const r of tuples(sql, from).rows) {
+        const [id, c, p, k, h, s0, s1] = r.map(value);
+        add("highlights", { id, story_id: sel[1], chapter: c, paragraph: p, seed_author: people.get(k), created_at: new Date(NOW - h * 36e5).toISOString(), start_offset: s0, end_offset: s1 });
+      }
+    } else throw new Error("unknown insert shape in " + file + " at " + sql.slice(i, i + 40));
+  }
+}
+
+function add(table, r) {
+  if (table === "stories") {
+    if (stories.has(r.id)) return; // on conflict (id) do nothing
+    const a = r.seed_author || {};
+    stories.set(r.id, {
+      id: r.id, title: r.title, dek: r.dek || "", tags: r.tags || [], chapters: r.chapters, highlight: r.highlight || null,
+      visibility: r.visibility || "description", moment: r.moment || null, is_seed: true,
+      created_at: r.created_at || new Date(NOW - 36e5 * 24 * 40 - order++ * 6e4).toISOString(),
+      seed_author_key: a.key || null, author_description: a.description || "", author_affiliation: a.affiliation || null,
+      author_bio: a.bio || null, author_name: null, example: !!a.example,
+      look: r.look || null, accent: r.accent || null,
+    });
+  } else if (table === "comments") {
+    const prev = comments.get(r.id) || {};
+    const a = r.seed_author || prev.seed_author || {};
+    comments.set(r.id, {
+      ...prev, id: r.id, story_id: r.story_id, parent_id: r.parent_id ?? prev.parent_id ?? null, body: r.body ?? prev.body,
+      created_at: r.created_at || prev.created_at || new Date(NOW - 864e5 * 30).toISOString(),
+      chapter: r.chapter ?? prev.chapter ?? null, paragraph: r.paragraph ?? prev.paragraph ?? null,
+      start_offset: r.start_offset ?? null, end_offset: r.end_offset ?? null, quote: r.quote ?? null, kind: r.kind ?? null,
+      who: a.description || "A reader", example: !!a.example,
+    });
+  } else if (table === "highlights") {
+    highlights.push({ story_id: r.story_id, chapter: r.chapter, paragraph: r.paragraph, start_offset: r.start_offset ?? null, end_offset: r.end_offset ?? null });
+  } else if (table === "notes") {
+    const a = r.seed_author || {};
+    notes.push({ id: r.id, story_id: r.story_id, chapter: r.chapter, paragraph: r.paragraph, body: r.body, question: r.question || null, created_at: r.created_at, who: a.description || "A reader" });
+  }
+}
+
+["supabase/seed.sql", "supabase/seed_examples.sql", "supabase/seed_activity.sql"].forEach(run);
+
+// Highlights are stored one row per reader; the app counts readers per range, so group identical ranges.
+const hlCount = new Map();
+for (const h of highlights) {
+  const k = [h.story_id, h.chapter, h.paragraph, h.start_offset, h.end_offset].join("|");
+  const had = hlCount.get(k);
+  if (had) had.n++; else hlCount.set(k, { ...h, n: 1 });
+}
+
+// Collections: the three Example collections migration 0008 seeds (mirrored for the dev previews).
+const ex = JSON.parse(read("src/app/dev/collections/examples.json"));
+const collections = ex.collections.map((c) => ({
+  id: c.id, title: c.title, note: c.note, curator: c.curator_label, example: c.is_seed, published: c.published,
+  seasonStart: c.season_start, seasonEnd: c.season_end,
+  entries: ex.items.filter((e) => e.collection_id === c.id && stories.has(e.story_id)).sort((a, b) => a.position - b.position).map((e) => ({ id: e.story_id, why: e.why })),
+}));
+
+const data = {
+  builtFrom: "supabase/seed.sql, seed_examples.sql, seed_activity.sql, src/app/dev/collections/examples.json",
+  now: new Date(NOW).toISOString(),
+  themes: ["Recruiting", "Values", "PhD", "Research", "Career switch", "Entrepreneurship", "Mentors", "Product", "Consulting", "Family"],
+  stories: [...stories.values()].sort((a, b) => b.created_at.localeCompare(a.created_at)),
+  comments: [...comments.values()],
+  highlights: [...hlCount.values()],
+  notes,
+  collections,
+};
+const out = path.join(root, "prototype", "data.js");
+fs.mkdirSync(path.dirname(out), { recursive: true });
+fs.writeFileSync(out, "// Generated by scripts/build-prototype-data.js from the Supabase seed files. Do not edit by hand.\nwindow.SEED = " + JSON.stringify(data) + ";\n");
+console.log(`prototype/data.js: ${data.stories.length} stories, ${data.comments.length} comments, ${data.highlights.length} highlight ranges (${highlights.length} rows), ${notes.length} notes, ${collections.length} collections`);
