@@ -114,7 +114,7 @@ function add(table, r) {
       visibility: r.visibility || "description", moment: r.moment || null, is_seed: true,
       created_at: r.created_at || new Date(NOW - 36e5 * 24 * 40 - order++ * 6e4).toISOString(),
       seed_author_key: a.key || null, author_description: a.description || "", author_affiliation: a.affiliation || null,
-      author_bio: a.bio || null, author_name: null, example: !!a.example,
+      author_bio: a.bio || null, author_name: a.name || null, author_photo: a.photo || null, example: !!a.example,
       look: r.look || null, accent: r.accent || null,
     });
   } else if (table === "comments") {
@@ -140,6 +140,12 @@ function add(table, r) {
 // Stories for the prototype only (never in Supabase): scripts/data/prototype_stories.json.
 for (const p of JSON.parse(read("scripts/data/prototype_stories.json")).stories) {
   add("stories", { ...p, created_at: new Date(NOW - (p.hoursAgo ?? 0) * 36e5).toISOString() });
+  // demo reader activity: n anonymous readers highlighted this exact sentence
+  for (const r of p.reader_highlights || []) {
+    const at = p.chapters.flatMap((ch, c) => ch.paragraphs.map((t, pp) => ({ c, pp, i: t.indexOf(r.text) }))).find((x) => x.i >= 0);
+    if (!at) throw new Error(`reader_highlights: not in ${p.id}: ${r.text.slice(0, 50)}`);
+    for (let k = 0; k < r.n; k++) add("highlights", { story_id: p.id, chapter: at.c, paragraph: at.pp, start_offset: at.i, end_offset: at.i + r.text.length });
+  }
 }
 
 // Highlights are stored one row per reader; the app counts readers per range, so group identical ranges.

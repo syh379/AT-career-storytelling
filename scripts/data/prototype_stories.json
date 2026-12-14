@@ -1,22 +1,24 @@
 {
- "_note": "Stories seeded into the prototype only (prototype/data.js), never into Supabase. Merged by scripts/build-prototype-data.js. hoursAgo sets created_at relative to the build's fixed now.",
+ "_note": "Stories seeded into the prototype only (prototype/data.js), never into Supabase. Merged by scripts/build-prototype-data.js. hoursAgo sets created_at relative to the build's fixed now. reader_highlights: anonymous demo counts (n readers highlighted that exact sentence).",
  "stories": [
   {
    "id": "4470c9b9-52de-4a75-9363-64d814a85fe6",
    "seed_author": {
     "key": "alex",
+    "name": "Alex",
     "description": "Product manager",
     "affiliation": null,
     "bio": null,
-    "example": false
+    "example": false,
+    "photo": "img/alex.jpg"
    },
    "title": "How many rats are in NYC?",
-   "dek": "How I think a strong PM answers.",
+   "dek": "How I think a strong PM answers outlandish interview questions.",
    "tags": [
     "Product",
     "Recruiting"
    ],
-   "visibility": "description",
+   "visibility": "named",
    "moment": null,
    "highlight": {
     "chapter": 1,
@@ -56,6 +58,48 @@
       "This is personally the pitfall of a lot of product people I've seen, quite literally on my team in my last job, for a couple of years. A customer comes down with a question. They're not sure how to measure it, but they know they have an end state in mind. The product person inadvertently assumes what that end state is and clings on to some solution: a technical solution, a physical tool, anything like that. Okay, we'll just use that, and we'll get you where you need to be. That misses the fundamental point of serving the customer.",
       "So that was just me rambling about what I believe people look for when interviewing a product manager."
      ]
+    }
+   ],
+   "reader_highlights": [
+    {
+     "text": "So I guess the first point I'm trying to make is that good product people don't solutions-engineer.",
+     "n": 24
+    },
+    {
+     "text": "So take a minute, take a deep breath, ask questions, walk through it, and try to be very linear in how you think.",
+     "n": 19
+    },
+    {
+     "text": "They ask questions without hesitation, and they don't go to the solution.",
+     "n": 17
+    },
+    {
+     "text": "What there is, is a singular thought process that you have.",
+     "n": 14
+    },
+    {
+     "text": "Take a second, pause, think about where you need to be, and ask questions.",
+     "n": 12
+    },
+    {
+     "text": "But when you have to approach a problem, no matter how outlandish, you digest it, and then, the same way you're digesting it, you frame it in a way that's digestible for other people.",
+     "n": 9
+    },
+    {
+     "text": "That misses the fundamental point of serving the customer.",
+     "n": 8
+    },
+    {
+     "text": "There's no perfect answer.",
+     "n": 6
+    },
+    {
+     "text": "The product person inadvertently assumes what that end state is and clings on to some solution: a technical solution, a physical tool, anything like that.",
+     "n": 4
+    },
+    {
+     "text": "Brain-teaser questions, like how many rats are there in New York City, are really trying to pull at one thing: if there are a lot of rats in New York City, where does your mind go?",
+     "n": 3
     }
    ]
   }

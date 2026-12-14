@@ -33,28 +33,52 @@ html{--sans:"DM Sans";--serif:"Newsreader";--f-display:"Playfair Display";--f-bo
 
 /* Reader: every sentence is a target. Hovering tints the whole sentence; clicking opens the options toolbar. */
 .rtext .s{cursor:pointer;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .12s}
-.rtext .s.hov:not(.mine):not(.pend){background:color-mix(in srgb,var(--goldsoft) 75%,transparent)}
+.reader:not(.tool-hl) .rtext .s.hov:not(.mine):not(.pend){background:color-mix(in srgb,var(--goldsoft) 75%,transparent)}
 .nomarks .rtext .s.hov:not(.pend){background:color-mix(in srgb,var(--goldsoft) 75%,transparent)}
 /* Your highlights, by color (each color will become a category). */
 /* (the band for each color, built-in and added, is written by syncColorStyles in app.js) */
-.nomarks .rtext .mine[class*="hl-"]{background:none}
 /* Picks: what you've gathered to annotate. A dashed underline plus a light band, distinct from a saved highlight. */
 .rtext .pend{background:color-mix(in srgb,var(--gold) 26%,transparent);box-shadow:inset 0 -2px 0 #c89a1e}
 
-/* The annotation panel: centered in the right margin on wide screens, a dock at the bottom otherwise. */
-.annot{z-index:35;font:14px/1.4 var(--sans),sans-serif;color:var(--ink);background:var(--bg);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(11,8,41,.08);animation:tipin .15s ease-out}
+/* The annotation dock. Same buttons at all times (dimmed when nothing is picked), so its shape never jumps. */
+.annot{z-index:35;font:14px/1.4 var(--sans),sans-serif;color:var(--ink);background:var(--bg);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(11,8,41,.08)}
 .annot button{font:inherit;color:inherit;cursor:pointer}
-.annot button:disabled{cursor:default;opacity:.4}
-.annot.side{position:fixed;top:50%;transform:translateY(-50%);padding:16px;border-radius:16px;display:grid;gap:10px;max-height:82vh;overflow:auto}
-.annot.side.has-thread{padding:16px 18px;gap:0}
-.an-sws{display:grid;gap:2px}
-.an-sw{display:flex;align-items:center;gap:10px;border:0;background:none;padding:6px 8px;margin:0 -8px;border-radius:8px;text-align:left}
-.an-sw:not(:disabled):hover{background:var(--ground)}
-.an-sw i{flex:none;width:18px;height:18px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(11,8,41,.12)}
-/* "+": an empty circle that adds a color */
-.an-add i{display:grid;place-items:center;background:none;box-shadow:inset 0 0 0 1.5px var(--faint);font:500 14px/1 var(--sans),sans-serif;font-style:normal;color:var(--mute)}
-.an-add span{color:var(--mute)}
-.an-new{display:grid;gap:10px;padding:10px 0 4px}
+/* the thread, beside the text on wide screens */
+.annot.side{position:fixed;top:50%;transform:translateY(-50%);padding:16px 18px;border-radius:16px;max-height:82vh;overflow:auto;animation:tipin .15s ease-out}
+
+/* one button: a 36px square holding the icon, and a label that slides out to its left when expanded */
+.an-i{position:relative;display:flex;flex-direction:row-reverse;align-items:center;justify-content:flex-start;height:36px;padding:0;border:0;background:none;border-radius:10px;white-space:nowrap;transition:background .12s}
+.an-i:not(:disabled):hover{background:var(--ground)}
+.an-ic{flex:none;display:grid;place-items:center;width:36px;height:36px;color:var(--mute);transition:opacity .15s}
+.an-ic svg{width:18px;height:18px}
+.an-i:disabled{cursor:default}
+.an-i:disabled .an-ic{opacity:.35}
+.an-lb{overflow:hidden;max-width:0;opacity:0;font-size:13px;color:var(--ink);transition:max-width .22s ease,opacity .15s ease,padding .22s ease}
+.an-i:disabled .an-lb{color:var(--faint)}
+.an-dot{display:block;width:18px;height:18px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(11,8,41,.12);transition:box-shadow .12s}
+.an-i[aria-pressed="true"] .an-dot{box-shadow:inset 0 0 0 1px rgba(11,8,41,.12),0 0 0 2px var(--bg),0 0 0 3.5px var(--ink)}
+.an-plus{display:grid;place-items:center;background:none;box-shadow:inset 0 0 0 1.5px var(--faint);color:var(--mute)}
+.an-i[aria-pressed="true"] .an-plus{box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink)}
+
+/* wide screens: a slim dock floating on the right edge, centered */
+.annot.rail{position:fixed;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:4px;border-radius:14px;transition:opacity .2s ease}
+.annot.rail.open .an-lb{max-width:200px;opacity:1;padding-left:12px}
+.annot.rail .an-tog .an-ic{color:var(--faint);height:28px}
+.annot.rail .an-tog{height:28px}
+.annot.rail .an-tog svg{width:14px;height:14px;transition:transform .22s ease}
+.annot.rail.open .an-tog svg{transform:rotate(180deg)}
+.annot.rail .an-div{height:1px;background:var(--line);margin:3px 6px}
+/* collapsed: each name shows beside its button on hover */
+.annot.rail:not(.open) .an-i[data-tip]:not(.an-tog):hover::after{content:attr(data-tip);position:absolute;right:calc(100% + 12px);top:50%;transform:translateY(-50%);padding:4px 9px;border-radius:7px;background:var(--ink);color:var(--bg);font:500 12px var(--sans),sans-serif;white-space:nowrap;pointer-events:none}
+
+/* narrow screens: the same buttons in a row at the bottom */
+.annot.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:2px;padding:4px;border-radius:14px;width:max-content;max-width:calc(100vw - 16px)}
+@media (min-width:900px){.annot.dock{bottom:18px;left:calc(50% + var(--side-w) / 2)}}
+.annot.dock .an-lb{display:none}
+.annot.dock .an-div{width:1px;height:22px;background:var(--line);margin:0 4px}
+
+/* adding a color */
+.an-new{width:min(260px,calc(100vw - 24px));box-sizing:border-box;display:grid;gap:10px;padding:12px;border-radius:14px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(11,8,41,.1)}
 .an-choices{display:flex;gap:6px;flex-wrap:wrap}
 .an-choices button{border:0;background:none;padding:3px;border-radius:999px;cursor:pointer}
 .an-choices button i{display:block;width:20px;height:20px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(11,8,41,.12)}
@@ -62,29 +86,131 @@ html{--sans:"DM Sans";--serif:"Newsreader";--f-display:"Playfair Display";--f-bo
 .an-new input{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:14px var(--sans),sans-serif;color:var(--ink)}
 .an-new input:focus{outline:none;border-color:var(--ink)}
 .an-newgo{display:flex;align-items:center;gap:12px}
-.an-acts{display:grid;gap:2px;padding-top:8px;border-top:1px solid var(--line)}
-.an-acts button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:7px 8px;margin:0 -8px;border-radius:8px;text-align:left}
-.an-acts button:not(:disabled):hover{background:var(--ground)}
-.an-acts svg{flex:none;width:16px;height:16px;color:var(--mute)}
-/* × to let go of your picks: corner of the side panel, end of the dock */
-.annot .an-x{border:0;background:none;padding:2px 8px;border-radius:8px;font-size:20px!important;line-height:1;color:var(--mute)!important}
-.annot .an-x:hover{background:var(--ground)}
-.annot.side{position:fixed}
-.annot.side .an-x{position:absolute;top:6px;right:6px}
-.annot.side.on{box-shadow:0 0 0 1px var(--line),0 12px 34px rgba(11,8,41,.12)}
-.annot.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:4px;
-  padding:6px;border-radius:14px;width:max-content;max-width:calc(100vw - 16px)}
-@media (min-width:900px){.annot.dock{bottom:18px;left:calc(50% + var(--side-w) / 2)}}
-.annot.dock .an-sws{display:flex;gap:0}
-.annot.dock .an-sw{margin:0;padding:7px}
-.annot.dock .an-sw span{display:none}
-.annot.dock .an-new{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:min(300px,calc(100vw - 24px));box-sizing:border-box;padding:12px;border-radius:14px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(11,8,41,.1)}
-.annot.dock .an-div{width:1px;height:22px;background:var(--line);margin:0 2px}
-.annot.dock>button{display:flex;align-items:center;gap:6px;border:0;background:none;padding:8px 10px;border-radius:10px}
-.annot.dock>button:not(:disabled):hover{background:var(--ground)}
-.annot.dock>button svg{width:16px;height:16px}
-@media (max-width:560px){.annot.dock>button span{display:none}}
+@media (prefers-reduced-motion:reduce){.an-lb,.an-ic,.annot.rail,.annot.rail .an-tog svg{transition:none}}
 /* keep the end of the story clear of the dock */
 body.annot-dock .reader{padding-bottom:72px}
 /* start cards carry only a label now */
 .startpick .startcard,.startpick .startcard:is(*){min-height:0}
+/* show/hide highlights, in the byline row: invisible until there are highlights, so nothing shifts */
+.marksbtn{transition:opacity .2s}
+.marksbtn.idle{opacity:0;pointer-events:none}
+/* Story byline, like the header of a post: avatar, name, then description · time */
+.sbyline{display:flex;align-items:center;gap:12px;min-width:0}
+.sav{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font:600 16px/1 var(--sans),sans-serif;transition:box-shadow .15s}
+.sav.anon,.wpav.anon{background:var(--ground)}
+.sby{display:grid;gap:1px;min-width:0}
+.sbyline .sby b{display:block;font:600 15px/1.3 var(--sans),sans-serif;color:var(--ink)}
+.sby-m{font-size:13px;line-height:1.35;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+a.sbyline:hover .sby b{text-decoration:underline;text-underline-offset:3px}
+a.sbyline:hover .sav{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--line)}
+/* writer page: a centered profile header, then their stories as cards */
+.wprof{max-width:980px}
+.wp-head{display:grid;justify-items:center;text-align:center;gap:6px;padding:8px 0 32px;margin-bottom:32px;border-bottom:1px solid var(--line)}
+.wpav{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;margin-bottom:10px;font:600 34px/1 var(--sans),sans-serif}
+.wp-head h1{margin:0;font:500 40px/1.1 var(--serif),Georgia,serif;letter-spacing:-.01em}
+.wp-meta{margin:0;font-size:15px;color:var(--mute)}
+.wp-bio{margin:6px 0 0;max-width:52ch;font-size:15px;line-height:1.55;color:var(--ink)}
+.wp-stats{display:flex;gap:22px;margin:14px 0 0;font-size:14px;color:var(--mute)}
+.wp-stats b{color:var(--ink);font-weight:600}
+.wprof .card-grid{grid-template-columns:repeat(auto-fit,minmax(250px,300px));justify-content:center}
+@media (max-width:600px){.wp-head h1{font-size:32px}.wpav{width:80px;height:80px;font-size:28px}}
+/* Story topics: hashtag pills under the title, in the story's accent; each opens Explore on that topic */
+html:root .storypage .stags{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 16px}
+html:root .storypage .stags a{display:inline-flex;align-items:center;gap:1px;padding:5px 12px 5px 10px;border-radius:999px;box-shadow:none;
+  background:hsl(var(--heat) / .72);color:hsl(22 70% 13%);
+  font:600 13px/1.2 var(--sans),sans-serif;text-decoration:none;transition:background .15s}
+html:root .storypage .stags a span{opacity:.7;font-weight:500}
+html:root .storypage .stags a:hover{background:hsl(var(--heat) / .88)}
+/* Contents, between the header and the story: indented on a thin rule, quiet until hovered */
+.storypage .toc{margin:36px 0 4px;padding-left:20px;border-left:1px solid var(--line)}
+.storypage .toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.storypage .toc a{display:flex;align-items:baseline;gap:12px;padding:4px 0;color:var(--mute);text-decoration:none;font:400 17px/1.45 var(--serif),Georgia,serif;transition:color .15s}
+.storypage .toc a span{flex:none;min-width:30px;font:inherit;color:var(--accent,var(--gold))}
+.storypage .toc a:hover{color:var(--ink)}
+/* section numerals are the same size as the section titles */
+.storypage:is(.look-classic,.look-spotlight) .rtext .chap em{font-size:inherit;letter-spacing:0}
+.storypage .rtext section{scroll-margin-top:24px}
+
+/* Highlighter. Hover shows the sentence in the dock's color; on your own highlight, a strike says a click takes it out. */
+.reader.tool-hl .rtext .s{cursor:pointer}
+.reader.tool-hl:not(.fresh) .rtext .s.hov:not(.mine){background:var(--hl-hover)}
+.reader.tool-hl:not(.fresh) .rtext .s.hov.mine{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--ink) 40%,transparent);text-decoration-thickness:1px}
+.reader.tool-cm .rtext .s{cursor:copy}
+.reader.tool-cm .rtext .s.hov{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+/* dock: the current color is the highlighter; Comment shows pressed while it's on */
+.an-i[data-tool][aria-pressed="true"]{background:var(--ground)}
+.an-i[data-tool][aria-pressed="true"] .an-ic{color:var(--ink)}
+.an-i[data-pal] .an-dot{width:20px;height:20px}
+/* Colors as bubbles popping out of the dock: left of the side dock, above the bottom one. Staggered, quick, no bounce to speak of. */
+.an-bubbles{position:absolute;z-index:2;display:flex;align-items:center;gap:12px}
+.annot.rail .an-bubbles{right:calc(100% + 20px);flex-direction:row-reverse;transform:translateY(-50%)}
+.annot.dock .an-bubbles{left:6px;bottom:calc(100% + 16px)}
+.an-b{position:relative;display:grid;place-items:center;animation:bubin .3s cubic-bezier(.2,.85,.3,1.12) both;animation-delay:calc(var(--i) * 35ms)}
+.annot.dock .an-b{animation-name:bubup}
+@keyframes bubin{from{opacity:0;transform:translateX(14px) scale(.55)}to{opacity:1;transform:none}}
+@keyframes bubup{from{opacity:0;transform:translateY(12px) scale(.55)}to{opacity:1;transform:none}}
+.an-bub{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;cursor:pointer;background:var(--sw);
+  box-shadow:0 0 0 3px var(--bg),0 0 0 4px var(--line),0 6px 16px rgba(11,8,41,.13);transition:transform .15s ease,box-shadow .15s ease}
+.an-bub:hover{transform:scale(1.08)}
+.an-bub[aria-pressed="true"]{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--ink),0 6px 16px rgba(11,8,41,.13)}
+.an-bplus{background:var(--bg);color:var(--mute);box-shadow:inset 0 0 0 1.5px var(--faint),0 0 0 3px var(--bg),0 6px 16px rgba(11,8,41,.1)}
+.an-bplus svg{width:14px;height:14px}
+/* a bubble's name: a small dark pill above it on hover; click it to rename */
+.an-blabel{position:absolute;bottom:calc(100% + 9px);left:50%;transform:translate(-50%,4px);display:flex;align-items:center;gap:6px;padding:4px 10px;border:0;border-radius:999px;
+  background:var(--ink);color:var(--bg);font:500 12px/1.3 var(--sans),sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s ease,transform .15s ease}
+.an-blabel::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px}
+.an-blabel svg{width:11px;height:11px;opacity:.6}
+button.an-blabel{cursor:text}
+.an-b:hover .an-blabel,.an-b:focus-within .an-blabel{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.an-bren{opacity:1;transform:translate(-50%,0);pointer-events:auto;padding:2px 4px}
+.an-bren input{width:120px;padding:3px 6px;border:0;border-radius:999px;background:var(--bg);color:var(--ink);font:500 12px var(--sans),sans-serif;outline:none}
+/* new color: a pill in the row with swatches, a name and a check */
+.an-newpill{display:flex;align-items:center;gap:8px;height:44px;padding:0 5px 0 12px;border-radius:999px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(11,8,41,.12)}
+.an-newpill .an-choices{display:flex;flex-wrap:nowrap;gap:1px}
+.an-newpill .an-choices button{padding:3px}
+.an-newpill .an-choices button i{width:16px;height:16px}
+.an-newpill input{width:150px;padding:6px 2px;border:0;background:none;font:14px var(--sans),sans-serif;color:var(--ink);outline:none}
+.an-ok{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--bg);cursor:pointer;transition:opacity .15s}
+.an-ok:disabled{opacity:.25;cursor:default}
+@media (max-width:560px){.an-newpill input{width:110px}}
+@media (prefers-reduced-motion:reduce){.an-b{animation:none}.an-bub,.an-blabel{transition:none}}
+/* (the dock's buttons inherit their color; the name pills keep theirs) */
+.annot .an-blabel{color:var(--bg);font:500 12px/1.3 var(--sans),sans-serif}
+.annot .an-ok{color:var(--bg)}
+
+/* Copy a link to a section: a small link icon beside its heading, shown on hover */
+.rtext .chap{position:relative;border-radius:6px}
+.chap-link{position:relative;display:inline-grid;place-items:center;width:30px;height:30px;margin-left:8px;vertical-align:-3px;padding:0;border:0;border-radius:8px;background:none;color:var(--faint);cursor:pointer;opacity:0;transition:opacity .15s,color .15s,background .15s}
+.rtext .chap:hover .chap-link,.chap-link:focus-visible,.chap-link.copied{opacity:1}
+.chap-link:hover{color:var(--ink);background:var(--ground)}
+@media (hover:none){.chap-link{opacity:.55}}
+.chap-done{position:absolute;left:calc(100% + 6px);top:50%;transform:translate(-4px,-50%);padding:3px 9px;border-radius:999px;background:var(--ink);color:var(--bg);font:500 12px/1.3 var(--sans),sans-serif;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.chap-link.copied{color:var(--ink)}
+.chap-link.copied .chap-done{opacity:1;transform:translate(0,-50%)}
+/* arriving from a section link: the heading glows briefly */
+.rtext .chap.landed{animation:landed 1.8s ease-out}
+@keyframes landed{0%,35%{background:color-mix(in srgb,var(--accent,var(--gold)) 22%,transparent);box-shadow:0 0 0 8px color-mix(in srgb,var(--accent,var(--gold)) 22%,transparent)}100%{background:transparent;box-shadow:0 0 0 8px transparent}}
+@media (prefers-reduced-motion:reduce){.rtext .chap.landed{animation:none}}
+/* one color: the dot is just a swatch, not a menu */
+.an-i[data-solo]{cursor:default}
+.reader.tool-hl .an-i[data-solo]:hover{background:none}
+
+/* Community heatmap: a waveform just right of the text (an SVG drawn by paintHeat). It swells where more readers
+   gravitate and narrows to a hairline between. Orange is kept out of the highlighter colors. */
+.storypage{--heat:29 96% 50%}
+.storypage .rtext{position:relative}
+.heatfield{position:absolute;pointer-events:none;overflow:visible;transition:opacity .3s}
+.heatfield .hf-line{fill:hsl(var(--heat) / .13)}
+.heatfield .hf-wave{fill:hsl(var(--heat) / .72)}
+.nomarks .heatfield{opacity:0}
+/* the key on the Heatmap button: the same waveform, small */
+.key-heat{margin-right:8px;flex:none}
+.key-heat .kh-line{stroke:hsl(var(--heat,29 96% 50%) / .3);stroke-width:1}
+.key-heat .kh-wave{fill:hsl(var(--heat,29 96% 50%) / .8)}
+/* Heatmap toggle in the byline row */
+.heatbtn{display:inline-flex;align-items:center;padding:6px 12px 6px 10px;border:0;border-radius:999px;background:none;box-shadow:inset 0 0 0 1px var(--line);font:500 13px var(--sans),sans-serif;color:var(--mute);cursor:pointer;transition:opacity .2s,color .15s,box-shadow .15s}
+.heatbtn:hover{color:var(--ink)}
+.heatbtn[aria-pressed="true"]{color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 35%,transparent)}
+.heatbtn[aria-pressed="false"] .key-heat .kh-wave{opacity:.3}
+/* photo avatars: same size and shape as the initials, filled with the picture */
+.photo{background-size:cover;background-position:center;background-color:var(--ground);color:transparent}

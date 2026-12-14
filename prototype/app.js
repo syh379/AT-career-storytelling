@@ -24,6 +24,14 @@
     if (s < 604800) return `${Math.floor(s / 86400)}d`;
     return `${Math.floor(s / 604800)}w`;
   }
+  const postedAt = (iso) => ((Date.now() - new Date(iso).getTime()) / 864e5 < 7 ? ago(iso) : fmtDate(iso, new Date(iso).getFullYear() !== new Date().getFullYear()));
+  // A person's round avatar: initials on a tint from their name; a blank one for anonymous writers.
+  // A person's avatar: their photo when there is one, otherwise tinted initials.
+  const personAv = (name, cls, anon = false, photo = null) => anon
+    ? `<span class="${cls} anon" aria-hidden="true"></span>`
+    : photo
+      ? `<span class="${cls} photo" style="background-image:url('${esc(photo)}')" aria-hidden="true"></span>`
+      : `<span class="${cls}" style="background:hsl(${hueOf(name)} 32% 86%);color:hsl(${hueOf(name)} 35% 26%)" aria-hidden="true">${esc(initialsOf(name))}</span>`;
   function hashOf(id) { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; }
   const toneOf = (id) => ["tone-a", "tone-b", "tone-c", "tone-d"][hashOf(id) % 4];
   const tintOf = (id) => `tint-${["sage", "gold", "sky", "rose"][hashOf(id) % 4]}`;
@@ -89,7 +97,7 @@
   }
   const allStories = () => [...S.stories.map(feedOf).sort((a, b) => b.created_at.localeCompare(a.created_at)), ...SEED.stories];
   const storyById = (id) => allStories().find((s) => s.id === id);
-  const byline = (s) => ({ primary: s.author_name || s.author_description, secondary: s.author_name ? s.author_description : s.author_affiliation, example: !!s.example });
+  const byline = (s) => ({ primary: s.author_name || s.author_description, secondary: s.author_name ? s.author_description : s.author_affiliation, example: !!s.example, photo: s.author_name ? s.author_photo || null : null });
   const highlightText = (s) => (s.highlight ? s.chapters[s.highlight.chapter]?.paragraphs[s.highlight.paragraph] ?? null : null);
 
   function activity() {
@@ -206,8 +214,8 @@
   const POPULAR_MIN = 3, POPULAR_TOP = 3;
   // Highlight colors. "Important" is built in; readers add their own (each will become a category their highlights land in).
   const IMPORTANT = { key: "gold", name: "Important", swatch: "#f5d33f" };
-  const NEW_SWATCHES = ["#86b2e6", "#8cc79a", "#eb9ab0", "#b7a3e6", "#f2a65e", "#6fc2bb"];
-  const colors = () => [IMPORTANT, ...(S.palette || [])];
+  const NEW_SWATCHES = ["#86b2e6", "#8cc79a", "#eb9ab0", "#b7a3e6", "#6fc2bb"];
+  const colors = () => [IMPORTANT, ...(S.palette || [])].map((c) => ({ ...c, name: S.renames?.[c.key] || c.name }));
   const colorOf = (key) => colors().find((x) => x.key === key) || IMPORTANT;
   // The band behind your highlighted text: each color, lightened.
   function syncColorStyles() {
@@ -314,7 +322,7 @@
     else if (a === "writer" && b) WriterPage(decodeURIComponent(b));
     else NotFound();
     renderNav(active);
-    if (!q.open) window.scrollTo(0, 0);
+    if (!q.open && !q.section) window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
 
@@ -396,11 +404,13 @@
   const loadMore = (cls, items, step = 12) => `<div class="lmore${items.length > step ? " has-more" : ""}" data-step="${step}"><div class="${cls}">${items.map((h, i) => (i < step ? h : h.replace(/^<(\w+)/, "<$1 data-more-hidden"))).join("")}</div>${items.length > step ? `<div class="lmore-ft"><button class="btn line" data-load>Load more <span class="lmore-n">${items.length - step} more</span></button></div>` : ""}</div>`;
 
   // Cards (src/components/shelf/Cards.tsx)
-  const avatar = (name, size = "sm") => `<span class="av av-${size}" aria-hidden="true">${esc((name.trim()[0] || "?").toUpperCase())}</span>`;
-  function storyCard(s, st) {
+  const avatar = (name, size = "sm", photo = null) => photo
+    ? `<span class="av av-${size} photo" style="background-image:url('${esc(photo)}')" aria-hidden="true"></span>`
+    : `<span class="av av-${size}" style="background:hsl(${hueOf(name)} 32% 86%);color:hsl(${hueOf(name)} 35% 26%)" aria-hidden="true">${esc((name.trim()[0] || "?").toUpperCase())}</span>`;
+  function storyCard(s, st, { by = true } = {}) {
     const b = byline(s);
     return `<a href="#/story/${s.id}" class="card scard"><div class="cover ${toneOf(s.id)}"><span class="cover-k">${esc(s.tags[0] || "")}${b.example ? '<span class="cover-ex">Example</span>' : ""}</span><span class="cover-t">${esc(s.title)}</span></div>
-      <div class="card-by">${avatar(b.primary)}<span class="card-who"><b>${esc(b.primary)}</b>${b.secondary ? `<span>${esc(b.secondary)}</span>` : ""}</span></div>
+      ${by ? `<div class="card-by">${avatar(b.primary, "sm", b.photo)}<span class="card-who"><b>${esc(b.primary)}</b>${b.secondary ? `<span>${esc(b.secondary)}</span>` : ""}</span></div>` : ""}
       ${s.dek ? `<p class="card-d">${esc(s.dek)}</p>` : ""}
       <div class="card-stats"><span>${readMinutes(s)} min</span>${st?.highlights ? `<span>${plural(st.highlights, "highlight")}</span>` : ""}${st?.comments ? `<span>${plural(st.comments, "comment")}</span>` : ""}</div></a>`;
   }
@@ -463,7 +473,9 @@
     const more = s.seed_author_key ? allStories().filter((r) => r.id !== s.id && r.seed_author_key === s.seed_author_key) : [];
     const inColls = collections().filter((c) => (c.published || c.mine) && c.entries.some((e) => e.id === s.id));
     const words = wordsIn(s.chapters);
-    const bylineHtml = `<b>${esc(by.primary)}${by.example ? '<span class="example">Example</span>' : ""}</b>${esc(by.secondary || "")}`;
+    // The byline reads like a post's header: avatar, name, then what they do and when it went up.
+    const anon = s.visibility === "anonymous";
+    const bylineHtml = `${personAv(by.primary, "sav", anon, by.photo)}<span class="sby"><b>${esc(by.primary)}${by.example ? '<span class="example">Example</span>' : ""}</b><span class="sby-m">${[by.secondary, postedAt(s.created_at)].filter(Boolean).map(esc).join(" · ")}</span></span>`;
     const look = `look-${s.look || "classic"} accent-${s.accent || "gold"}`;
 
     app.innerHTML = `<main class="storypage ${look}">
@@ -472,9 +484,10 @@
         ${mine ? `<div class="proto-owner"><span>Published ${fmtDate(s.created_at, true)} · ${esc({ description: "Description only", named: "Named", anonymous: "Anonymous" }[s.visibility])}</span><span class="fill"></span><a class="btn line sm" href="#/write?edit=${s.id}">Edit</a><button type="button" class="link" data-unpublish>Unpublish</button></div>` : ""}
         <h1 class="st">${esc(s.title)}</h1>
         <p class="dek">${esc(s.dek)}</p>
-        <div class="postmeta">${writerHref ? `<a href="${writerHref}" class="byline">${bylineHtml}</a>` : `<div class="byline">${bylineHtml}</div>`}<div class="savem"></div></div>
+        ${s.tags.length ? `<nav class="stags" aria-label="Topics">${s.tags.map((t) => `<a href="${href("/", { tag: t })}"><span aria-hidden="true">#</span>${esc(t)}</a>`).join("")}</nav>` : ""}
+        <div class="postmeta">${writerHref ? `<a href="${writerHref}" class="byline sbyline">${bylineHtml}</a>` : `<div class="byline sbyline">${bylineHtml}</div>`}<button type="button" class="heatbtn marksbtn idle" data-marks tabindex="-1" aria-pressed="true"><svg class="key-heat" viewBox="0 0 28 12" width="28" height="12" aria-hidden="true"><path class="kh-line" d="M0 6h28"/><path class="kh-wave" d="M0 6C3 6 5 2.5 8 2.5S11 5.4 14 5.4 17 1.5 20 1.5 25 6 28 6C25 6 23 10.5 20 10.5S17 6.6 14 6.6 11 9.5 8 9.5 3 6 0 6Z"/></svg>Heatmap</button></div>
         ${inColls.length ? `<p class="incoll">In the ${inColls.length === 1 ? "collection" : "collections"} ${inColls.map((c) => `<a href="#/collections/${c.id}">${esc(c.title)}</a>`).join(", ")}</p>` : ""}
-        ${s.tags.length ? `<div class="stags">${s.tags.map((t) => `<a href="${href("/", { tag: t })}">${esc(t)}</a>`).join("")}</div>` : ""}
+        ${s.chapters.length > 1 && s.chapters.some((c) => c.title.trim()) ? `<nav class="toc" aria-label="Contents"><ol>${s.chapters.map((ch, c) => `<li><a href="#" data-goto="${c}"><span>${ROM[c] || c + 1}</span>${esc(ch.title || `Part ${c + 1}`)}</a></li>`).join("")}</ol></nav>` : ""}
       </header>
       <aside class="stoc" aria-label="Story contents"><div class="stoc-in"></div></aside>
       <div class="reader" id="rd"></div>
@@ -485,7 +498,10 @@
       S.stories = S.stories.filter((x) => x.id !== s.id); S.hl = S.hl.filter((h) => h.story_id !== s.id); S.comments = S.comments.filter((c) => c.story_id !== s.id);
       save(); go("#/me");
     });
-    SaveMenu($(".savem", app), s.id);
+    // Save is off for now; SaveMenu below is kept for when it comes back.
+    $(".shead [data-marks]", app)?.addEventListener("click", () => { S.marks = !S.marks; save(); draw(); });
+    // Contents before the story: each section jumps to its heading.
+    $(".toc", app)?.addEventListener("click", (e) => { const a = e.target.closest("[data-goto]"); if (!a) return; e.preventDefault(); document.getElementById(`p-${a.dataset.goto}-0`)?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" }); });
 
     // --- contents rail: reading progress and chapters
     const stoc = $(".stoc-in", app), named = s.chapters.length > 1 && s.chapters.some((c) => c.title.trim());
@@ -512,7 +528,7 @@
     const canNote = !mine;
     const R = {
       hl: highlightsOf(s.id), comments: commentsOf(s), wide: matchMedia("(min-width: 1100px)").matches,
-      focus: null, intent: null, picks: [], side: false, adding: false, newSwatch: "", newName: "", justSelected: false,
+      focus: null, intent: null, picks: [], side: false, rail: false, adding: false, newSwatch: "", newName: "", tool: "hl", pal: false, renaming: null, renameVal: "", undo: [], justSelected: false,
       draft: { body: "", kind: null, replyTo: null, noteOpen: false, note: "", q: "", sent: false },
     };
     if (query.open) {
@@ -544,13 +560,30 @@
     }
     const segText = (segs) => segs.map((x) => chapters[x.c].paragraphs[x.p].slice(x.start, x.end)).join("\n\n");
 
-    // Your highlights carry a color; picking several sentences and choosing a color highlights them all at once.
-    function highlight(segs, on, color = IMPORTANT.key) {
+    // The color you highlight with: the one shown on the dock.
+    const activeColor = () => colorOf(S.activeColor).key;
+    // Every change to your highlights can be undone.
+    function pushUndo() { R.undo = [...R.undo.slice(-49), R.hl]; }
+    function undo() { if (!R.undo.length) return; R.hl = R.undo[R.undo.length - 1]; R.undo = R.undo.slice(0, -1); setMyHighlights(s.id, R.hl); draw(); }
+    function highlight(segs, on, color = activeColor()) {
+      pushUndo();
       const runs = [];
       let list = R.hl;
       for (const sg of segs) { const res = applyHighlight(list, sg.c, sg.p, sg, on, lenOf(sg.c, sg.p), color); list = res.list; runs.push({ c: sg.c, p: sg.p, ...res.run }); }
       R.hl = list; setMyHighlights(s.id, list);
       return runs;
+    }
+    // Take [a, b) out of your highlights in one paragraph, keeping what's on either side (in its color).
+    function unhighlight(c, p, a, b) {
+      pushUndo();
+      const text = chapters[c].paragraphs[p], len = text.length, out = [];
+      const trim = (x, y) => { while (x < y && /\s/.test(text[x])) x++; while (y > x && /\s/.test(text[y - 1])) y--; return [x, y]; };
+      for (const h of R.hl) {
+        if (!(h.mine && h.c === c && h.p === p && lo(h) < b && hi(h, len) > a)) { out.push(h); continue; }
+        if (h.n > 1) out.push({ ...h, n: h.n - 1, mine: false });
+        [[lo(h), a], [b, hi(h, len)]].forEach(([x, y]) => { [x, y] = trim(x, y); if (y - x > 1) out.push({ c, p, start: x, end: y, n: 1, mine: true, color: h.color }); });
+      }
+      R.hl = out; setMyHighlights(s.id, out);
     }
     // Your own highlight runs in one paragraph, merged per color.
     function myColored(c, p, len) {
@@ -569,29 +602,9 @@
     const threadOn = (segs, why) => openThread(segs[0].c, segs[0].p, { start: segs[0].start, end: segs[0].end }, why, segs);
     const goTo = (c, p, span, why = null) => { document.getElementById(`p-${c}-${p}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); openThread(c, p, span, why); };
 
-    // --- picks: the sentences (or exact words) you've gathered to annotate together
-    const byReading = (a, b) => idxOf(a.c, a.p) - idxOf(b.c, b.p) || a.start - b.start;
-    const sortedPicks = () => [...R.picks].sort(byReading);
-    function addPicks(segs) {
-      let list = [...R.picks];
-      for (const g of segs) {
-        const same = list.filter((x) => x.c === g.c && x.p === g.p);
-        // only overlapping picks merge, so each clicked sentence stays its own pick and can be taken out on its own
-        const merged = mergeRuns([...same, g].map((x) => ({ start: x.start, end: x.end })), "").map((r) => ({ start: r.start, end: r.end }));
-        list = [...list.filter((x) => !(x.c === g.c && x.p === g.p)), ...merged.map((r) => ({ c: g.c, p: g.p, ...r }))];
-      }
-      R.picks = list;
-    }
-    // Clicking something already picked takes it out; anything else goes in.
-    function togglePicks(segs) {
-      const hit = (g) => R.picks.some((x) => x.c === g.c && x.p === g.p && x.start < g.end && x.end > g.start);
-      if (segs.every(hit)) { R.picks = R.picks.filter((x) => !segs.some((g) => x.c === g.c && x.p === g.p && x.start < g.end && x.end > g.start)); }
-      else addPicks(segs);
-    }
-
     // One paragraph's text: popular sentences, your highlights (by color), your picks and the open thread get marks.
-    function marked(text, st, popular, mineByColor, picks, focus) {
-      const layers = [["pop", mergeRuns(popular.map((x) => ({ start: x.start, end: x.end })), text)],
+    function marked(text, st, heat, mineByColor, picks, focus) {
+      const layers = [...[1, 2, 3, 4].map((L) => [`heat h${L}`, heat.filter((x) => x.level === L)]),
         ...mineByColor.map(({ color, runs }) => [`mine hl-${color}`, runs]), ["pend", picks], ["foc", focus ? [focus] : []]];
       // Every sentence is a click target (class "s", data-si = its index), so the text itself says it can be picked.
       const sents = sentences(text), cuts = new Set([0, text.length]);
@@ -607,7 +620,7 @@
         const body = esc(text.slice(a, b));
         if (!cls && si < 0) return body;
         const x = st.find((y) => y.start <= a && y.end >= b) || st.find((y) => y.start < b && y.end > a);
-        const tag = cls.includes("pop") || cls.includes("mine");
+        const tag = cls.includes("heat") || cls.includes("mine");
         return `<span class="${si >= 0 ? "s " : ""}${cls}"${si >= 0 ? ` data-si="${si}"` : ""}${tag && x ? ` data-n="${x.n}"` : ""}${cls.includes("mine") ? ' data-mine="1"' : ""}>${body}</span>`;
       }).join("");
     }
@@ -645,46 +658,90 @@
     }
 
     // --- the annotation panel: a centered panel in the right margin when there is room, else a dock at the bottom
+    // Where things go. The tools float as a slim dock on the right edge when it clears the text and comment bubbles;
+    // otherwise they sit in a dock at the bottom. A thread needs more room: beside the text, or in a bottom sheet.
     function layout() {
       const p = $(".rtext p", rd);
-      if (!p) return { side: false };
-      const left = p.getBoundingClientRect().right + (R.wide ? 56 + 76 : 48); // clear of the comment bubbles
+      if (!p) return { rail: false, side: false };
+      const left = p.getBoundingClientRect().right + (R.wide ? 56 + 76 : 48);
       const room = window.innerWidth - left - 20;
-      return room >= 250 ? { side: true, left: Math.round(left), width: Math.round(Math.min(room, 340)) } : { side: false };
+      return { rail: window.innerWidth - 16 - 52 >= left - 24, side: room >= 250, left: Math.round(left), width: Math.round(Math.min(room, 340)) };
     }
+    const PLUS_ICON = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
+    const CHECK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+    const LINK_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>';
+    // A link straight to one section: #/story/<id>?section=2 opens the story there.
+    const sectionUrl = (c) => `${location.origin}${location.pathname}#/story/${s.id}?section=${c + 1}`;
+    function copyText(text) {
+      if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
+      const ta = Object.assign(document.createElement("textarea"), { value: text });
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+      return Promise.resolve();
+    }
+    const UNDO_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
+    // One button in the dock: a fixed square for the icon, then a label that slides out when the dock is expanded.
+    const item = (attrs, icon, label) => `<button type="button" class="an-i" ${attrs} data-tip="${esc(label)}" aria-label="${esc(label)}"><span class="an-ic">${icon}</span><span class="an-lb">${esc(label)}</span></button>`;
+
+    // The dock: the color you're highlighting with (click it for the others, to rename one, or to add one), Comment, Undo.
+    // Same three buttons at all times, so it never changes shape.
     function panel(st, byPara) {
       const L = layout(), host = $(".annot-host", rd);
-      R.side = L.side;
-      if (!L.side && R.focus) { host.innerHTML = ""; return; } // the thread is in the bottom sheet; keep the dock out of its way
-      const picks = sortedPicks(), n = picks.length;
-      const ownHit = picks.some((g) => R.hl.some((h) => h.mine && h.c === g.c && h.p === g.p && overlaps(h, g.start, g.end)));
-      const off = n ? "" : " disabled";
-      const style = L.side ? ` style="left:${L.left}px;width:${R.focus ? L.width : Math.min(L.width, 236)}px"` : "";
-      if (L.side && R.focus) { host.innerHTML = `<aside class="annot side has-thread"${style} aria-label="Conversation">${thread(st, byPara)}</aside>`; return; }
-      // Just the tools: colors, comment, note, remove (on your own highlight), and × to let go of what you picked.
-      const sw = colors().map((h) => `<button type="button" class="an-sw" data-color="${h.key}" aria-label="Highlight in ${esc(h.name)}"${off}><i style="background:${h.swatch}"></i><span>${esc(h.name)}</span></button>`).join("")
-        + (R.adding ? "" : '<button type="button" class="an-sw an-add" data-addcolor aria-label="New color"><i aria-hidden="true">+</i><span>New color</span></button>');
-      // Adding a color: pick a swatch, name it. With sentences picked, they get highlighted in it right away.
-      const nf = R.adding ? `<form class="an-new" data-newcolor aria-label="New color">
-          <div class="an-choices" role="group" aria-label="Color">${NEW_SWATCHES.map((c) => `<button type="button" data-swatch="${c}" aria-pressed="${R.newSwatch === c}" aria-label="Color ${c}"><i style="background:${c}"></i></button>`).join("")}</div>
-          <input name="cname" value="${esc(R.newName)}" placeholder="e.g. Interview prep" aria-label="Color name" maxlength="28" autocomplete="off">
-          <div class="an-newgo"><button class="btn sm"${R.newName.trim() ? "" : " disabled"}>Add</button><button type="button" class="link sm" data-canceladd>Cancel</button></div>
-        </form>` : "";
-      const x = n ? '<button type="button" class="an-x" data-act="clear" aria-label="Clear">×</button>' : "";
-      host.innerHTML = L.side
-        ? `<aside class="annot side${n ? " on" : ""}"${style} role="toolbar" aria-label="Annotate">${x}
-            <div class="an-sws">${sw}</div>${nf}
-            <div class="an-acts"><button type="button" data-act="comment"${off}>${I.bubble}Comment</button>${canNote ? `<button type="button" data-act="note"${off}>${I.pen}This shaped my thinking</button>` : ""}
-              ${ownHit ? `<button type="button" data-act="unhl">${I.hl}Remove highlight</button>` : ""}</div>
-          </aside>`
-        : `<div class="annot dock${n ? " on" : ""}" role="toolbar" aria-label="Annotate">
-            <span class="an-sws">${sw}</span>${nf}<span class="an-div" aria-hidden="true"></span>
-            <button type="button" data-act="comment" aria-label="Comment"${off}>${I.bubble}<span>Comment</span></button>
-            ${canNote ? `<button type="button" data-act="note" aria-label="This shaped my thinking"${off}>${I.pen}<span>Note</span></button>` : ""}
-            ${ownHit ? `<button type="button" data-act="unhl" aria-label="Remove highlight">${I.hl}<span>Remove</span></button>` : ""}${x}
-          </div>`;
+      R.side = L.side; R.rail = L.rail;
+      if (R.focus) {
+        host.dataset.sig = "";
+        host.innerHTML = L.side ? `<aside class="annot side has-thread" style="left:${L.left}px;width:${L.width}px" aria-label="Conversation">${thread(st, byPara)}</aside>` : "";
+        return;
+      }
+      const mode = L.rail ? "rail" : "dock", cur = colorOf(activeColor());
+      const sig = [mode, colors().map((c) => c.key + c.swatch + c.name).join(","), cur.key, R.tool, R.pal, R.adding, R.renaming].join("|");
+      if (host.dataset.sig !== sig) {
+        // Colors pop out of the dock as bubbles. Hover one for its name; click the name to rename it.
+        // New color and rename are small pills in the same row, never a card.
+        const n = colors().length;
+        const newPill = `<form class="an-b an-newpill" data-newcolor style="--i:0" aria-label="New color">
+            <span class="an-choices" role="group" aria-label="Color">${NEW_SWATCHES.map((c) => `<button type="button" data-swatch="${c}" aria-pressed="${R.newSwatch === c}" aria-label="Color ${c}"><i style="background:${c}"></i></button>`).join("")}</span>
+            <input name="cname" value="${esc(R.newName)}" placeholder="e.g. Interview prep" aria-label="Color name" maxlength="28" autocomplete="off">
+            <button class="an-ok" aria-label="Add"${R.newName.trim() ? "" : " disabled"}>${CHECK_ICON}</button>
+          </form>`;
+        const pal = R.pal ? `<div class="an-bubbles" role="dialog" aria-label="Highlight colors">
+            ${(R.adding ? [] : colors()).map((c, i) => `<div class="an-b" style="--i:${i}">
+                ${R.renaming === c.key
+                  ? `<form class="an-blabel an-bren" data-renameform="${c.key}"><input name="rname" value="${esc(R.renameVal)}" aria-label="Color name" maxlength="28" autocomplete="off"></form>`
+                  : `<button type="button" class="an-blabel" data-rename="${c.key}" aria-label="Rename ${esc(c.name)}">${esc(c.name)}${I.pen}</button>`}
+                <button type="button" class="an-bub" data-usecolor="${c.key}" aria-pressed="${c.key === cur.key}" aria-label="${esc(c.name)}" style="--sw:${c.swatch}"></button>
+              </div>`).join("")}
+            ${R.adding ? newPill : ""}
+          </div>` : "";
+        const addBtn = item(`data-addcolor aria-pressed="${R.pal && R.adding}"`, `<i class="an-dot an-plus">${PLUS_ICON}</i>`, "New color");
+        const tools = `${item(`data-pal${colors().length < 2 ? ' data-solo="1"' : ` aria-expanded="${R.pal}"`} aria-pressed="${R.tool === "hl"}"`, `<i class="an-dot" style="background:${cur.swatch}"></i>`, cur.name)}${addBtn}<span class="an-div" aria-hidden="true"></span>
+          ${item(`data-tool="cm" aria-pressed="${R.tool === "cm"}"`, I.bubble, "Comment")}${item("data-undo", UNDO_ICON, "Undo")}`;
+        host.innerHTML = mode === "rail"
+          ? `<aside class="annot rail${S.railOpen ? " open" : ""}" role="toolbar" aria-label="Annotate">
+              <button type="button" class="an-i an-tog" data-railtog aria-expanded="${!!S.railOpen}" aria-label="Expand"><span class="an-ic">${I.chevL}</span><span class="an-lb"></span></button>${tools}${pal}</aside>`
+          : `<div class="annot dock" role="toolbar" aria-label="Annotate">${tools}${pal}</div>`;
+        host.dataset.sig = sig;
+        // on the side dock, the bubbles line up with the color button
+        const bub = $(".annot.rail .an-bubbles", host), cb = $("[data-pal]", host);
+        if (bub && cb) bub.style.top = `${cb.offsetTop + cb.offsetHeight / 2}px`;
+      }
+      const u = $("[data-undo]", host);
+      if (u) u.disabled = !R.undo.length;
     }
 
+    // Community heat: how strongly readers gravitate to each sentence, in four steps relative to the story's hottest line.
+    function heatOf(st) {
+      const items = st.map((x) => ({ c: x.c, p: x.p, start: x.start, end: x.end, score: x.n - (x.mine ? 1 : 0) }));
+      R.comments.filter((m) => !m.parent_id && m.start != null && !m.mine).forEach((m) => {
+        const text = chapters[m.c]?.paragraphs[m.p];
+        if (text == null) return;
+        const [a, b] = sentenceAt(text, m.start);
+        let it = items.find((x) => x.c === m.c && x.p === m.p && x.start === a);
+        if (!it) { it = { c: m.c, p: m.p, start: a, end: b, score: 0 }; items.push(it); }
+        it.score += 2;
+      });
+      const max = Math.max(0, ...items.map((x) => x.score));
+      return items.filter((x) => x.score >= 2).map((x) => ({ ...x, level: Math.max(1, Math.ceil((x.score / max) * 4)) }));
+    }
     let lastSt = null, lastByPara = null;
     function draw() {
       hovKey = null;
@@ -693,14 +750,14 @@
       lastSt = st; lastByPara = byPara;
       syncColorStyles();
       const focus = R.focus;
-      const anyMarks = popular.length > 0 || st.some((x) => x.mine);
-      rd.className = `reader${S.marks ? "" : " nomarks"}${focus ? " has-focus" : ""}`;
-      const paras = chapters.map((ch, c) => `<section>${chapters.length > 1 || ch.title ? `<div class="row"><h2 class="chap">${chapters.length > 1 ? `<em>${ROM[c] || c + 1}</em>` : ""}${esc(ch.title)}</h2><div class="rail"></div></div>` : ""}
+      const heat = heatOf(st), anyHeat = heat.length > 0;
+      rd.className = `reader tool-${R.tool}${S.marks ? "" : " nomarks"}${focus ? " has-focus" : ""}`;
+      rd.style.setProperty("--hl-hover", `color-mix(in srgb,${colorOf(activeColor()).swatch} 22%,#fff)`);
+      const paras = chapters.map((ch, c) => `<section>${chapters.length > 1 || ch.title ? `<div class="row"><h2 class="chap">${chapters.length > 1 ? `<em>${ROM[c] || c + 1}</em>` : ""}${esc(ch.title)}${chapters.length > 1 ? `<button type="button" class="chap-link" data-copylink="${c}" aria-label="Copy link to this section">${LINK_ICON}<span class="chap-done" aria-hidden="true">Copied</span></button>` : ""}</h2><div class="rail"></div></div>` : ""}
         ${ch.paragraphs.map((text, p) => {
           const k = keyOf(c, p), count = byPara.get(k)?.length || 0, isFocus = focus?.c === c && focus?.p === p;
-          const picks = R.picks.filter((x) => x.c === c && x.p === p);
           const focSeg = focus?.segs?.find((x) => x.c === c && x.p === p) || (isFocus ? spanFor(c, p, focus.span, st) : null);
-          const inner = marked(text, st.filter((x) => x.c === c && x.p === p), popular.filter((x) => x.c === c && x.p === p), myColored(c, p, text.length), picks, focSeg);
+          const inner = marked(text, st.filter((x) => x.c === c && x.p === p), heat.filter((x) => x.c === c && x.p === p), myColored(c, p, text.length), [], focSeg);
           return `<div class="row${isFocus ? " focus" : ""}${k === mainKey ? " pullrow" : ""}" id="p-${c}-${p}"><div class="cell"><p data-k="${k}"${k === mainKey ? ' class="pull"' : ""}>${inner}${count > 0 && !R.wide ? `<button class="ibub" aria-label="${count} comments" data-open="${k}">${I.bubble} ${count}</button>` : ""}</p></div>
             <div class="rail">${count > 0 ? `<button class="mbub" data-open="${k}" aria-label="${count} comments on this paragraph">${I.bubble} ${count}</button>` : ""}</div></div>`;
         }).join("")}</section>`).join("");
@@ -708,15 +765,14 @@
       const kinds = countKinds(R.comments.filter((x) => !x.parent_id));
       const [mc, mp] = mainKey ? mainKey.split(":").map(Number) : [0, 0];
       const wname = by.primary;
+      const keepHost = $(".annot-host", rd);
       rd.innerHTML = `
-        ${(!S.legend && popular.length) || anyMarks ? `<div class="readbar">${!S.legend && popular.length ? `<p class="legend"><span><u class="key-pop">Dotted lines</u> show what many readers highlighted. <mark class="key-mine">Filled</mark> ones are yours.</span><button class="link sm" data-legend>Got it</button></p>` : "<span></span>"}
-          ${anyMarks ? `<button class="link sm marksbtn" data-marks>${S.marks ? "Hide highlights" : "Show highlights"}</button>` : ""}</div>` : ""}
-        <div class="rtext">${paras}</div>
+        <div class="rtext"><svg class="heatfield" aria-hidden="true"></svg>${paras}</div>
         <div class="annot-host"></div>
         <div class="sheet-host"></div>
         <div class="endmark" aria-hidden="true"><span></span></div>
         <section class="endsec writerblock" aria-label="About the writer">
-          <span class="wav" style="background:hsl(${hueOf(wname)} 32% 86%);color:hsl(${hueOf(wname)} 35% 26%)" aria-hidden="true">${esc(initialsOf(wname))}</span>
+          ${personAv(wname, "wav", false, by.photo)}
           <div><p class="wname">${writerHref ? `<a href="${writerHref}">${esc(wname)}</a>` : esc(wname)}${by.example ? '<span class="example">Example</span>' : ""}</p>
             ${by.secondary ? `<p class="wdesc">${esc(by.secondary)}</p>` : ""}${s.author_bio ? `<p class="wbio">${esc(s.author_bio)}</p>` : ""}
             <div class="wact"><button class="btn sm" data-respond="${mc}:${mp}">${canNote ? "This shaped my thinking" : "Respond to this story"}</button><a class="link" href="#/write?from=${s.id}">Tell your version</a></div>
@@ -727,13 +783,64 @@
           ${kinds.total >= 5 ? `<p class="kinds">Readers responded with ${kindSummary(kinds)}.</p>` : ""}</section>
         ${related.length ? `<section class="endsec related" id="related" aria-labelledby="related-h"><h2 id="related-h">Others who faced this moment</h2><ul class="rellist">${related.map((r, i) => `<li${i >= 3 ? " data-more-hidden" : ""}><a href="#/story/${r.id}"><span class="t">${esc(r.title)}</span><span class="who">${esc(r.who)}</span><span class="q">${esc(r.quote)}</span></a></li>`).join("")}</ul>${related.length > 3 ? `<button class="link" data-allrel>See all ${related.length} stories</button>` : ""}</section>` : ""}`;
       $$(".rellist [data-more-hidden]", rd).forEach((el) => { el.style.display = "none"; });
+      if (keepHost) $(".annot-host", rd).replaceWith(keepHost);
+      // Show/hide highlights lives in the byline row, so it can appear without moving the story.
+      const mb = $(".shead .marksbtn", app);
+      if (mb) { mb.classList.toggle("idle", !anyHeat); mb.tabIndex = anyHeat ? 0 : -1; mb.setAttribute("aria-pressed", String(!!S.marks)); }
       panel(st, byPara);
       // Narrow screens: the thread opens in a bottom sheet instead of the side panel.
       if (focus && !R.side) $(".sheet-host", rd).innerHTML = `<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="false" aria-label="Conversation"><div class="grab" data-close><span></span></div><div class="sheet-body">${thread(st, byPara)}</div></div>`;
-      document.body.classList.toggle("annot-dock", !R.side);
+      document.body.classList.toggle("annot-dock", !R.rail);
       drawStoc();
+      paintHeat();
     }
     cleanups.push(() => document.body.classList.remove("annot-dock"));
+
+    // The heatmap is a waveform in the margin beside the text, not marks on it: every line readers gravitated to
+    // adds weight that falls off smoothly over the lines around it, and the rail swells and narrows with it,
+    // on a hairline that runs the length of the story. The text itself stays untouched.
+    // erf, for a line's contribution: a flat step (the line box) blurred by a Gaussian, so neighbouring lines merge seamlessly
+    const erf = (x) => { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x < 0 ? -y : y; };
+    function paintHeat() {
+      const sv = $(".heatfield", rd), box = $(".rtext", rd);
+      if (!sv || !box) return;
+      const spans = $$(".rtext .heat", rd), ps = $$(".rtext p[data-k]", rd);
+      if (!spans.length || !ps.length) { sv.style.display = "none"; return; }
+      const bx = box.getBoundingClientRect(), col = ps[0].getBoundingClientRect();
+      const y0 = col.top - bx.top, y1 = ps[ps.length - 1].getBoundingClientRect().bottom - bx.top, H = Math.ceil(y1 - y0);
+      const lh = parseFloat(getComputedStyle(ps[0]).lineHeight) || 30;
+      const STEP = 3, N = Math.ceil(H / STEP) + 1, field = new Float64Array(N);
+      const k = 1 / (lh * 0.9 * Math.SQRT2);
+      for (const el of spans) {
+        const w = Number(el.className.match(/\bh([1-4])\b/)?.[1] || 1);
+        for (const r of el.getClientRects()) {
+          const mid = r.top + r.height / 2 - bx.top - y0, a = mid - lh / 2, b = mid + lh / 2, amt = w * Math.min(1, r.width / col.width);
+          const i0 = Math.max(0, Math.floor((a - lh * 3) / STEP)), i1 = Math.min(N - 1, Math.ceil((b + lh * 3) / STEP));
+          for (let i = i0; i <= i1; i++) { const y = i * STEP; field[i] += amt * 0.5 * (erf((y - a) * k) - erf((y - b) * k)); }
+        }
+      }
+      const max = Math.max(...field) || 1;
+      // the rail sits just right of the text, before the comment counts (and inside the screen edge on phones)
+      const W = 12, C = W / 2, HALF = 5, gap = Math.max(C + 2, Math.min(24, document.documentElement.clientWidth - col.right - C - 4));
+      // width tapers smoothly to nothing (no cut-off), so the tips are fine points
+      const hw = (i) => { const v = Math.max(0, field[i] / max - 0.02) / 0.98; return HALF * Math.pow(v * v * (3 - 2 * v), 0.7); };
+      const pts = Array.from({ length: N }, (_, i) => [hw(i), Math.min(H, i * STEP)]);
+      // Catmull-Rom through the samples, as cubic Béziers: one smooth edge, mirrored for the other side
+      const edge = (sgn, list) => list.map(([x, y], n) => {
+        if (n === 0) return "";
+        const p0 = list[Math.max(0, n - 2)], p1 = list[n - 1], p3 = list[Math.min(list.length - 1, n + 1)];
+        const c1x = C + sgn * (p1[0] + (x - p0[0]) / 6), c1y = p1[1] + (y - p0[1]) / 6;
+        const c2x = C + sgn * (x - (p3[0] - p1[0]) / 6), c2y = y - (p3[1] - p1[1]) / 6;
+        return `C${c1x.toFixed(2)} ${c1y.toFixed(1)} ${c2x.toFixed(2)} ${c2y.toFixed(1)} ${(C + sgn * x).toFixed(2)} ${y.toFixed(1)}`;
+      }).join("");
+      const down = edge(-1, pts), up = edge(1, [...pts].reverse());
+      sv.style.display = "";
+      sv.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      Object.assign(sv.style, { left: `${col.right - bx.left + gap - C}px`, top: `${y0}px`, width: `${W}px`, height: `${H}px` });
+      sv.innerHTML = `<rect class="hf-line" x="${C - 0.5}" y="0" width="1" height="${H}"/><path class="hf-wave" d="M${C} 0${down}L${C + pts[N - 1][0]} ${pts[N - 1][1]}${up}Z"/>`;
+    }
+    { let raf = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(paintHeat); }); ro.observe(rd); cleanups.push(() => ro.disconnect()); }
+    document.fonts?.ready.then(() => paintHeat());
 
     // --- picking: click a sentence (or tap it), or drag across words
     const paraOf = (n) => (n ? (n.nodeType === 1 ? n : n.parentElement)?.closest("[data-k]") : null);
@@ -764,9 +871,10 @@
         if (w.end - w.start >= 2) segs.push({ c, p, ...w });
       }
       if (!segs.length) return;
-      addPicks(segs);
       R.justSelected = true; setTimeout(() => { R.justSelected = false; }, 0);
       sel.removeAllRanges();
+      if (R.tool === "cm") { R.tool = "hl"; threadOn(segs, "comment"); return; }
+      highlight(segs, true);
       draw();
     }
     const hover = matchMedia("(hover: none)");
@@ -784,6 +892,7 @@
     let hovKey = null;
     function setHover(sp) {
       const k = sp ? `${sp.closest("p").dataset.k}|${sp.dataset.si}` : null;
+      if (R.freshKey && k !== R.freshKey) { R.freshKey = null; rd.classList.remove("fresh"); }
       if (k === hovKey) return;
       $$(".rtext .hov", rd).forEach((x) => x.classList.remove("hov"));
       hovKey = k;
@@ -796,7 +905,8 @@
       if (t.name === "body") { R.draft.body = t.value; const b = t.form.querySelector(".reply-go .btn"); if (b) b.disabled = !t.value.trim(); }
       else if (t.name === "note") R.draft.note = t.value;
       else if (t.name === "q") R.draft.q = t.value;
-      else if (t.name === "cname") { R.newName = t.value; const b = t.form.querySelector(".btn"); if (b) b.disabled = !t.value.trim(); }
+      else if (t.name === "rname") R.renameVal = t.value;
+      else if (t.name === "cname") { R.newName = t.value; const b = t.form.querySelector(".btn, .an-ok"); if (b) b.disabled = !t.value.trim(); }
     });
     rd.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -805,11 +915,14 @@
         const name = R.newName.trim();
         if (!name) return;
         const color = { key: `c${Date.now().toString(36)}`, name, swatch: R.newSwatch };
-        S.palette = [...(S.palette || []), color]; save();
-        R.adding = false; R.newName = "";
-        const picks = sortedPicks();
-        if (picks.length) { highlight(picks, true, color.key); R.picks = []; }
+        S.palette = [...(S.palette || []), color]; S.activeColor = color.key; save();
+        R.adding = false; R.newName = ""; R.pal = false; R.tool = "hl";
         draw(); return;
+      }
+      if (f.matches("[data-renameform]")) {
+        const name = R.renameVal.trim();
+        if (name) { S.renames = { ...(S.renames || {}), [f.dataset.renameform]: name }; save(); }
+        R.renaming = null; draw(); return;
       }
       const { c, p } = R.focus;
       if (f.matches("[data-post]")) {
@@ -830,30 +943,36 @@
     });
     rd.addEventListener("click", (e) => {
       const t = e.target;
-      const sw = t.closest("[data-color]");
-      if (sw) {
-        const picks = sortedPicks(), color = colorOf(sw.dataset.color);
-        if (!picks.length) return;
-        highlight(picks, true, color.key);
-        R.picks = [];
-        draw(); return;
+      const cl = t.closest("[data-copylink]");
+      if (cl) {
+        copyText(sectionUrl(Number(cl.dataset.copylink))).then(() => {
+          cl.classList.add("copied"); cl.setAttribute("aria-label", "Copied");
+          setTimeout(() => { cl.classList.remove("copied"); cl.setAttribute("aria-label", "Copy link to this section"); }, 1600);
+        });
+        return;
       }
+      if (t.closest("[data-pal]")) {
+        if (colors().length < 2) { if (R.tool !== "hl") { R.tool = "hl"; draw(); } return; }
+        R.pal = !R.pal; R.adding = false; R.renaming = null; R.tool = "hl"; panel(lastSt, lastByPara); return;
+      }
+      const use = t.closest("[data-usecolor]");
+      if (use) { S.activeColor = use.dataset.usecolor; save(); R.pal = false; R.tool = "hl"; draw(); return; }
+      const ren = t.closest("[data-rename]");
+      if (ren) { R.renaming = ren.dataset.rename; R.renameVal = colorOf(R.renaming).name; R.adding = false; panel(lastSt, lastByPara); const i = $(".an-renrow input", rd); i?.focus(); i?.select(); return; }
+      if (t.closest("[data-tool]")) { R.tool = R.tool === "cm" ? "hl" : "cm"; R.pal = false; draw(); return; }
+      if (t.closest("[data-undo]")) { undo(); return; }
+      const tog = t.closest("[data-railtog]");
+      if (tog) { S.railOpen = !S.railOpen; save(); tog.closest(".annot").classList.toggle("open", S.railOpen); tog.setAttribute("aria-expanded", String(S.railOpen)); return; }
       if (t.closest("[data-addcolor]")) {
         const used = new Set(colors().map((x) => x.swatch));
+        if (R.pal && R.adding) { R.pal = false; R.adding = false; panel(lastSt, lastByPara); return; } // the + again closes it
+        R.pal = true; R.renaming = null; R.tool = "hl";
         R.adding = true; R.newName = ""; R.newSwatch = NEW_SWATCHES.find((c) => !used.has(c)) || NEW_SWATCHES[0];
-        draw(); $(".an-new input", rd)?.focus({ preventScroll: true }); return;
+        draw(); $("[data-newcolor] input", rd)?.focus({ preventScroll: true }); return;
       }
       const swc = t.closest("[data-swatch]");
       if (swc) { R.newSwatch = swc.dataset.swatch; $$("[data-swatch]", rd).forEach((b) => b.setAttribute("aria-pressed", String(b === swc))); return; }
       if (t.closest("[data-canceladd]")) { R.adding = false; draw(); return; }
-      const act = t.closest("[data-act]");
-      if (act) {
-        const picks = sortedPicks(), a = act.dataset.act;
-        if (a === "clear") { R.picks = []; draw(); }
-        else if (a === "unhl") { highlight(picks, false); R.picks = []; draw(); }
-        else if (picks.length) { R.picks = []; threadOn(picks, a); }
-        return;
-      }
       if (t.closest("[data-close]")) { R.focus = null; draw(); return; }
       const open = t.closest("[data-open]");
       if (open) { e.stopPropagation(); const [c, p] = open.dataset.open.split(":").map(Number); openThread(c, p, null); return; }
@@ -876,7 +995,8 @@
       if (para) onParaClick(e, para);
     });
 
-    // A click toggles the sentence under the pointer in your picks; on one of your highlights it toggles the whole highlight.
+    // Highlighter: a click highlights the sentence in the dock's color; a click on your highlight takes that sentence out.
+    // With Comment on, a click opens a thread on the sentence (or on your whole highlight, if it's in one).
     function onParaClick(e, el) {
       if (R.justSelected) { R.justSelected = false; return; }
       if (e.target.closest(".ibub")) return;
@@ -884,29 +1004,48 @@
       const [c, p] = el.dataset.k.split(":").map(Number), text = chapters[c].paragraphs[p];
       const pos = caretOffset(e.clientX, e.clientY, el);
       if (pos == null) return;
-      const own = mergeRuns(myRuns(R.hl, c, p, text.length), text).find((r) => pos >= r.start && pos <= r.end); // the whole continuous band
-      const inPick = R.picks.find((x) => x.c === c && x.p === p && pos >= x.start && pos <= x.end);
-      if (inPick) togglePicks([inPick]);
-      else if (own) togglePicks(chainAt(c, p, own));
-      else { const [a, b] = sentenceAt(text, pos); togglePicks([{ c, p, start: a, end: b }]); }
+      const own = mergeRuns(myRuns(R.hl, c, p, text.length), text).find((r) => pos >= r.start && pos <= r.end);
+      const [a, b] = sentenceAt(text, pos);
+      if (R.tool === "cm") { R.tool = "hl"; threadOn(own ? chainAt(c, p, own) : [{ c, p, start: a, end: b }], "comment"); return; }
+      if (own) unhighlight(c, p, a, b); else highlight([{ c, p, start: a, end: b }], true);
       draw();
+      // the sentence you just clicked shows its new state, not the hover hint, until the pointer moves on
+      const sp = e.target.closest?.(".s");
+      R.freshKey = sp ? `${el.dataset.k}|${sp.dataset.si}` : null;
+      if (R.freshKey) rd.classList.add("fresh");
     }
 
     listen(window, "keydown", (e) => {
+      const typing = e.target.closest?.("input, textarea, [contenteditable]");
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && e.key.toLowerCase() === "z" && !typing) { e.preventDefault(); undo(); return; }
       if (e.key !== "Escape") return;
-      if (R.adding) { R.adding = false; draw(); } else if (R.focus) { R.focus = null; draw(); } else if (R.picks.length) { R.picks = []; draw(); }
+      if (R.renaming) { R.renaming = null; panel(lastSt, lastByPara); }
+      else if (R.adding) { R.adding = false; panel(lastSt, lastByPara); }
+      else if (R.pal) { R.pal = false; panel(lastSt, lastByPara); }
+      else if (R.focus) { R.focus = null; draw(); }
+      else if (R.tool === "cm") { R.tool = "hl"; draw(); }
     });
+    rd.addEventListener("focusout", (e) => { const f = e.target.closest?.("[data-renameform]"); if (f && R.renaming) f.requestSubmit(); });
+    // the color list closes when you click anywhere else
+    listen(document, "mousedown", (e) => { if (R.pal && !e.target.closest(".annot")) { R.pal = false; R.adding = false; R.renaming = null; panel(lastSt, lastByPara); } });
     listen(window, "scroll", dropTip, { passive: true });
     let resizeT = 0;
     listen(window, "resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => panel(lastSt, lastByPara), 80); });
     const mq = matchMedia("(min-width: 1100px)"), onWide = () => { R.wide = mq.matches; draw(); };
     listen(mq, "change", onWide);
-    // Touch screens: a long-press selection becomes picks once it settles.
+    // Touch screens: a long-press selection is highlighted once it settles.
     let selT = 0;
     listen(document, "selectionchange", () => { if (!hover.matches) return; clearTimeout(selT); selT = setTimeout(pickSelection, 450); });
 
     draw();
     if (R.focus) setTimeout(() => document.getElementById(`p-${R.focus.c}-${R.focus.p}`)?.scrollIntoView({ block: "center" }), 0);
+    // arriving from a section link: go to that section and mark its heading for a moment
+    const sec = Number(query.section) - 1;
+    if (!R.focus && chapters[sec]) setTimeout(() => {
+      const el = $$(".rtext section", rd)[sec];
+      el?.scrollIntoView({ block: "start" });
+      el?.querySelector(".chap")?.classList.add("landed");
+    }, 0);
   }
 
   // Save, and put the story in your collections (src/components/collections/SaveMenu.tsx)
@@ -1399,15 +1538,22 @@
       ${!list.length ? '<p class="note">Nothing yet.</p>' : ""}</div></main>`;
   }
 
-  // A writer's page (src/components/WriterPage.tsx)
+  // A writer's page (src/components/WriterPage.tsx), laid out like a social profile: who they are, a few counts, their stories.
   function WriterPage(key) {
     const stories = allStories().filter((s) => s.seed_author_key === key);
     if (!stories.length) return NotFound();
-    const head = stories[0];
-    app.innerHTML = `<main class="wide"><div class="topbar"><a href="#/">← Explore</a></div><div class="profile">
-      <div><h1 class="st">${esc(head.author_description)}${head.example ? '<span class="example">Example</span>' : ""}</h1><p class="dek">${esc(head.author_affiliation || "")}</p>${head.author_bio ? `<p>${esc(head.author_bio)}</p>` : ""}</div>
-      <div><div class="listhd"><span class="lbl">${plural(stories.length, "story", "stories")}</span></div>
-        ${stories.map((s) => `<a href="#/story/${s.id}" class="entry"><div class="t">${esc(s.title)}</div><p class="d">${esc(s.dek)}</p><div class="tags">${s.tags.map((t) => `<span>#${esc(t)}</span>`).join("")}</div></a>`).join("")}</div></div></main>`;
+    const head = stories[0], act = activity();
+    const name = head.author_name || head.author_description;
+    const meta = [head.author_name ? head.author_description : null, head.author_affiliation].filter(Boolean).join(" · ");
+    const sum = (k) => stories.reduce((n, s) => n + (act.get(s.id)?.[k] || 0), 0);
+    const stat = (n, one, many) => (n ? `<span><b>${n.toLocaleString()}</b> ${n === 1 ? one : many}</span>` : "");
+    app.innerHTML = `<main class="wide wprof"><div class="topbar"><a href="#/">← Explore</a></div>
+      <header class="wp-head">${personAv(name, "wpav", false, head.author_name ? head.author_photo : null)}
+        <h1>${esc(name)}${head.example ? '<span class="example">Example</span>' : ""}</h1>
+        ${meta ? `<p class="wp-meta">${esc(meta)}</p>` : ""}${head.author_bio ? `<p class="wp-bio">${esc(head.author_bio)}</p>` : ""}
+        <p class="wp-stats">${stat(stories.length, "story", "stories")}${stat(sum("highlights"), "highlight", "highlights")}${stat(sum("comments"), "comment", "comments")}</p>
+      </header>
+      <div class="card-grid">${stories.map((s) => storyCard(s, act.get(s.id), { by: false })).join("")}</div></main>`;
   }
 
   function NotFound() {
