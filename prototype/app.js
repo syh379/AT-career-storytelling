@@ -68,11 +68,12 @@
 
   const KEY = "perspectives-proto:v1";
   const fresh = () => ({
-    profile: { name: "", description: "Example reader, second-year grad student", affiliation: "Example University", bio: "A fictional profile for the prototype. Edit it from Your stories." },
-    saved: [], hl: [], comments: [], notes: [], stories: [], collections: [], draft: null, marks: true, legend: false,
+    profile: { name: "", description: "Example reader, second-year grad student", affiliation: "Example University", bio: "" },
+    saved: [], hl: [], comments: [], notes: [], stories: [], collections: [], draft: null, marks: true, legend: false, palette: [],
   });
   let S;
   try { S = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { S = fresh(); }
+  if (S.profile?.bio === "A fictional profile for the prototype. Edit it from Your stories.") S.profile = { ...S.profile, bio: "" }; // old default
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
   const me = () => S.profile.name || S.profile.description || "You";
 
@@ -103,10 +104,10 @@
   // Highlights for one story: everyone else's as counted ranges, yours as n = 1, mine = true.
   const highlightsOf = (id) => [
     ...SEED.highlights.filter((h) => h.story_id === id).map((h) => ({ c: h.chapter, p: h.paragraph, start: h.start_offset, end: h.end_offset, n: h.n, mine: false })),
-    ...S.hl.filter((h) => h.story_id === id).map((h) => ({ c: h.c, p: h.p, start: h.start, end: h.end, n: 1, mine: true })),
+    ...S.hl.filter((h) => h.story_id === id).map((h) => ({ c: h.c, p: h.p, start: h.start, end: h.end, n: 1, mine: true, color: colorOf(h.color).key })),
   ];
   const setMyHighlights = (id, list) => {
-    S.hl = [...S.hl.filter((h) => h.story_id !== id), ...list.filter((h) => h.mine).map((h) => ({ story_id: id, c: h.c, p: h.p, start: h.start, end: h.end, at: new Date().toISOString() }))];
+    S.hl = [...S.hl.filter((h) => h.story_id !== id), ...list.filter((h) => h.mine).map((h) => ({ story_id: id, c: h.c, p: h.p, start: h.start, end: h.end, color: colorOf(h.color).key, at: new Date().toISOString() }))];
     save();
   };
 
@@ -203,6 +204,17 @@
   const keyOf = (c, p) => `${c}:${p}`;
   const KIND_LABEL = { same: ["same here", "same here"], question: ["question", "questions"], different: ["different view", "different views"] };
   const POPULAR_MIN = 3, POPULAR_TOP = 3;
+  // Highlight colors. "Important" is built in; readers add their own (each will become a category their highlights land in).
+  const IMPORTANT = { key: "gold", name: "Important", swatch: "#f5d33f" };
+  const NEW_SWATCHES = ["#86b2e6", "#8cc79a", "#eb9ab0", "#b7a3e6", "#f2a65e", "#6fc2bb"];
+  const colors = () => [IMPORTANT, ...(S.palette || [])];
+  const colorOf = (key) => colors().find((x) => x.key === key) || IMPORTANT;
+  // The band behind your highlighted text: each color, lightened.
+  function syncColorStyles() {
+    let el = document.getElementById("hl-colors");
+    if (!el) { el = document.createElement("style"); el.id = "hl-colors"; document.head.appendChild(el); }
+    el.textContent = colors().map((x) => `.rtext .mine.hl-${x.key}{background:color-mix(in srgb,${x.swatch} 30%,#fff)}`).join("\n");
+  }
   function sentences(t) {
     const out = [], re = /[^.!?]+(?:[.!?]+["')]*|$)/g;
     let m;
@@ -212,19 +224,6 @@
       if (re.lastIndex >= t.length) break;
     }
     return out.length ? out : [[0, t.length]];
-  }
-  // Clauses of the sentence [a, b): cut after , ; : or around a dash, when both sides keep at least three words.
-  // Clicking a sentence a second time narrows the pick to the clause under the pointer.
-  function clauses(text, a, b) {
-    const wc = (t) => t.trim().split(/\s+/).filter(Boolean).length, out = [], re = /[,;:]\s+|\s[-\u2013\u2014]\s/g;
-    let start = a, m;
-    re.lastIndex = a;
-    while ((m = re.exec(text)) && m.index < b) {
-      const end = m.index + (/^[,;:]/.test(m[0]) ? 1 : 0), next = m.index + m[0].length;
-      if (wc(text.slice(start, end)) >= 3 && wc(text.slice(next, b)) >= 3) { out.push([start, end]); start = next; }
-    }
-    out.push([start, b]);
-    return out;
   }
   const lo = (h) => h.start ?? 0;
   const hi = (h, len) => h.end ?? len;
@@ -269,14 +268,14 @@
     return out;
   }
   const myRuns = (hl, c, p, len) => mergeRuns(hl.filter((h) => h.c === c && h.p === p && h.mine).map((h) => ({ start: lo(h), end: hi(h, len) })), "");
-  function applyHighlight(hl, c, p, r, on, len) {
+  function applyHighlight(hl, c, p, r, on, len, color) {
     const touches = (h) => h.c === c && h.p === p && h.mine && (h.start == null || (h.start <= r.end && h.end >= r.start));
     const hits = hl.filter(touches);
     const run = on ? hits.reduce((u, h) => ({ start: Math.min(u.start, lo(h)), end: Math.max(u.end, hi(h, len)) }), { start: r.start, end: r.end }) : r;
     let list = hl.map((h) => ((on ? touches(h) : touches(h) && overlaps(h, r.start, r.end)) ? { ...h, n: h.n - 1, mine: false } : h)).filter((h) => h.n > 0);
     if (on) {
       const same = list.find((h) => h.c === c && h.p === p && h.start === run.start && h.end === run.end);
-      list = same ? list.map((h) => (h === same ? { ...h, n: h.n + 1, mine: true } : h)) : [...list, { c, p, start: run.start, end: run.end, n: 1, mine: true }];
+      list = same ? list.map((h) => (h === same ? { ...h, n: h.n + 1, mine: true, color } : h)) : [...list, { c, p, start: run.start, end: run.end, n: 1, mine: true, color }];
     }
     return { list, run };
   }
@@ -327,26 +326,26 @@
       <nav class="tabbar" aria-label="Main">
         <a href="#/" class="brand" aria-label="Perspectives, home">${logo()}</a>
         <div class="navtabs">
-          <a href="#/" class="navtab" title="Explore"${cur(active === "explore")}>${I.compass}<span class="navtab-label">Explore</span></a>
-          <a href="#/write" class="navtab" title="Write"${cur(active === "write")}>${I.pen}<span class="navtab-label">Write</span></a>
-          <a href="#/me" class="navtab" title="Your stories"${cur(mine)}>${I.shelf}<span class="navtab-label">Your stories</span></a>
+          <a href="#/" class="navtab"${cur(active === "explore")}>${I.compass}<span class="navtab-label">Explore</span></a>
+          <a href="#/write" class="navtab"${cur(active === "write")}>${I.pen}<span class="navtab-label">Write</span></a>
+          <a href="#/me" class="navtab"${cur(mine)}>${I.shelf}<span class="navtab-label">Profile</span></a>
         </div>
         <details class="acct">
-          <summary aria-label="Your account" title="Your account"${mine ? " data-on" : ""}><span class="acct-av" aria-hidden="true">${esc(initial)}</span><span class="acct-name">${esc(label)}</span></summary>
+          <summary aria-label="Account"${mine ? " data-on" : ""}><span class="acct-av" aria-hidden="true">${esc(initial)}</span><span class="acct-name">${esc(label)}</span></summary>
           <div class="acct-menu" role="menu">
             <div class="acct-who"><span class="acct-av lg" aria-hidden="true">${esc(initial)}</span><span><b>${esc(S.profile.name || S.profile.description)}</b>${S.profile.name && S.profile.description ? `<small>${esc(S.profile.description)}</small>` : ""}</span></div>
-            <a href="#/me" role="menuitem">Your stories</a>
+            <a href="#/me" role="menuitem">Profile</a>
             <button type="button" role="menuitem" data-act="profile">Settings</button>
-            <button type="button" role="menuitem" data-act="reset">Reset prototype data</button>
+            <button type="button" role="menuitem" data-act="reset">Reset</button>
           </div>
         </details>
       </nav>
-      <div class="proto-flag" title="Frontend-only prototype: seed data plus what you do here, kept in this browser"><span><b>Prototype</b> · no sign-in, saved in this browser</span><button type="button" data-act="reset">Reset</button></div>`;
+      <div class="proto-flag"><b>Prototype</b></div>`;
   }
   navEl.addEventListener("click", (e) => {
     const t = e.target.closest("[data-act]");
     if (t?.dataset.act === "reset") {
-      if (confirm("Reset the prototype? Your highlights, comments, saved stories, collections and stories written here are cleared from this browser.")) { localStorage.removeItem(KEY); S = fresh(); route(); }
+      if (confirm("Reset the prototype? Everything done here is cleared.")) { localStorage.removeItem(KEY); S = fresh(); route(); }
     } else if (t?.dataset.act === "profile") { $(".acct", navEl).open = false; editProfile(); }
     if (e.target.closest(".acct-menu a")) $(".acct", navEl).open = false;
   });
@@ -403,7 +402,7 @@
     return `<a href="#/story/${s.id}" class="card scard"><div class="cover ${toneOf(s.id)}"><span class="cover-k">${esc(s.tags[0] || "")}${b.example ? '<span class="cover-ex">Example</span>' : ""}</span><span class="cover-t">${esc(s.title)}</span></div>
       <div class="card-by">${avatar(b.primary)}<span class="card-who"><b>${esc(b.primary)}</b>${b.secondary ? `<span>${esc(b.secondary)}</span>` : ""}</span></div>
       ${s.dek ? `<p class="card-d">${esc(s.dek)}</p>` : ""}
-      <div class="card-stats"><span title="Reading time">${readMinutes(s)} min</span>${st?.highlights ? `<span>${plural(st.highlights, "highlight")}</span>` : ""}${st?.comments ? `<span>${plural(st.comments, "comment")}</span>` : ""}</div></a>`;
+      <div class="card-stats"><span>${readMinutes(s)} min</span>${st?.highlights ? `<span>${plural(st.highlights, "highlight")}</span>` : ""}${st?.comments ? `<span>${plural(st.comments, "comment")}</span>` : ""}</div></a>`;
   }
   function collectionCard(c) {
     const season = seasonLabel(c);
@@ -430,12 +429,12 @@
       const colls = forExplore(collections()), passages = anthology(SHELF);
       const byTopic = topics.slice(0, 3).map((t) => ({ t, list: all.filter((s) => s.tags.includes(t.tag)).slice(0, SHELF) })).filter((x) => x.list.length > 1);
       body = [
-        talked.length ? shelf("Readers are talking about", "The stories with the most highlights and comments", null, talked.map(card)) : "",
-        colls.length ? shelf("Collections", "Stories gathered around a moment by readers and writers", "#/collections", colls.map(collectionCard)) : "",
+        talked.length ? shelf("Readers are talking about", null, null, talked.map(card)) : "",
+        colls.length ? shelf("Collections", null, "#/collections", colls.map(collectionCard)) : "",
         shelf("New stories", null, null, all.slice(0, SHELF).map(card)),
-        passages.length ? shelf("Lines readers keep highlighting", null, "#/collections/passages", passages.map(passageCard)) : "",
-        ...byTopic.map(({ t, list: l }) => shelf(t.tag, plural(t.stories, "story", "stories"), topicHref(t.tag), l.map(card))),
-        `<section class="x-all" id="all" aria-labelledby="x-all-h"><header class="shelf-h"><div><h2 id="x-all-h">All stories</h2><p>${plural(all.length, "story", "stories")}, newest first</p></div></header>${loadMore("card-grid", all.slice(0, 120).map(card))}</section>`,
+        passages.length ? shelf("Most highlighted", null, "#/collections/passages", passages.map(passageCard)) : "",
+        ...byTopic.map(({ t, list: l }) => shelf(t.tag, null, topicHref(t.tag), l.map(card))),
+        `<section class="x-all" id="all" aria-labelledby="x-all-h"><header class="shelf-h"><div><h2 id="x-all-h">All stories</h2></div></header>${loadMore("card-grid", all.slice(0, 120).map(card))}</section>`,
       ].join("");
     } else {
       body = `<section class="x-all" aria-labelledby="x-res-h"><header class="shelf-h"><div><h2 id="x-res-h">${term ? `Stories about “${esc(q)}”` : esc(tag)}</h2>
@@ -443,8 +442,8 @@
         ${list.length === 0 ? '<p class="note">Nothing here yet.</p>' : ""}${loadMore("card-grid", list.slice(0, 120).map(card))}</section>`;
     }
     app.innerHTML = `<main class="explore">
-      <header class="x-hero"><h1>Stories for the moment you&apos;re in</h1><p>Real people on the decisions that shaped their careers.</p>
-        <form class="x-search" role="search"><input name="q" value="${esc(q)}" placeholder="Search stories, roles or decisions" aria-label="Search stories"><button type="submit" class="x-go" aria-label="Search">${I.search}</button></form></header>
+      <header class="x-hero"><h1>Stories for the moment you&apos;re in</h1>
+        <form class="x-search" role="search"><input name="q" value="${esc(q)}" placeholder="Search" aria-label="Search stories"><button type="submit" class="x-go" aria-label="Search">${I.search}</button></form></header>
       <div class="trail chips"><button type="button" class="trail-btn l" aria-label="Scroll topics left" tabindex="-1" hidden>${I.chevL}</button>
         <nav class="feed-topics" aria-label="Topics"><a href="#/"${!tag ? ' aria-current="page"' : ""}>All</a>${topics.map((t) => `<a href="${topicHref(t.tag)}"${tag === t.tag ? ' aria-current="page"' : ""}>${esc(t.tag)}</a>`).join("")}</nav>
         <button type="button" class="trail-btn r" aria-label="Scroll topics right" tabindex="-1" hidden>${I.chevR}</button></div>
@@ -469,8 +468,8 @@
 
     app.innerHTML = `<main class="storypage ${look}">
       <header class="shead">
-        <div class="topbar"><a href="${mine ? "#/me" : "#/"}">${mine ? "← Your stories" : "← Explore"}</a></div>
-        ${mine ? `<div class="proto-owner"><span><b>Your story.</b> Published ${fmtDate(s.created_at, true)} · ${esc({ description: "Description only", named: "Named", anonymous: "Anonymous" }[s.visibility])}</span><span class="fill"></span><a class="btn line sm" href="#/write?edit=${s.id}">Edit</a><button type="button" class="link" data-unpublish>Unpublish</button></div>` : ""}
+        <div class="topbar"><a href="${mine ? "#/me" : "#/"}">${mine ? "← Profile" : "← Explore"}</a></div>
+        ${mine ? `<div class="proto-owner"><span>Published ${fmtDate(s.created_at, true)} · ${esc({ description: "Description only", named: "Named", anonymous: "Anonymous" }[s.visibility])}</span><span class="fill"></span><a class="btn line sm" href="#/write?edit=${s.id}">Edit</a><button type="button" class="link" data-unpublish>Unpublish</button></div>` : ""}
         <h1 class="st">${esc(s.title)}</h1>
         <p class="dek">${esc(s.dek)}</p>
         <div class="postmeta">${writerHref ? `<a href="${writerHref}" class="byline">${bylineHtml}</a>` : `<div class="byline">${bylineHtml}</div>`}<div class="savem"></div></div>
@@ -513,7 +512,7 @@
     const canNote = !mine;
     const R = {
       hl: highlightsOf(s.id), comments: commentsOf(s), wide: matchMedia("(min-width: 1100px)").matches,
-      focus: null, intent: null, pending: null, justSelected: false,
+      focus: null, intent: null, picks: [], side: false, adding: false, newSwatch: "", newName: "", justSelected: false,
       draft: { body: "", kind: null, replyTo: null, noteOpen: false, note: "", q: "", sent: false },
     };
     if (query.open) {
@@ -545,15 +544,22 @@
     }
     const segText = (segs) => segs.map((x) => chapters[x.c].paragraphs[x.p].slice(x.start, x.end)).join("\n\n");
 
-    function highlight(segs, on) {
+    // Your highlights carry a color; picking several sentences and choosing a color highlights them all at once.
+    function highlight(segs, on, color = IMPORTANT.key) {
       const runs = [];
       let list = R.hl;
-      for (const sg of segs) { const res = applyHighlight(list, sg.c, sg.p, sg, on, lenOf(sg.c, sg.p)); list = res.list; runs.push({ c: sg.c, p: sg.p, ...res.run }); }
+      for (const sg of segs) { const res = applyHighlight(list, sg.c, sg.p, sg, on, lenOf(sg.c, sg.p), color); list = res.list; runs.push({ c: sg.c, p: sg.p, ...res.run }); }
       R.hl = list; setMyHighlights(s.id, list);
       return runs;
     }
+    // Your own highlight runs in one paragraph, merged per color.
+    function myColored(c, p, len) {
+      const by = new Map();
+      R.hl.filter((h) => h.c === c && h.p === p && h.mine).forEach((h) => { const k = colorOf(h.color).key; by.set(k, [...(by.get(k) || []), { start: lo(h), end: hi(h, len) }]); });
+      return [...by.entries()].map(([color, rs]) => ({ color, runs: mergeRuns(rs, chapters[c].paragraphs[p]) })); // one continuous band per color
+    }
     function openThread(c, p, span, why = null, segs) {
-      R.pending = null; window.getSelection()?.removeAllRanges();
+      window.getSelection()?.removeAllRanges();
       R.intent = why;
       R.draft = { body: "", kind: null, replyTo: null, noteOpen: why === "note", note: "", q: "", sent: false };
       R.focus = { c, p, span: spanFor(c, p, span), segs: segs && segs.length > 1 ? segs : undefined };
@@ -563,9 +569,30 @@
     const threadOn = (segs, why) => openThread(segs[0].c, segs[0].p, { start: segs[0].start, end: segs[0].end }, why, segs);
     const goTo = (c, p, span, why = null) => { document.getElementById(`p-${c}-${p}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); openThread(c, p, span, why); };
 
-    // One paragraph's text: only popular sentences and your own get a mark (Marked in StoryReader.tsx).
-    function marked(text, st, popular, mine, pending, focus) {
-      const layers = [["pop", mergeRuns(popular.map((x) => ({ start: x.start, end: x.end })), text)], ["mine", mine], ["pend", pending ? [pending] : []], ["foc", focus ? [focus] : []]];
+    // --- picks: the sentences (or exact words) you've gathered to annotate together
+    const byReading = (a, b) => idxOf(a.c, a.p) - idxOf(b.c, b.p) || a.start - b.start;
+    const sortedPicks = () => [...R.picks].sort(byReading);
+    function addPicks(segs) {
+      let list = [...R.picks];
+      for (const g of segs) {
+        const same = list.filter((x) => x.c === g.c && x.p === g.p);
+        // only overlapping picks merge, so each clicked sentence stays its own pick and can be taken out on its own
+        const merged = mergeRuns([...same, g].map((x) => ({ start: x.start, end: x.end })), "").map((r) => ({ start: r.start, end: r.end }));
+        list = [...list.filter((x) => !(x.c === g.c && x.p === g.p)), ...merged.map((r) => ({ c: g.c, p: g.p, ...r }))];
+      }
+      R.picks = list;
+    }
+    // Clicking something already picked takes it out; anything else goes in.
+    function togglePicks(segs) {
+      const hit = (g) => R.picks.some((x) => x.c === g.c && x.p === g.p && x.start < g.end && x.end > g.start);
+      if (segs.every(hit)) { R.picks = R.picks.filter((x) => !segs.some((g) => x.c === g.c && x.p === g.p && x.start < g.end && x.end > g.start)); }
+      else addPicks(segs);
+    }
+
+    // One paragraph's text: popular sentences, your highlights (by color), your picks and the open thread get marks.
+    function marked(text, st, popular, mineByColor, picks, focus) {
+      const layers = [["pop", mergeRuns(popular.map((x) => ({ start: x.start, end: x.end })), text)],
+        ...mineByColor.map(({ color, runs }) => [`mine hl-${color}`, runs]), ["pend", picks], ["foc", focus ? [focus] : []]];
       // Every sentence is a click target (class "s", data-si = its index), so the text itself says it can be picked.
       const sents = sentences(text), cuts = new Set([0, text.length]);
       sents.forEach(([a, b]) => { cuts.add(a); cuts.add(b); });
@@ -593,7 +620,7 @@
       const segs = R.focus.segs || [{ c, p, ...span }], quote = segText(segs);
       const mineAll = cnt.mine || segs.some((x) => rangeCount(st, R.hl, x.c, x.p, x).mine);
       const list = byPara.get(k) || [], top = list.filter((x) => !x.parent_id), kids = (id) => list.filter((x) => x.parent_id === id), kinds = countKinds(top);
-      const canSwitch = sentences(chapters[c].paragraphs[p]).length > 1, relatedCount = k === mainKey ? related.length : 0, d = R.draft;
+      const relatedCount = k === mainKey ? related.length : 0, d = R.draft;
       const row = (x, depth) => `<li class="cm${x.mine ? " mine" : ""}"><span class="av" style="background:hsl(${x.hue} 32% 86%);color:hsl(${x.hue} 35% 26%)" aria-hidden="true">${esc(x.initials)}</span>
         <div class="cmb"><div class="cmh"><b>${esc(x.who)}</b>${x.example ? '<span class="example">Example</span>' : ""}<span class="when">${x.when}</span></div>
         ${x.kind ? `<span class="kchip k-${x.kind}">${KIND_LABEL[x.kind][0]}</span>` : ""}${x.quote && x.quote !== quote ? `<q class="cq">${esc(x.quote)}</q>` : ""}<p>${esc(x.body)}</p>
@@ -603,7 +630,6 @@
         <div class="th-head"><span class="lbl">${ROM[c] || c + 1}. ${esc(chapters[c].title)}</span><button class="x" data-close aria-label="Close">×</button></div>
         <blockquote class="th-quote">${esc(quote.length > 280 ? quote.slice(0, 277).trimEnd() + "..." : quote)}</blockquote>
         <div class="th-hl"><button class="hlbtn2${mineAll ? " on" : ""}" aria-pressed="${mineAll}" data-thl="${mineAll ? 0 : 1}">${I.hl}${mineAll ? "Highlighted" : "Highlight"}</button>${cnt.n > 0 || mineAll ? `<span class="cnt">${countLine(cnt.n, mineAll)}</span>` : ""}</div>
-        <p class="th-sub">${cnt.n === 0 && !mineAll && top.length === 0 ? "Be the first to highlight or respond. Others only ever see a highlight count." : mineAll ? "Saved to your highlights. Others see only the count." : "Highlights are saved to your profile. Others see only the count."}${canSwitch ? " Click another sentence in this paragraph to switch." : ""}</p>
         ${kinds.total > 0 ? `<p class="th-kinds">${kindSummary(kinds)}</p>` : ""}
         ${top.length ? `<ul class="cms">${top.map((x) => row(x, 0)).join("")}</ul>` : ""}
         <form class="reply" data-post>
@@ -618,76 +644,100 @@
       </div>`;
     }
 
-    // How many readers marked what you picked, shown at the start of the toolbar.
-    function toolCount(st, pending) {
-      if (pending.segs.length !== 1) return "";
-      const g = pending.segs[0], { n } = rangeCount(st, R.hl, g.c, g.p, g);
-      return n > 0 ? `<span class="seltool-n">${plural(n, "reader")} highlighted this</span>` : "";
+    // --- the annotation panel: a centered panel in the right margin when there is room, else a dock at the bottom
+    function layout() {
+      const p = $(".rtext p", rd);
+      if (!p) return { side: false };
+      const left = p.getBoundingClientRect().right + (R.wide ? 56 + 76 : 48); // clear of the comment bubbles
+      const room = window.innerWidth - left - 20;
+      return room >= 250 ? { side: true, left: Math.round(left), width: Math.round(Math.min(room, 340)) } : { side: false };
+    }
+    function panel(st, byPara) {
+      const L = layout(), host = $(".annot-host", rd);
+      R.side = L.side;
+      if (!L.side && R.focus) { host.innerHTML = ""; return; } // the thread is in the bottom sheet; keep the dock out of its way
+      const picks = sortedPicks(), n = picks.length;
+      const ownHit = picks.some((g) => R.hl.some((h) => h.mine && h.c === g.c && h.p === g.p && overlaps(h, g.start, g.end)));
+      const off = n ? "" : " disabled";
+      const style = L.side ? ` style="left:${L.left}px;width:${R.focus ? L.width : Math.min(L.width, 236)}px"` : "";
+      if (L.side && R.focus) { host.innerHTML = `<aside class="annot side has-thread"${style} aria-label="Conversation">${thread(st, byPara)}</aside>`; return; }
+      // Just the tools: colors, comment, note, remove (on your own highlight), and × to let go of what you picked.
+      const sw = colors().map((h) => `<button type="button" class="an-sw" data-color="${h.key}" aria-label="Highlight in ${esc(h.name)}"${off}><i style="background:${h.swatch}"></i><span>${esc(h.name)}</span></button>`).join("")
+        + (R.adding ? "" : '<button type="button" class="an-sw an-add" data-addcolor aria-label="New color"><i aria-hidden="true">+</i><span>New color</span></button>');
+      // Adding a color: pick a swatch, name it. With sentences picked, they get highlighted in it right away.
+      const nf = R.adding ? `<form class="an-new" data-newcolor aria-label="New color">
+          <div class="an-choices" role="group" aria-label="Color">${NEW_SWATCHES.map((c) => `<button type="button" data-swatch="${c}" aria-pressed="${R.newSwatch === c}" aria-label="Color ${c}"><i style="background:${c}"></i></button>`).join("")}</div>
+          <input name="cname" value="${esc(R.newName)}" placeholder="e.g. Interview prep" aria-label="Color name" maxlength="28" autocomplete="off">
+          <div class="an-newgo"><button class="btn sm"${R.newName.trim() ? "" : " disabled"}>Add</button><button type="button" class="link sm" data-canceladd>Cancel</button></div>
+        </form>` : "";
+      const x = n ? '<button type="button" class="an-x" data-act="clear" aria-label="Clear">×</button>' : "";
+      host.innerHTML = L.side
+        ? `<aside class="annot side${n ? " on" : ""}"${style} role="toolbar" aria-label="Annotate">${x}
+            <div class="an-sws">${sw}</div>${nf}
+            <div class="an-acts"><button type="button" data-act="comment"${off}>${I.bubble}Comment</button>${canNote ? `<button type="button" data-act="note"${off}>${I.pen}This shaped my thinking</button>` : ""}
+              ${ownHit ? `<button type="button" data-act="unhl">${I.hl}Remove highlight</button>` : ""}</div>
+          </aside>`
+        : `<div class="annot dock${n ? " on" : ""}" role="toolbar" aria-label="Annotate">
+            <span class="an-sws">${sw}</span>${nf}<span class="an-div" aria-hidden="true"></span>
+            <button type="button" data-act="comment" aria-label="Comment"${off}>${I.bubble}<span>Comment</span></button>
+            ${canNote ? `<button type="button" data-act="note" aria-label="This shaped my thinking"${off}>${I.pen}<span>Note</span></button>` : ""}
+            ${ownHit ? `<button type="button" data-act="unhl" aria-label="Remove highlight">${I.hl}<span>Remove</span></button>` : ""}${x}
+          </div>`;
     }
 
+    let lastSt = null, lastByPara = null;
     function draw() {
       hovKey = null;
       const st = stats(), popular = popularOf(st), byPara = new Map();
       R.comments.forEach((x) => { const k = keyOf(x.c, x.p); byPara.set(k, [...(byPara.get(k) || []), x]); });
-      const focus = R.focus, pending = R.pending;
+      lastSt = st; lastByPara = byPara;
+      syncColorStyles();
+      const focus = R.focus;
       const anyMarks = popular.length > 0 || st.some((x) => x.mine);
-      const sheet = !R.wide && focus;
       rd.className = `reader${S.marks ? "" : " nomarks"}${focus ? " has-focus" : ""}`;
       const paras = chapters.map((ch, c) => `<section>${chapters.length > 1 || ch.title ? `<div class="row"><h2 class="chap">${chapters.length > 1 ? `<em>${ROM[c] || c + 1}</em>` : ""}${esc(ch.title)}</h2><div class="rail"></div></div>` : ""}
         ${ch.paragraphs.map((text, p) => {
           const k = keyOf(c, p), count = byPara.get(k)?.length || 0, isFocus = focus?.c === c && focus?.p === p;
-          const pend = pending && pending.mode === "new" && !pending.native ? pending.segs.find((x) => x.c === c && x.p === p) || null : null;
+          const picks = R.picks.filter((x) => x.c === c && x.p === p);
           const focSeg = focus?.segs?.find((x) => x.c === c && x.p === p) || (isFocus ? spanFor(c, p, focus.span, st) : null);
-          const inner = marked(text, st.filter((x) => x.c === c && x.p === p), popular.filter((x) => x.c === c && x.p === p), myRuns(R.hl, c, p, text.length), pend, focSeg);
+          const inner = marked(text, st.filter((x) => x.c === c && x.p === p), popular.filter((x) => x.c === c && x.p === p), myColored(c, p, text.length), picks, focSeg);
           return `<div class="row${isFocus ? " focus" : ""}${k === mainKey ? " pullrow" : ""}" id="p-${c}-${p}"><div class="cell"><p data-k="${k}"${k === mainKey ? ' class="pull"' : ""}>${inner}${count > 0 && !R.wide ? `<button class="ibub" aria-label="${count} comments" data-open="${k}">${I.bubble} ${count}</button>` : ""}</p></div>
-            <div class="rail">${isFocus && R.wide ? `<div class="card">${thread(st, byPara)}</div>` : count > 0 ? `<button class="mbub" data-open="${k}" aria-label="${count} comments on this paragraph">${I.bubble} ${count}</button>` : ""}</div></div>`;
+            <div class="rail">${count > 0 ? `<button class="mbub" data-open="${k}" aria-label="${count} comments on this paragraph">${I.bubble} ${count}</button>` : ""}</div></div>`;
         }).join("")}</section>`).join("");
       const top3 = [...st].filter((x) => x.n >= 2).sort((a, b) => b.n - a.n).slice(0, 3);
       const kinds = countKinds(R.comments.filter((x) => !x.parent_id));
       const [mc, mp] = mainKey ? mainKey.split(":").map(Number) : [0, 0];
       const wname = by.primary;
       rd.innerHTML = `
-        <div class="readbar">${!S.legend && popular.length ? `<p class="legend"><span><u class="key-pop">Dotted lines</u> show what many readers highlighted. <mark class="key-mine">Filled</mark> ones are yours. Click any sentence to highlight it or respond.</span><button class="link sm" data-legend>Got it</button></p>` : "<span>Click any sentence to highlight it or respond. Click again for part of it, or drag across any words.</span>"}
-          ${anyMarks ? `<button class="link sm marksbtn" data-marks>${S.marks ? "Hide highlights" : "Show highlights"}</button>` : ""}</div>
+        ${(!S.legend && popular.length) || anyMarks ? `<div class="readbar">${!S.legend && popular.length ? `<p class="legend"><span><u class="key-pop">Dotted lines</u> show what many readers highlighted. <mark class="key-mine">Filled</mark> ones are yours.</span><button class="link sm" data-legend>Got it</button></p>` : "<span></span>"}
+          ${anyMarks ? `<button class="link sm marksbtn" data-marks>${S.marks ? "Hide highlights" : "Show highlights"}</button>` : ""}</div>` : ""}
         <div class="rtext">${paras}</div>
-        ${pending ? `<div class="seltool${pending.below ? " below" : ""}" style="left:${pending.x}px;top:${pending.y}px" role="toolbar" aria-label="Respond to this sentence">${pending.mode === "new"
-          ? `${toolCount(st, pending)}<button data-tool="hl">${I.hl}Highlight</button><button data-tool="comment">${I.bubble}Comment</button>${canNote ? '<button data-tool="note">This shaped my thinking</button>' : ""}${pending.tip ? `<span class="seltool-tip">${pending.tip}</span>` : ""}`
-          : `<button data-tool="unhl">${I.hl}Remove</button><button data-tool="comment">${I.bubble}Comment</button>${canNote ? '<button data-tool="note">Add note</button>' : ""}`}</div>` : ""}
-        ${sheet ? `<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="false" aria-label="Conversation"><div class="grab" data-close><span></span></div><div class="sheet-body">${thread(st, byPara)}</div></div>` : ""}
+        <div class="annot-host"></div>
+        <div class="sheet-host"></div>
         <div class="endmark" aria-hidden="true"><span></span></div>
         <section class="endsec writerblock" aria-label="About the writer">
           <span class="wav" style="background:hsl(${hueOf(wname)} 32% 86%);color:hsl(${hueOf(wname)} 35% 26%)" aria-hidden="true">${esc(initialsOf(wname))}</span>
           <div><p class="wname">${writerHref ? `<a href="${writerHref}">${esc(wname)}</a>` : esc(wname)}${by.example ? '<span class="example">Example</span>' : ""}</p>
             ${by.secondary ? `<p class="wdesc">${esc(by.secondary)}</p>` : ""}${s.author_bio ? `<p class="wbio">${esc(s.author_bio)}</p>` : ""}
-            <div class="wact"><button class="btn sm" data-respond="${mc}:${mp}">${canNote ? "This shaped my thinking" : "Respond to this story"}</button><a class="link" href="#/write?from=${s.id}">Tell your own version</a></div>
-            ${more.length ? `<p class="wmore">More from this writer: ${more.slice(0, 2).map((m) => `<a href="#/story/${m.id}">${esc(m.title)}</a>`).join(" · ")}</p>` : ""}</div>
+            <div class="wact"><button class="btn sm" data-respond="${mc}:${mp}">${canNote ? "This shaped my thinking" : "Respond to this story"}</button><a class="link" href="#/write?from=${s.id}">Tell your version</a></div>
+            ${more.length ? `<p class="wmore">More: ${more.slice(0, 2).map((m) => `<a href="#/story/${m.id}">${esc(m.title)}</a>`).join(" · ")}</p>` : ""}</div>
         </section>
         <section class="endsec" aria-labelledby="noticed-h"><h2 id="noticed-h">What readers noticed</h2>
-          ${top3.length === 0 ? '<p class="note">Nothing yet. Select a sentence that stays with you.</p>' : `<ol class="tophl">${top3.map((h) => `<li><a href="#" data-goto="${h.c}:${h.p}:${h.start}:${h.end}">${esc(chapters[h.c].paragraphs[h.p].slice(h.start, h.end))}</a><span class="cnt">${countLine(h.n, h.mine)}</span></li>`).join("")}</ol>`}
+          ${top3.length === 0 ? '<p class="note">Nothing yet.</p>' : `<ol class="tophl">${top3.map((h) => `<li><a href="#" data-goto="${h.c}:${h.p}:${h.start}:${h.end}">${esc(chapters[h.c].paragraphs[h.p].slice(h.start, h.end))}</a><span class="cnt">${countLine(h.n, h.mine)}</span></li>`).join("")}</ol>`}
           ${kinds.total >= 5 ? `<p class="kinds">Readers responded with ${kindSummary(kinds)}.</p>` : ""}</section>
         ${related.length ? `<section class="endsec related" id="related" aria-labelledby="related-h"><h2 id="related-h">Others who faced this moment</h2><ul class="rellist">${related.map((r, i) => `<li${i >= 3 ? " data-more-hidden" : ""}><a href="#/story/${r.id}"><span class="t">${esc(r.title)}</span><span class="who">${esc(r.who)}</span><span class="q">${esc(r.quote)}</span></a></li>`).join("")}</ul>${related.length > 3 ? `<button class="link" data-allrel>See all ${related.length} stories</button>` : ""}</section>` : ""}`;
       $$(".rellist [data-more-hidden]", rd).forEach((el) => { el.style.display = "none"; });
+      panel(st, byPara);
+      // Narrow screens: the thread opens in a bottom sheet instead of the side panel.
+      if (focus && !R.side) $(".sheet-host", rd).innerHTML = `<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="false" aria-label="Conversation"><div class="grab" data-close><span></span></div><div class="sheet-body">${thread(st, byPara)}</div></div>`;
+      document.body.classList.toggle("annot-dock", !R.side);
       drawStoc();
     }
+    cleanups.push(() => document.body.classList.remove("annot-dock"));
 
-    // --- selection: select text with a mouse, or tap a sentence on a touch screen
+    // --- picking: click a sentence (or tap it), or drag across words
     const paraOf = (n) => (n ? (n.nodeType === 1 ? n : n.parentElement)?.closest("[data-k]") : null);
     const offsetIn = (p, node, off) => { const r = document.createRange(); r.setStart(p, 0); r.setEnd(node, off); return r.toString().length; };
-    const place = (rect, preferBelow) => { const below = preferBelow || rect.top < 120; return { x: Math.min(Math.max(rect.left + rect.width / 2, 150), window.innerWidth - 150), y: below ? rect.bottom + 10 : rect.top - 10, below }; };
-    function rangeRect(p, st, en) {
-      const walk = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
-      let pos = 0, sn = null, so = 0, enN = null, eo = 0;
-      for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-        if (n.parentElement.closest(".ibub")) continue;
-        const len = n.textContent.length;
-        if (!sn && st <= pos + len) { sn = n; so = st - pos; }
-        if (!enN && en <= pos + len) { enN = n; eo = en - pos; break; }
-        pos += len;
-      }
-      if (!sn || !enN) return null;
-      const r = document.createRange(); r.setStart(sn, so); r.setEnd(enN, eo);
-      return r.getBoundingClientRect();
-    }
     function caretOffset(x, y, p) {
       let node = null, off = 0;
       const cp = document.caretPositionFromPoint?.(x, y);
@@ -697,7 +747,7 @@
     }
     const sentenceAt = (text, pos) => sentences(text).find(([a, b]) => pos >= a && pos <= b) || [0, text.length];
 
-    function pickSelection(native) {
+    function pickSelection() {
       const sel = window.getSelection();
       if (!sel || sel.isCollapsed || !sel.rangeCount) return;
       const r = sel.getRangeAt(0), all = $$(".rtext p[data-k]", rd);
@@ -714,25 +764,19 @@
         if (w.end - w.start >= 2) segs.push({ c, p, ...w });
       }
       if (!segs.length) return;
-      const first = all.find((x) => x.dataset.k === keyOf(segs[0].c, segs[0].p));
-      const rect = native ? r.getBoundingClientRect() : rangeRect(first, segs[0].start, segs[0].end) || r.getBoundingClientRect();
-      R.pending = { segs, ...place(rect, native), mode: "new", native };
-      if (!native) { R.justSelected = true; setTimeout(() => { R.justSelected = false; }, 0); sel.removeAllRanges(); }
+      addPicks(segs);
+      R.justSelected = true; setTimeout(() => { R.justSelected = false; }, 0);
+      sel.removeAllRanges();
       draw();
-    }
-    // Drop the toolbar without redrawing the text, so a new drag selection is never interrupted.
-    function dropPending() {
-      if (!R.pending) return;
-      R.pending = null; $(".seltool", rd)?.remove(); $$(".rtext .pend", rd).forEach((el) => el.classList.remove("pend"));
     }
     const hover = matchMedia("(hover: none)");
     let tipEl = null;
     const dropTip = () => { tipEl?.remove(); tipEl = null; };
 
-    rd.addEventListener("mouseup", (e) => { if (!hover.matches && e.target.closest(".rtext")) pickSelection(false); });
+    rd.addEventListener("mouseup", (e) => { if (!hover.matches && e.target.closest(".rtext")) pickSelection(); });
     rd.addEventListener("mousemove", (e) => {
       const el = e.target.closest(".rtext [data-n]");
-      if (!el || hover.matches || R.pending) { dropTip(); return; }
+      if (!el || hover.matches) { dropTip(); return; }
       if (!tipEl) { tipEl = document.createElement("div"); tipEl.className = "hltip"; tipEl.setAttribute("role", "tooltip"); rd.appendChild(tipEl); }
       tipEl.style.left = `${e.clientX}px`; tipEl.style.top = `${e.clientY - 14}px`; tipEl.textContent = countLine(Number(el.dataset.n), el.dataset.mine === "1");
     });
@@ -746,16 +790,28 @@
       if (sp) $$(`.s[data-si="${sp.dataset.si}"]`, sp.closest("p")).forEach((x) => x.classList.add("hov"));
     }
     rd.addEventListener("mouseover", (e) => { if (!hover.matches) setHover(e.target.closest?.(".rtext .s") || null); });
-    rd.addEventListener("mousedown", (e) => { if (e.target.closest(".seltool")) e.preventDefault(); });
+    rd.addEventListener("mousedown", (e) => { if (e.target.closest(".annot") && !e.target.closest("input, textarea")) e.preventDefault(); });
     rd.addEventListener("input", (e) => {
       const t = e.target;
       if (t.name === "body") { R.draft.body = t.value; const b = t.form.querySelector(".reply-go .btn"); if (b) b.disabled = !t.value.trim(); }
       else if (t.name === "note") R.draft.note = t.value;
       else if (t.name === "q") R.draft.q = t.value;
+      else if (t.name === "cname") { R.newName = t.value; const b = t.form.querySelector(".btn"); if (b) b.disabled = !t.value.trim(); }
     });
     rd.addEventListener("submit", (e) => {
       e.preventDefault();
-      const f = e.target, { c, p } = R.focus;
+      const f = e.target;
+      if (f.matches("[data-newcolor]")) {
+        const name = R.newName.trim();
+        if (!name) return;
+        const color = { key: `c${Date.now().toString(36)}`, name, swatch: R.newSwatch };
+        S.palette = [...(S.palette || []), color]; save();
+        R.adding = false; R.newName = "";
+        const picks = sortedPicks();
+        if (picks.length) { highlight(picks, true, color.key); R.picks = []; }
+        draw(); return;
+      }
+      const { c, p } = R.focus;
       if (f.matches("[data-post]")) {
         const body = R.draft.body.trim();
         if (!body) return;
@@ -767,19 +823,35 @@
         R.comments = commentsOf(s); R.draft = { ...R.draft, body: "", kind: null, replyTo: null };
         draw();
       } else if (f.matches("[data-note]")) {
-        const st = stats(), span = spanFor(c, p, R.focus.span, st);
-        S.notes.push({ id: newId("n"), story_id: s.id, chapter: c, paragraph: p, body: `"${chapters[c].paragraphs[p].slice(span.start, span.end)}"\n\n${R.draft.note}`, question: R.draft.q || null, created_at: new Date().toISOString() });
+        const st = stats(), span = spanFor(c, p, R.focus.span, st), segs = R.focus.segs || [{ c, p, ...span }];
+        S.notes.push({ id: newId("n"), story_id: s.id, chapter: c, paragraph: p, body: `"${segText(segs)}"\n\n${R.draft.note}`, question: R.draft.q || null, created_at: new Date().toISOString() });
         save(); R.draft.sent = true; draw();
       }
     });
     rd.addEventListener("click", (e) => {
       const t = e.target;
-      const tool = t.closest("[data-tool]");
-      if (tool) {
-        const g = R.pending.segs, kind = tool.dataset.tool;
-        if (kind === "hl") { const runs = highlight(g, true); window.getSelection()?.removeAllRanges(); R.pending = { ...R.pending, segs: runs, mode: "own", native: false }; draw(); scheduleOwnDrop(); }
-        else if (kind === "unhl") { highlight(g, false); R.pending = null; draw(); }
-        else threadOn(g, kind);
+      const sw = t.closest("[data-color]");
+      if (sw) {
+        const picks = sortedPicks(), color = colorOf(sw.dataset.color);
+        if (!picks.length) return;
+        highlight(picks, true, color.key);
+        R.picks = [];
+        draw(); return;
+      }
+      if (t.closest("[data-addcolor]")) {
+        const used = new Set(colors().map((x) => x.swatch));
+        R.adding = true; R.newName = ""; R.newSwatch = NEW_SWATCHES.find((c) => !used.has(c)) || NEW_SWATCHES[0];
+        draw(); $(".an-new input", rd)?.focus({ preventScroll: true }); return;
+      }
+      const swc = t.closest("[data-swatch]");
+      if (swc) { R.newSwatch = swc.dataset.swatch; $$("[data-swatch]", rd).forEach((b) => b.setAttribute("aria-pressed", String(b === swc))); return; }
+      if (t.closest("[data-canceladd]")) { R.adding = false; draw(); return; }
+      const act = t.closest("[data-act]");
+      if (act) {
+        const picks = sortedPicks(), a = act.dataset.act;
+        if (a === "clear") { R.picks = []; draw(); }
+        else if (a === "unhl") { highlight(picks, false); R.picks = []; draw(); }
+        else if (picks.length) { R.picks = []; threadOn(picks, a); }
         return;
       }
       if (t.closest("[data-close]")) { R.focus = null; draw(); return; }
@@ -803,9 +875,8 @@
       const para = t.closest(".rtext p[data-k]");
       if (para) onParaClick(e, para);
     });
-    let ownTimer = 0;
-    function scheduleOwnDrop() { clearTimeout(ownTimer); const was = R.pending; ownTimer = setTimeout(() => { if (R.pending === was) dropPending(); }, 3500); }
 
+    // A click toggles the sentence under the pointer in your picks; on one of your highlights it toggles the whole highlight.
     function onParaClick(e, el) {
       if (R.justSelected) { R.justSelected = false; return; }
       if (e.target.closest(".ibub")) return;
@@ -813,41 +884,26 @@
       const [c, p] = el.dataset.k.split(":").map(Number), text = chapters[c].paragraphs[p];
       const pos = caretOffset(e.clientX, e.clientY, el);
       if (pos == null) return;
-      const own = myRuns(R.hl, c, p, text.length).find((r) => pos >= r.start && pos <= r.end);
-      if (own) {
-        const rect = rangeRect(el, own.start, own.end);
-        if (rect) { R.pending = { segs: chainAt(c, p, own), ...place(rect, false), mode: "own" }; draw(); scheduleOwnDrop(); }
-        return;
-      }
-      const [a, b] = sentenceAt(text, pos);
-      const here = R.focus && R.focus.c === c && R.focus.p === p;
-      if (here) { openThread(c, p, { start: a, end: b }, R.intent); return; } // switching sentences in an open thread
-      // First click picks the sentence and shows the options. Clicking inside the pick again narrows it to the clause
-      // under the pointer, then to another clause, and back to the whole sentence; a sentence with one clause closes.
-      const prev = R.prevPending, pv = prev && prev.mode === "new" && prev.segs.length === 1 ? prev.segs[0] : null;
-      const cl = clauses(text, a, b);
-      let span = { start: a, end: b };
-      if (pv && pv.c === c && pv.p === p && pv.start >= a && pv.end <= b) {
-        const whole = pv.start === a && pv.end === b;
-        if (cl.length < 2) { if (whole) return; }
-        else {
-          const at = cl.find(([x, y]) => pos >= x && pos <= y) || cl[0], same = pv.start === at[0] && pv.end === at[1];
-          if (whole || !same) span = { start: at[0], end: at[1] };
-        }
-      }
-      const isWhole = span.start === a && span.end === b;
-      const tip = cl.length < 2 ? "" : isWhole ? "Click again for just part of it" : "Click again for the whole sentence";
-      const rect = rangeRect(el, span.start, span.end);
-      if (rect) { R.pending = { segs: [{ c, p, ...span }], ...place(rect, hover.matches), mode: "new", tip }; draw(); }
+      const own = mergeRuns(myRuns(R.hl, c, p, text.length), text).find((r) => pos >= r.start && pos <= r.end); // the whole continuous band
+      const inPick = R.picks.find((x) => x.c === c && x.p === p && pos >= x.start && pos <= x.end);
+      if (inPick) togglePicks([inPick]);
+      else if (own) togglePicks(chainAt(c, p, own));
+      else { const [a, b] = sentenceAt(text, pos); togglePicks([{ c, p, start: a, end: b }]); }
+      draw();
     }
 
-    listen(window, "keydown", (e) => { if (e.key === "Escape" && (R.focus || R.pending)) { R.focus = null; R.pending = null; draw(); } });
-    listen(window, "pointerdown", (e) => { if (!e.target.closest?.(".seltool")) { R.prevPending = R.pending; dropPending(); } });
-    listen(window, "scroll", () => { dropPending(); dropTip(); }, { passive: true });
+    listen(window, "keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (R.adding) { R.adding = false; draw(); } else if (R.focus) { R.focus = null; draw(); } else if (R.picks.length) { R.picks = []; draw(); }
+    });
+    listen(window, "scroll", dropTip, { passive: true });
+    let resizeT = 0;
+    listen(window, "resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => panel(lastSt, lastByPara), 80); });
     const mq = matchMedia("(min-width: 1100px)"), onWide = () => { R.wide = mq.matches; draw(); };
     listen(mq, "change", onWide);
+    // Touch screens: a long-press selection becomes picks once it settles.
     let selT = 0;
-    listen(document, "selectionchange", () => { if (!hover.matches) return; clearTimeout(selT); selT = setTimeout(() => pickSelection(true), 350); });
+    listen(document, "selectionchange", () => { if (!hover.matches) return; clearTimeout(selT); selT = setTimeout(pickSelection, 450); });
 
     draw();
     if (R.focus) setTimeout(() => document.getElementById(`p-${R.focus.c}-${R.focus.p}`)?.scrollIntoView({ block: "center" }), 0);
@@ -860,11 +916,10 @@
       const saved = S.saved.includes(storyId);
       box.innerHTML = `<button class="btn line sm${saved ? " on" : ""}" aria-pressed="${saved}" aria-expanded="${open}" aria-haspopup="dialog" data-save>${I.bookmark(saved)} ${saved ? "Saved" : "Save"}</button>
         ${open ? `<div class="savem-pop" role="dialog" aria-label="Save to a collection">
-          <p class="savem-hd">${I.bookmark(true)} Saved to your list</p><p class="savem-lbl">${I.stack} Add to a collection</p>
-          ${S.collections.length ? `<ul class="savem-list">${S.collections.map((c) => `<li><label><input type="checkbox" data-pick="${c.id}"${c.entries.some((e) => e.id === storyId) ? " checked" : ""}><span class="savem-t">${esc(c.title)}</span><span class="savem-vis" title="${c.published ? "Public" : "Private"}">${c.published ? I.globe : I.lock}</span></label></li>`).join("")}</ul>` : ""}
-          ${naming ? `<form class="savem-new"><input name="t" placeholder="Name it, e.g. Before my first job" aria-label="New collection name" maxlength="120"><button class="btn sm">Create</button></form>` : '<button class="savem-add" data-new>+ New collection</button>'}
-          <p class="savem-note">New collections are private. Make one public from your profile when you want others to see it.</p>
-          <div class="savem-ft"><a href="#/me?tab=collections" class="link">Your collections</a><button class="savem-rm" data-unsave>Remove from Saved</button></div></div>` : ""}`;
+          <p class="savem-lbl">${I.stack} Add to a collection</p>
+          ${S.collections.length ? `<ul class="savem-list">${S.collections.map((c) => `<li><label><input type="checkbox" data-pick="${c.id}"${c.entries.some((e) => e.id === storyId) ? " checked" : ""}><span class="savem-t">${esc(c.title)}</span><span class="savem-vis" aria-label="${c.published ? "Public" : "Private"}">${c.published ? I.globe : I.lock}</span></label></li>`).join("")}</ul>` : ""}
+          ${naming ? `<form class="savem-new"><input name="t" placeholder="e.g. Before my first job" aria-label="Collection name" maxlength="120"><button class="btn sm">Create</button></form>` : '<button class="savem-add" data-new>+ New collection</button>'}
+          <div class="savem-ft"><button class="savem-rm" data-unsave>Unsave</button></div></div>` : ""}`;
       if (naming) $(".savem-new input", box)?.focus();
     }
     box.addEventListener("click", (e) => {
@@ -955,7 +1010,7 @@
     while (opening.length > 3 && /^(in|of|the|a|an|and|to|at|for|my|was|it|that|on|with|but)$/i.test(opening[opening.length - 1])) opening.pop();
     const first = opening.join(" ");
     const title = first ? first[0].toUpperCase() + first.slice(1).replace(/[,;:]$/, "") : "";
-    return { title, chapters, note: spoken ? "Shaped (prototype): filler taken out, sections and a title suggested by simple rules. In the app, Claude does this and keeps your sentences yours." : "Organized (prototype): sections and a title suggested by simple rules. In the app, Claude does this and keeps your sentences yours." };
+    return { title, chapters, note: spoken ? "Filler removed. Sections and title suggested." : "Sections and title suggested." };
   }
   const freshDraft = (from = null) => ({ mode: "choose", from, takes: "", spoken: false, title: "", dek: "", body: "", tags: [], look: "classic", accent: "gold", vis: "description", note: "", before: null, editing: null });
 
@@ -972,10 +1027,10 @@
 
     function draw() {
       if (D.mode === "choose") {
-        app.innerHTML = `<main class="wide tellpage"><div class="startpick"><h1>How do you want to start?</h1><p class="startpick-sub">Either way, you edit everything before anyone sees it.</p>${fromQ}
+        app.innerHTML = `<main class="wide tellpage"><div class="startpick"><h1>How do you want to start?</h1>${fromQ}
           <div class="startpick-cards">
-            <button type="button" class="startcard tell" data-mode="tell"><span class="startcard-ic">${I.mic}</span><b>Talk or jot it down</b><span>Say it or type it however it comes out, in any order. We take out the ums and repeats and suggest sections and a title. Your sentences stay yours.</span><em>Start talking →</em></button>
-            <button type="button" class="startcard write" data-mode="edit"><span class="startcard-ic">${I.pen}</span><b>Write it yourself</b><span>Go straight to the editor with a live preview. Ask for a polish anytime if you want sections and a title suggested.</span><em>Open the editor →</em></button>
+            <button type="button" class="startcard tell" data-mode="tell"><span class="startcard-ic">${I.mic}</span><b>Talk it through</b></button>
+            <button type="button" class="startcard write" data-mode="edit"><span class="startcard-ic">${I.pen}</span><b>Write it yourself</b></button>
           </div></div></main>`;
       } else if (D.mode === "tell") drawComposer();
       else drawStudio();
@@ -987,16 +1042,15 @@
     function drawComposer() {
       const total = wordCount(D.takes);
       app.innerHTML = `<main class="wide tellpage"><div class="tell composer">
-        <button type="button" class="link c-back" data-back>← Other ways to start</button>
-        <header class="c-head"><h1>Talk it through, or jot it down.</h1><p>${STARTER} Start anywhere, in any order. Rough is fine.</p></header>${fromQ}
-        <div class="c-box${listening ? " live" : ""}"><div class="c-body"><textarea class="c-text" rows="8" placeholder="Tap the mic and talk, or start typing here." aria-label="Your story">${esc(D.takes)}</textarea></div>
+        <button type="button" class="link c-back" data-back>← Back</button>
+        <header class="c-head"><h1>${STARTER}</h1></header>${fromQ}
+        <div class="c-box${listening ? " live" : ""}"><div class="c-body"><textarea class="c-text" rows="8" placeholder="Talk or type" aria-label="Story">${esc(D.takes)}</textarea></div>
           <div class="c-bar">${Speech ? `<button type="button" class="c-mic${listening ? " on" : ""}" aria-pressed="${listening}" data-mic aria-label="${listening ? "Pause" : "Talk"}">${I.mic}</button>` : ""}
-            <span class="c-state">${listening ? '<i class="c-dot"></i>Listening' : !Speech ? "Type your story" : D.spoken ? "Paused" : "Tap to talk"}</span><span class="c-fill"></span>
+            <span class="c-state">${listening ? '<i class="c-dot"></i>Listening' : D.spoken ? "Paused" : ""}</span><span class="c-fill"></span>
             <span class="c-count">${total ? `${total.toLocaleString()} ${total === 1 ? "word" : "words"}` : ""}</span>
             ${D.spoken || !total ? `<button class="btn" data-shape="shape"${total ? "" : " disabled"}>Turn into a story</button>` : `<button class="c-ghost" data-shape="asis">Keep as written</button><button class="btn" data-shape="organize">Help me organize</button>`}</div></div>
         <p class="err c-err" hidden></p>
-        <p class="c-foot">No audio is recorded. Your words stay in this browser, and nothing is published until you approve it.</p>
-        ${!D.takes ? '<button type="button" class="c-ghost c-example" data-example>Load the example telling (fictional)</button>' : ""}</div></main>`;
+        ${!D.takes ? '<button type="button" class="c-ghost c-example" data-example>Load example</button>' : ""}</div></main>`;
       const ta = $(".c-text", app), fit = () => { ta.style.height = "auto"; ta.style.height = `${ta.scrollHeight}px`; };
       fit();
       ta.addEventListener("input", () => {
@@ -1031,42 +1085,41 @@
       const words = wordCount(D.body.replace(/^#{1,3}\s.*$/gm, ""));
       const custom = D.tags.filter((t) => !THEMES.includes(t)), p = S.profile;
       const mini = (k) => {
-        const desc = p.description || "Your description";
-        const primary = k === "anonymous" ? "Anonymous writer" : k === "named" ? p.name || "Your name" : desc;
+        const desc = p.description || "Description";
+        const primary = k === "anonymous" ? "Anonymous writer" : k === "named" ? p.name || "Name" : desc;
         const secondary = k === "anonymous" ? null : k === "named" ? desc : p.affiliation || null;
         return `<span class="mini-by" aria-hidden="true"><i class="${k === "anonymous" ? "anon" : ""}">${k === "named" ? esc((p.name || "Y").trim()[0]?.toUpperCase()) : ""}</i><span><em>${esc(primary)}</em>${secondary ? `<span>${esc(secondary)}</span>` : ""}</span></span>`;
       };
       app.innerHTML = `<main class="wide tellpage"><div class="tell review studio">
         <div class="studio-top">
-          ${D.editing ? `<a class="link" href="#/story/${D.editing}">← Back to your story</a>` : `<button type="button" class="link" data-over>← Start over</button><span class="saved-note">${words ? "Draft saved on this device" : "New story"}</span>`}
-          <details class="info"><summary aria-label="How this works">${I.info}</summary><p>Polish is optional: it suggests sections and a title (and takes out the ums from anything you talked through), without rewriting your sentences. In this prototype it runs simple rules in the browser instead of Claude. Nothing goes out until you publish.</p></details>
+          ${D.editing ? `<a class="link" href="#/story/${D.editing}">← Back</a>` : `<button type="button" class="link" data-over>← Start over</button>${words ? '<span class="saved-note">Saved</span>' : ""}`}
           <div class="viewtabs" role="tablist" aria-label="Edit or preview"><button type="button" role="tab" aria-selected="${view === "edit"}" data-view="edit">Edit</button><button type="button" role="tab" aria-selected="${view === "preview"}" data-view="preview">Preview</button></div>
-          <button type="button" class="tool-btn" data-polish${words < 15 ? ' disabled title="Write a few sentences first"' : ' title="Suggest sections and a title"'}>${I.spark} Polish</button>
+          <button type="button" class="tool-btn" data-polish${words < 15 ? " disabled" : ""}>${I.spark} Polish</button>
           <button type="button" class="btn" data-pub>${D.editing ? "Save changes…" : "Publish…"}</button>
         </div>
         ${D.note ? `<div class="polished" role="status"><span>${esc(D.note)}</span>${D.before ? '<button type="button" class="link" data-undo>Undo polish</button>' : ""}</div>` : ""}
         <p class="err studio-err" hidden></p>
         <div class="studio-cols" data-view="${view}">
           <div class="studio-edit">${fromQ}
-            ${!D.body && !D.editing ? '<button type="button" class="link quiet" data-example>Load the example telling (fictional, as if spoken)</button>' : ""}
+            ${!D.body && !D.editing ? '<button type="button" class="link quiet" data-example>Load example</button>' : ""}
             <textarea class="doc-title" aria-label="Title" rows="1" placeholder="Title" name="title">${esc(D.title)}</textarea>
-            <textarea class="doc-dek" aria-label="Subtitle" rows="1" placeholder="Add a subtitle (optional)" name="dek">${esc(D.dek)}</textarea>
-            <textarea class="proto-body" aria-label="Story" name="body" placeholder="Tell it here. Leave a blank line between paragraphs.">${esc(D.body)}</textarea>
-            <p class="proto-hint">Prototype editor: a blank line starts a new paragraph, and a line that starts with <code>## </code> starts a new section. The app uses a rich text editor here.</p>
+            <textarea class="doc-dek" aria-label="Subtitle" rows="1" placeholder="Subtitle" name="dek">${esc(D.dek)}</textarea>
+            <textarea class="proto-body" aria-label="Story" name="body" placeholder="Story">${esc(D.body)}</textarea>
+            <p class="proto-hint">Blank line: new paragraph. <code>## </code>: new section.</p>
           </div>
           <div class="studio-prev" aria-label="Preview">
-            <div class="prev-hd"><span class="lbl">Preview</span>
-              <span class="prev-looks" role="radiogroup" aria-label="Look">${LOOKS.map(([k, n, b]) => `<button type="button" role="radio" aria-checked="${D.look === k}" title="${b}" data-look="${k}">${n}</button>`).join("")}</span>
-              <span class="prev-sw" role="radiogroup" aria-label="Accent color">${ACCENTS.map(([k, n, c]) => `<button type="button" role="radio" aria-checked="${D.accent === k}" title="${n}" aria-label="${n}" data-accent="${k}"><i style="background:${c}"></i></button>`).join("")}</span></div>
+            <div class="prev-hd">
+              <span class="prev-looks" role="radiogroup" aria-label="Look">${LOOKS.map(([k, n, b]) => `<button type="button" role="radio" aria-checked="${D.look === k}" data-look="${k}">${n}</button>`).join("")}</span>
+              <span class="prev-sw" role="radiogroup" aria-label="Accent color">${ACCENTS.map(([k, n, c]) => `<button type="button" role="radio" aria-checked="${D.accent === k}" aria-label="${n}" data-accent="${k}"><i style="background:${c}"></i></button>`).join("")}</span></div>
             <div class="prev-paper">${previewHtml()}</div>
           </div>
         </div>
         <dialog class="pubdlg"><form method="dialog">
-          <h2>${D.editing ? "Save your changes" : "Before it goes out"}</h2>
+          <h2>${D.editing ? "Save changes" : "Publish"}</h2>
           <div class="fld"><span>Themes <small>(up to 3)</small></span>
             <div class="chips">${[...THEMES, ...custom].map((t) => `<button type="button" aria-pressed="${D.tags.includes(t)}" data-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div>
-            <div class="addtag"><input name="newtag" maxlength="24" aria-label="Add your own theme" placeholder="${D.tags.length >= 3 ? "Unpick one to add your own" : "Add your own"}"${D.tags.length >= 3 ? " disabled" : ""}></div></div>
-          <div class="fld"><span>Who sees it as yours</span><div class="viscards" role="radiogroup" aria-label="Who sees it as yours">${VIS.map(([k, l, h]) => `<button type="button" role="radio" aria-checked="${D.vis === k}" data-vis="${k}"><b>${l}</b>${mini(k)}<small>${h}</small></button>`).join("")}</div></div>
+            <div class="addtag"><input name="newtag" maxlength="24" aria-label="Add a theme" placeholder="Add a theme"${D.tags.length >= 3 ? " disabled" : ""}></div></div>
+          <div class="fld"><span>Byline</span><div class="viscards" role="radiogroup" aria-label="Byline">${VIS.map(([k, l, h]) => `<button type="button" role="radio" aria-checked="${D.vis === k}" data-vis="${k}"><b>${l}</b>${mini(k)}</button>`).join("")}</div></div>
           <p class="err" hidden></p>
           <div class="wbar"><button type="button" class="link" data-keep>Keep editing</button><button type="button" class="btn" data-publish>${D.editing ? "Save changes" : "Publish"}</button></div>
         </form></dialog>
@@ -1127,7 +1180,7 @@
         return;
       }
       if (t.closest("[data-over]")) {
-        if (D.body.trim() && !confirm("Start over? This draft will be cleared from this device.")) return;
+        if (D.body.trim() && !confirm("Start over? This draft will be cleared.")) return;
         S.draft = freshDraft(D.from); save(); route(); return;
       }
       const v = t.closest("[data-view]");
@@ -1188,7 +1241,7 @@
     const saved = S.saved.map(storyById).filter(Boolean);
     const groups = [];
     for (const s of allStories()) {
-      const lines = mergeByPara(S.hl.filter((h) => h.story_id === s.id)).map((h) => ({ text: s.chapters[h.c]?.paragraphs[h.p]?.slice(h.start ?? 0, h.end ?? undefined) || "", c: h.c, p: h.p })).filter((l) => l.text);
+      const lines = mergeByPara(S.hl.filter((h) => h.story_id === s.id)).map((h) => ({ text: s.chapters[h.c]?.paragraphs[h.p]?.slice(h.start ?? 0, h.end ?? undefined) || "", c: h.c, p: h.p, color: colorOf(h.color) })).filter((l) => l.text);
       const comments = S.comments.filter((c) => c.story_id === s.id).map((c) => ({ body: c.body, kind: c.kind, reply: !!c.parent_id, quote: c.quote || "", c: c.chapter, p: c.paragraph, at: c.created_at }));
       if (lines.length || comments.length) groups.push({ story: s, lines, comments });
     }
@@ -1206,34 +1259,33 @@
     const KIND = { same: "Same here", question: "Question", different: "A different view" };
     const hlCount = groups.reduce((n, g) => n + g.lines.length + g.comments.length, 0);
     let body = "";
-    if (tab === "published") body = published.length === 0 ? '<p class="note">Nothing yet. <a href="#/write">Write your first story</a>: talk it through or type it.</p>'
+    if (tab === "published") body = published.length === 0 ? '<p class="note">Nothing yet. <a href="#/write">Write a story</a></p>'
       : `<ol class="idx">${pubShown.map((s) => `<li><a href="#/story/${s.id}" class="idx-row"><span class="idx-date">${fmtDate(s.created_at)}</span><span class="idx-main"><span class="idx-t">${esc(s.title)}</span>${s.dek ? `<span class="idx-d">${esc(s.dek)}</span>` : ""}
           <span class="idx-meta"><span class="vis vis-${s.visibility}">${VIS_LABEL[s.visibility]}</span>${s.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</span></span>
           <span class="idx-nums"><span>${readMinutes(s)} min read</span><span>${plural(act.get(s.id)?.highlights || 0, "highlight")}</span><span>${plural(act.get(s.id)?.comments || 0, "comment")}</span></span></a></li>`).join("")}</ol>`;
     else if (tab === "collections") {
       const shown = mine.filter((c) => !q || `${c.title} ${c.note}`.toLowerCase().includes(q));
-      body = `<p class="idx-note">Organize stories, yours and other people's, into collections. Save any story into one from its Save button. Private collections are only for you; public ones show on Collections for everyone.</p>
-        <div class="mycolls"><a href="#" class="ccard newc" data-newcoll><span class="newc-plus" aria-hidden="true">+</span><span class="ct">New collection</span><span class="cn">Gather stories, yours or anyone's, around a question or a moment. It stays private until you make it public.</span></a>
+      body = `        <div class="mycolls"><a href="#" class="ccard newc" data-newcoll><span class="newc-plus" aria-hidden="true">+</span><span class="ct">New collection</span></a>
           ${shown.map((c) => `<div class="ccard stack mine">${I.ribbon}<a href="#/collections/${c.id}" class="mine-open"><span class="ck">${I.stack}${plural(c.count, "story", "stories")}</span><span class="ct">${esc(c.title)}</span>${c.note ? `<span class="cn">${esc(c.note)}</span>` : ""}</a>
             <span class="mine-ft">${ptog(c)}<a href="#/collections/${c.id}" class="link">Edit</a></span></div>`).join("")}</div>`;
-    } else if (tab === "saved") body = saved.length === 0 ? '<p class="note">Stories you save while reading land here, for the next time the decision comes back.</p>'
+    } else if (tab === "saved") body = saved.length === 0 ? '<p class="note">Nothing saved yet.</p>'
       : `<ol class="idx">${savedShown.map((s) => `<li><a href="#/story/${s.id}" class="idx-row"><span class="idx-date">${fmtDate(s.created_at)}</span><span class="idx-main"><span class="idx-t">${esc(s.title)}</span>${s.dek ? `<span class="idx-d">${esc(s.dek)}</span>` : ""}<span class="idx-meta"><span class="vis">${esc(byline(s).primary)}</span>${s.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</span></span></a></li>`).join("")}</ol>`;
-    else body = groups.length === 0 ? '<p class="note">Sentences you highlight and comments you leave while reading land here. Other readers only ever see a count of your highlights.</p>'
+    else body = groups.length === 0 ? '<p class="note">Nothing yet.</p>'
       : hlShown.map(({ story, lines, comments }) => `<div class="entry myhl"><a href="#/story/${story.id}" class="t">${esc(story.title)}</a><div class="byline">${esc(byline(story).primary)}</div>
-          ${lines.map((l) => `<a href="#/story/${story.id}?open=${l.c}:${l.p}" class="myq">${esc(l.text)}</a>`).join("")}
-          ${comments.map((m) => `<a href="#/story/${story.id}${m.c == null ? "" : `?open=${m.c}:${m.p}`}" class="mycm">${m.quote ? `<span class="mycm-q">${esc(m.quote)}</span>` : ""}<span class="mycm-b">${esc(m.body)}</span><span class="mycm-m">${I.comment}${m.reply ? "Your reply" : (m.kind && KIND[m.kind]) || "Your comment"} · ${fmtDate(m.at)}</span></a>`).join("")}</div>`).join("");
+          ${lines.map((l) => `<a href="#/story/${story.id}?open=${l.c}:${l.p}" class="myq" style="border-left-color:${l.color.swatch}">${esc(l.text)}</a>`).join("")}
+          ${comments.map((m) => `<a href="#/story/${story.id}${m.c == null ? "" : `?open=${m.c}:${m.p}`}" class="mycm">${m.quote ? `<span class="mycm-q">${esc(m.quote)}</span>` : ""}<span class="mycm-b">${esc(m.body)}</span><span class="mycm-m">${I.comment}${m.reply ? "Reply" : (m.kind && KIND[m.kind]) || "Comment"} · ${fmtDate(m.at)}</span></a>`).join("")}</div>`).join("");
 
     app.innerHTML = `<main class="wide mepage">
       <header class="masthead"><span class="mh-av" aria-hidden="true">${esc(name.trim()[0]?.toUpperCase())}</span>
-        <div class="mh-who"><p class="kicker mh-kick">Your stories</p><h1>${esc(name)}</h1>${sub ? `<p class="mh-sub">${esc(sub)}</p>` : ""}${p.bio ? `<p class="mh-bio">${esc(p.bio)}</p>` : ""}
-          <p class="mh-stats"><span><b>${published.length}</b> ${published.length === 1 ? "story" : "stories"}</span><span><b>${totalWords.toLocaleString()}</b> words</span><span><b>${reached}</b> highlights and comments from readers</span>${since ? `<span>Writing since ${since}</span>` : ""}</p></div>
+        <div class="mh-who"><h1>${esc(name)}</h1>${sub ? `<p class="mh-sub">${esc(sub)}</p>` : ""}${p.bio ? `<p class="mh-bio">${esc(p.bio)}</p>` : ""}
+          <p class="mh-stats"><span><b>${published.length}</b> ${published.length === 1 ? "story" : "stories"}</span><span><b>${totalWords.toLocaleString()}</b> words</span><span><b>${reached}</b> reader responses</span>${since ? `<span>Writing since ${since}</span>` : ""}</p></div>
         <div class="mh-act"><a href="#/write" class="btn">${I.pen} Write a story</a><button type="button" class="btn line" data-editprofile>Edit profile</button></div></header>
-      <div class="idx-bar"><nav class="ptabs" aria-label="Your lists">
-          <a href="${link({ tab: "published", tag: undefined })}"${tab === "published" ? ' aria-current="page"' : ""}>Your stories <span class="count">${published.length}</span></a>
+      <div class="idx-bar"><nav class="ptabs" aria-label="Profile">
+          <a href="${link({ tab: "published", tag: undefined })}"${tab === "published" ? ' aria-current="page"' : ""}>Stories <span class="count">${published.length}</span></a>
           <a href="${link({ tab: "collections", tag: undefined })}"${tab === "collections" ? ' aria-current="page"' : ""}>Collections <span class="count">${mine.length}</span></a>
           <a href="${link({ tab: "saved", tag: undefined })}"${tab === "saved" ? ' aria-current="page"' : ""}>Saved <span class="count">${saved.length}</span></a>
           <a href="${link({ tab: "highlights", tag: undefined })}"${tab === "highlights" ? ' aria-current="page"' : ""}>Highlights &amp; comments <span class="count">${hlCount}</span></a></nav>
-        <form class="idx-search" role="search">${I.search.replace("<svg", '<svg width="16" height="16"')}<input name="q" value="${esc(qParam)}" placeholder="Search titles, themes and words" aria-label="Search"></form></div>
+        <form class="idx-search" role="search">${I.search.replace("<svg", '<svg width="16" height="16"')}<input name="q" value="${esc(qParam)}" placeholder="Search" aria-label="Search"></form></div>
       ${themes.length && tab !== "collections" ? `<div class="idx-tags" aria-label="Filter by theme"><a href="${link({ tag: undefined })}"${!tag ? ' aria-current="true"' : ""}>All</a>${themes.map((t) => `<a href="${link({ tag: t })}"${tag === t ? ' aria-current="true"' : ""}>${esc(t)}</a>`).join("")}</div>` : ""}
       ${(q || tag) && tab !== "collections" ? `<p class="idx-note">Showing ${tab === "published" ? pubShown.length : tab === "saved" ? savedShown.length : hlShown.length} matching${q ? ` “${esc(qParam)}”` : ""}${tag ? ` in ${esc(tag)}` : ""}. <a href="${link({ q: "", tag: undefined })}">Clear</a></p>` : ""}
       ${body}</main>`;
@@ -1249,8 +1301,9 @@
   // Your highlights in one paragraph, merged into runs.
   function mergeByPara(list) {
     const by = new Map();
-    list.forEach((h) => { const k = keyOf(h.c, h.p); by.set(k, [...(by.get(k) || []), h]); });
-    return [...by.values()].flatMap((l) => mergeRuns(l.map((h) => ({ start: h.start ?? 0, end: h.end ?? 1e9 })), "").map((r) => ({ c: l[0].c, p: l[0].p, start: r.start, end: r.end === 1e9 ? null : r.end })));
+    list.forEach((h) => { const k = `${keyOf(h.c, h.p)}|${h.color || "gold"}`; by.set(k, [...(by.get(k) || []), h]); });
+    return [...by.values()].flatMap((l) => mergeRuns(l.map((h) => ({ start: h.start ?? 0, end: h.end ?? 1e9 })), "").map((r) => ({ c: l[0].c, p: l[0].p, start: r.start, end: r.end === 1e9 ? null : r.end, color: l[0].color || "gold" })))
+      .sort((a, b) => a.c - b.c || a.p - b.p || (a.start ?? 0) - (b.start ?? 0));
   }
   // Private / Public switch for one of your collections (src/components/collections/PublicToggle.tsx)
   const ptog = (c) => `<span class="ptog-wrap"><span class="ptog" role="radiogroup" aria-label="Who can see this collection" data-coll="${c.id}" data-empty="${c.count === 0}"><button role="radio" aria-checked="${!c.published}" data-on="0">${I.lock} Private</button><button role="radio" aria-checked="${c.published}" data-on="1">${I.globe} Public</button></span><small class="ptog-err" hidden>Add a story first.</small></span>`;
@@ -1265,7 +1318,7 @@
     return true;
   }
   function newCollection() {
-    const t = prompt("Name your collection, e.g. Before my first job");
+    const t = prompt("Collection name");
     if (!t?.trim()) return;
     const id = newId("col");
     S.collections.unshift({ id, title: t.trim().slice(0, 120), note: "", published: false, created_at: new Date().toISOString(), entries: [] });
@@ -1275,8 +1328,8 @@
   function editProfile() {
     const p = S.profile, d = document.createElement("dialog");
     d.className = "pubdlg";
-    d.innerHTML = `<form method="dialog"><h2>Your profile</h2>
-      <label class="fld"><span>Name <small>(shown only on stories you publish as Named)</small></span><input name="name" value="${esc(p.name)}"></label>
+    d.innerHTML = `<form method="dialog"><h2>Profile</h2>
+      <label class="fld"><span>Name</span><input name="name" value="${esc(p.name)}"></label>
       <label class="fld"><span>Description</span><input name="description" value="${esc(p.description)}" placeholder="e.g. Second-year PhD student"></label>
       <label class="fld"><span>Affiliation</span><input name="affiliation" value="${esc(p.affiliation)}"></label>
       <label class="fld"><span>Bio</span><textarea name="bio" rows="3">${esc(p.bio)}</textarea></label>
@@ -1297,12 +1350,11 @@
   function CollectionsIndex() {
     const list = forExplore(collections()), passage = anthology(1)[0];
     app.innerHTML = `<main class="feed cindex-ed">
-      <header class="feed-intro"><p class="kicker dateline">Collections</p><h1 class="ed-h1">Stories, gathered by hand</h1>
-        <p class="standfirst">Readers and writers stack stories around a moment: recruiting season, a first job, a hard switch. Make your own from any story's Save button.</p>
-        <div class="ed-actions"><button type="button" class="btn sm" data-newcoll>Start a collection</button><a href="#/collections/passages" class="link">The lines readers keep highlighting</a></div></header>
+      <header class="feed-intro"><h1 class="ed-h1">Collections</h1>
+        <div class="ed-actions"><button type="button" class="btn sm" data-newcoll>New collection</button></div></header>
       <ol class="ed-index">${list.map((c, i) => { const season = seasonLabel(c); return `<li><a href="#/collections/${c.id}" class="ed-entry"><span class="cnum" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
         <span class="ed-entry-main"><span class="kicker">${season ? `${esc(season)} · ` : ""}${plural(c.count, "story", "stories")}${c.example ? '<span class="example">Example</span>' : ""}</span><span class="post-t">${esc(c.title)}</span>${c.note ? `<span class="post-d">${esc(c.note)}</span>` : ""}<span class="post-meta">Picked by ${esc(c.curator)}</span></span></a></li>`; }).join("")}</ol>
-      ${list.length === 0 ? '<p class="note">No collections yet. Start one from any story\'s Save button.</p>' : ""}
+      ${list.length === 0 ? '<p class="note">No collections yet.</p>' : ""}
       ${passage ? `<a href="#/collections/passages" class="ed-close"><span class="kicker">Most highlighted</span><blockquote class="post-q">${esc(passage.text)}</blockquote><span class="post-meta">${plural(passage.n, "reader")} highlighted this · ${esc(passage.title)}</span></a>` : ""}
     </main>`;
     $("[data-newcoll]", app).addEventListener("click", newCollection);
@@ -1315,18 +1367,18 @@
     const more = forExplore(all.filter((o) => o.id !== c.id)).slice(0, 3);
     app.innerHTML = `<main class="wide"><article class="cview ${tintOf(c.id)}">
       <a href="#/collections" class="cback">← Collections</a>
-      ${c.mine ? `<div class="cowner"><span>Your collection. Private means only you can see it; public shows it on Collections.</span>
+      ${c.mine ? `<div class="cowner">
         ${ptog(c)}
         <button type="button" class="btn line sm" data-rename>Rename</button><button type="button" class="link" data-del>Delete</button></div>` : ""}
       <header class="chead enter">${I.ribbon}<span class="ckick">${season ? `${esc(season)} · ` : ""}${plural(c.count, "story", "stories")}${c.example ? '<span class="example">Example</span>' : ""}</span>
         <h1>${esc(c.title)}</h1>${c.note ? `<p class="cnote">${esc(c.note)}</p>` : ""}<p class="ccur">Picked by <b>${esc(c.curator)}</b></p></header>
       <div class="cbody"><ol class="centries">${c.entries.map((e, i) => `<li><span class="cnum" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div>${e.why ? `<p class="cwhy">${esc(e.why)}</p>` : ""}
           <a href="#/story/${e.id}" class="cstory"><span class="ct">${esc(e.title)}</span><span class="cd">${esc(e.dek)}</span><span class="byline"><b>${esc(e.who)}${e.example ? '<span class="example">Example</span>' : ""}</b>${esc(e.whoMore || "")}</span></a>
-          ${c.mine ? `<button type="button" class="link sm" data-rm="${e.id}">Remove from collection</button>` : ""}</div></li>`).join("")}</ol>
-        <aside class="crail">${themes.length ? `<section><span class="lbl">Themes in here</span><div class="crail-tags">${themes.map((t) => `<span>${esc(t)}</span>`).join("")}</div></section>` : ""}
+          ${c.mine ? `<button type="button" class="link sm" data-rm="${e.id}">Remove</button>` : ""}</div></li>`).join("")}</ol>
+        <aside class="crail">${themes.length ? `<section><span class="lbl">Themes</span><div class="crail-tags">${themes.map((t) => `<span>${esc(t)}</span>`).join("")}</div></section>` : ""}
           ${more.length ? `<section><span class="lbl">More collections</span>${more.map((o) => `<a href="#/collections/${o.id}">${esc(o.title)}<small>${plural(o.count, "story", "stories")}</small></a>`).join("")}</section>` : ""}
-          <section><a href="#/collections/passages" class="crail-anth">The lines readers keep highlighting →</a></section></aside></div>
-      ${!c.entries.length ? `<p class="note">No stories in this collection yet. Open any story and use Save to add it here.</p>` : ""}
+          <section><a href="#/collections/passages" class="crail-anth">Most highlighted →</a></section></aside></div>
+      ${!c.entries.length ? `<p class="note">No stories yet.</p>` : ""}
     </article></main>`;
     if (!c.mine) return;
     const raw = S.collections.find((x) => x.id === id);
@@ -1342,9 +1394,9 @@
   function Passages() {
     const list = anthology(30);
     app.innerHTML = `<main class="wide"><div class="cpass"><a href="#/collections" class="cback">← Collections</a>
-      <header class="chead"><h1>The lines readers keep highlighting</h1><p class="dek">The most highlighted sentences across every story. Readers only ever see the counts, never who. Each one opens in its story.</p></header>
+      <header class="chead"><h1>Most highlighted</h1></header>
       <div class="pgrid">${list.map((p) => `<a href="#/story/${p.storyId}?open=${p.chapter}:${p.paragraph}" class="pq"><q><span class="sweep">${esc(p.text)}</span></q><span class="pn">${plural(p.n, "reader")} highlighted this</span><span class="pfrom"><b>${esc(p.title)}</b>${esc(p.who)}${p.example ? '<span class="example">Example</span>' : ""}</span></a>`).join("")}</div>
-      ${!list.length ? '<p class="note">Nothing highlighted enough yet.</p>' : ""}</div></main>`;
+      ${!list.length ? '<p class="note">Nothing yet.</p>' : ""}</div></main>`;
   }
 
   // A writer's page (src/components/WriterPage.tsx)
@@ -1359,7 +1411,7 @@
   }
 
   function NotFound() {
-    app.innerHTML = `<main class="wide"><div class="topbar"><a href="#/">← Explore</a></div><h1 class="st">Nothing here</h1><p class="dek">That page doesn't exist in the prototype, or the story was unpublished.</p></main>`;
+    app.innerHTML = `<main class="wide"><div class="topbar"><a href="#/">← Explore</a></div><h1 class="st">Not found</h1></main>`;
   }
 
   route();

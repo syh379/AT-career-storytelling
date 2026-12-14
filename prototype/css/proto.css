@@ -4,11 +4,11 @@
 html{--sans:"DM Sans";--serif:"Newsreader";--f-display:"Playfair Display";--f-book:"Lora";--f-modern:"Space Grotesk";--f-round:"Nunito";--f-tall:"Oswald";--f-hand:"Caveat";--f-type:"Courier Prime"}
 
 /* A quiet marker that this is the prototype, not the app. */
-.proto-flag{position:fixed;right:14px;top:12px;z-index:30;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;border-radius:999px;background:var(--bg);
+.proto-flag{position:fixed;right:14px;top:12px;z-index:30;display:flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--bg);
   box-shadow:inset 0 0 0 1px var(--line),0 2px 10px rgb(0 0 0/.05);font:500 12px var(--sans),sans-serif;color:var(--mute)}
 .proto-flag b{color:var(--ink);font-weight:600}
 .proto-flag button{border:0;background:var(--ground);border-radius:999px;padding:3px 10px;font:inherit;color:var(--ink);cursor:pointer}
-@media (max-width:899px){.proto-flag{top:auto;bottom:74px}}
+@media (max-width:899px){.proto-flag{top:auto;bottom:74px}body.annot-dock .proto-flag{display:none}}
 
 /* Write: a plain-text body stands in for the app's rich editor. "## " starts a section. */
 .proto-body{display:block;width:100%;min-height:360px;border:0;background:none;resize:none;outline:0;padding:0;margin:8px 0 0;
@@ -35,9 +35,56 @@ html{--sans:"DM Sans";--serif:"Newsreader";--f-display:"Playfair Display";--f-bo
 .rtext .s{cursor:pointer;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .12s}
 .rtext .s.hov:not(.mine):not(.pend){background:color-mix(in srgb,var(--goldsoft) 75%,transparent)}
 .nomarks .rtext .s.hov:not(.pend){background:color-mix(in srgb,var(--goldsoft) 75%,transparent)}
-.seltool{flex-wrap:wrap;justify-content:center;align-items:center;width:max-content;max-width:94vw}
-.seltool-n{padding:0 8px;font:500 12px var(--sans),sans-serif;color:color-mix(in srgb,var(--bg) 70%,transparent);white-space:nowrap}
-/* the "click again" hint hangs just under the toolbar, outside it, so the buttons keep one row */
-.seltool-tip{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 9px;border-radius:999px;
-  background:var(--bg);box-shadow:0 0 0 1px var(--line),0 4px 14px rgba(11,8,41,.08);font:500 12px var(--sans),sans-serif;color:var(--mute);pointer-events:none}
-.seltool:not(.below) .seltool-tip{top:auto;bottom:calc(100% + 6px)}
+/* Your highlights, by color (each color will become a category). */
+/* (the band for each color, built-in and added, is written by syncColorStyles in app.js) */
+.nomarks .rtext .mine[class*="hl-"]{background:none}
+/* Picks: what you've gathered to annotate. A dashed underline plus a light band, distinct from a saved highlight. */
+.rtext .pend{background:color-mix(in srgb,var(--gold) 26%,transparent);box-shadow:inset 0 -2px 0 #c89a1e}
+
+/* The annotation panel: centered in the right margin on wide screens, a dock at the bottom otherwise. */
+.annot{z-index:35;font:14px/1.4 var(--sans),sans-serif;color:var(--ink);background:var(--bg);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(11,8,41,.08);animation:tipin .15s ease-out}
+.annot button{font:inherit;color:inherit;cursor:pointer}
+.annot button:disabled{cursor:default;opacity:.4}
+.annot.side{position:fixed;top:50%;transform:translateY(-50%);padding:16px;border-radius:16px;display:grid;gap:10px;max-height:82vh;overflow:auto}
+.annot.side.has-thread{padding:16px 18px;gap:0}
+.an-sws{display:grid;gap:2px}
+.an-sw{display:flex;align-items:center;gap:10px;border:0;background:none;padding:6px 8px;margin:0 -8px;border-radius:8px;text-align:left}
+.an-sw:not(:disabled):hover{background:var(--ground)}
+.an-sw i{flex:none;width:18px;height:18px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(11,8,41,.12)}
+/* "+": an empty circle that adds a color */
+.an-add i{display:grid;place-items:center;background:none;box-shadow:inset 0 0 0 1.5px var(--faint);font:500 14px/1 var(--sans),sans-serif;font-style:normal;color:var(--mute)}
+.an-add span{color:var(--mute)}
+.an-new{display:grid;gap:10px;padding:10px 0 4px}
+.an-choices{display:flex;gap:6px;flex-wrap:wrap}
+.an-choices button{border:0;background:none;padding:3px;border-radius:999px;cursor:pointer}
+.an-choices button i{display:block;width:20px;height:20px;border-radius:999px;box-shadow:inset 0 0 0 1px rgba(11,8,41,.12)}
+.an-choices button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.an-new input{width:100%;box-sizing:border-box;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:14px var(--sans),sans-serif;color:var(--ink)}
+.an-new input:focus{outline:none;border-color:var(--ink)}
+.an-newgo{display:flex;align-items:center;gap:12px}
+.an-acts{display:grid;gap:2px;padding-top:8px;border-top:1px solid var(--line)}
+.an-acts button{display:flex;align-items:center;gap:10px;border:0;background:none;padding:7px 8px;margin:0 -8px;border-radius:8px;text-align:left}
+.an-acts button:not(:disabled):hover{background:var(--ground)}
+.an-acts svg{flex:none;width:16px;height:16px;color:var(--mute)}
+/* × to let go of your picks: corner of the side panel, end of the dock */
+.annot .an-x{border:0;background:none;padding:2px 8px;border-radius:8px;font-size:20px!important;line-height:1;color:var(--mute)!important}
+.annot .an-x:hover{background:var(--ground)}
+.annot.side{position:fixed}
+.annot.side .an-x{position:absolute;top:6px;right:6px}
+.annot.side.on{box-shadow:0 0 0 1px var(--line),0 12px 34px rgba(11,8,41,.12)}
+.annot.dock{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:4px;
+  padding:6px;border-radius:14px;width:max-content;max-width:calc(100vw - 16px)}
+@media (min-width:900px){.annot.dock{bottom:18px;left:calc(50% + var(--side-w) / 2)}}
+.annot.dock .an-sws{display:flex;gap:0}
+.annot.dock .an-sw{margin:0;padding:7px}
+.annot.dock .an-sw span{display:none}
+.annot.dock .an-new{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:min(300px,calc(100vw - 24px));box-sizing:border-box;padding:12px;border-radius:14px;background:var(--bg);box-shadow:0 0 0 1px var(--line),0 10px 30px rgba(11,8,41,.1)}
+.annot.dock .an-div{width:1px;height:22px;background:var(--line);margin:0 2px}
+.annot.dock>button{display:flex;align-items:center;gap:6px;border:0;background:none;padding:8px 10px;border-radius:10px}
+.annot.dock>button:not(:disabled):hover{background:var(--ground)}
+.annot.dock>button svg{width:16px;height:16px}
+@media (max-width:560px){.annot.dock>button span{display:none}}
+/* keep the end of the story clear of the dock */
+body.annot-dock .reader{padding-bottom:72px}
+/* start cards carry only a label now */
+.startpick .startcard,.startpick .startcard:is(*){min-height:0}

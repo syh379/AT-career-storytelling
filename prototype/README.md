@@ -14,9 +14,9 @@ In the Claude desktop app, the `prototype` entry in `.claude/launch.json` starts
 | Screen | Route | Notes |
 |---|---|---|
 | Explore | `#/`, `#/?tag=…`, `#/?q=…` | Shelves, topics, search, all stories |
-| Story reader | `#/story/<id>` | Every sentence is a target: hover tints it, a click opens Highlight / Comment / private note, a second click narrows to the clause under the pointer, and dragging picks any words. Threads open in the margin (wide) or a bottom sheet (narrow); Save menu with collections |
+| Story reader | `#/story/<id>` | Click sentences to pick them (click again to unpick; drag for exact words), then act on all picks at once from the annotation panel: highlight, comment, or send a private note. The panel is centered in the right margin on wide screens and a bottom dock on narrow ones. Highlights start with one color, yellow "Important"; the + circle adds a named color of your own (saved in this browser), meant to become a category such as interview prep or role models. Threads open in the side panel (wide) or a bottom sheet (narrow); Save menu with collections |
 | Write | `#/write`, `#/write?from=<id>`, `#/write?edit=<id>` | Talk (browser speech, where available) or type, shape, edit with live preview in each look and accent, publish with themes and visibility |
-| Your stories | `#/me?tab=published\|collections\|saved\|highlights` | Your published stories, collections, saved stories, your highlights and comments; edit profile |
+| Profile | `#/me?tab=published\|collections\|saved\|highlights` | Published stories, collections, saved stories, highlights and comments; edit profile |
 | Collections | `#/collections`, `#/collections/<id>`, `#/collections/passages` | Index, a collection, the most-highlighted lines |
 | Writer | `#/writer/<key>` | A seed writer's stories |
 
