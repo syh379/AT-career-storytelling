@@ -14,7 +14,7 @@ In the Claude desktop app, the `prototype` entry in `.claude/launch.json` starts
 | Screen | Route | Notes |
 |---|---|---|
 | Explore | `#/`, `#/?tag=…`, `#/?q=…` | Shelves, topics, search, all stories |
-| Story reader | `#/story/<id>` | Select text to highlight, comment, reply or send a private note; threads in the margin (wide) or a bottom sheet (narrow); Save menu with collections |
+| Story reader | `#/story/<id>` | Every sentence is a target: hover tints it, a click opens Highlight / Comment / private note, a second click narrows to the clause under the pointer, and dragging picks any words. Threads open in the margin (wide) or a bottom sheet (narrow); Save menu with collections |
 | Write | `#/write`, `#/write?from=<id>`, `#/write?edit=<id>` | Talk (browser speech, where available) or type, shape, edit with live preview in each look and accent, publish with themes and visibility |
 | Your stories | `#/me?tab=published\|collections\|saved\|highlights` | Your published stories, collections, saved stories, your highlights and comments; edit profile |
 | Collections | `#/collections`, `#/collections/<id>`, `#/collections/passages` | Index, a collection, the most-highlighted lines |
@@ -36,3 +36,4 @@ What you do in the prototype is kept in this browser's `localStorage` (key `pers
   node scripts/build-prototype-data.js
   ```
   The script reads `supabase/seed.sql`, `seed_examples.sql` and `seed_activity.sql` (plus the dev collections fixture), the same files `supabase db push --include-seed` runs.
+  It then adds the stories in `scripts/data/prototype_stories.json`, which exist only in the prototype and never in Supabase.

@@ -1,0 +1,63 @@
+{
+ "_note": "Stories seeded into the prototype only (prototype/data.js), never into Supabase. Merged by scripts/build-prototype-data.js. hoursAgo sets created_at relative to the build's fixed now.",
+ "stories": [
+  {
+   "id": "4470c9b9-52de-4a75-9363-64d814a85fe6",
+   "seed_author": {
+    "key": "alex",
+    "description": "Product manager",
+    "affiliation": null,
+    "bio": null,
+    "example": false
+   },
+   "title": "How many rats are in NYC?",
+   "dek": "How I think a strong PM answers.",
+   "tags": [
+    "Product",
+    "Recruiting"
+   ],
+   "visibility": "description",
+   "moment": null,
+   "highlight": {
+    "chapter": 1,
+    "paragraph": 3
+   },
+   "hoursAgo": 1,
+   "chapters": [
+    {
+     "title": "Crazy question, right?",
+     "paragraphs": [
+      "Brain-teaser questions, like how many rats are there in New York City, are really trying to pull at one thing: if there are a lot of rats in New York City, where does your mind go? Does it immediately cling on to, okay, how do I measure it, what tools can I build to measure how many rats are in a certain cubic area and project that to the overall square footage of New York City? Does it immediately go towards calculations? Or does it go towards clarification? Okay, what does NYC really mean? Are we talking about Manhattan? The five boroughs? Everything except Long Island? All surfaces? I mean, there are infinite directions, but those are two that come to mind right now."
+     ]
+    },
+    {
+     "title": "Asking questions before going to a solution",
+     "paragraphs": [
+      "While there's no singular answer that's fulfilling for everyone who listens to your answer, I will say that people in product, leaders in product, take a second and think through the prompt. They ask questions without hesitation, and they don't go to the solution.",
+      "Let's say the prompt was that we need to cut the rats down by a certain amount so New York meets some standard. Now you have an ideal finish line, or end goal, in mind. I would argue that a distinguished product person won't immediately go, okay, I'm going to build a tool that reduces rats by this amount, and when I calculate it, it'll put us under the quota. Why? Because you're kind of solutions engineering, and as a product manager, you have an engineering team to solve problems.",
+      "It goes without saying, and it's pretty obvious now that I say it and stop and think about it. But in an interview, when you get an outlandish question like this, you can't go straight to: I'm going to measure it this way, I'm going to use this tool, I'm going to build that tool. Take a second, pause, think about where you need to be, and ask questions. How do we get below the quota? Why do we need to get below the quota? Who's measuring? Who has a seat at the table? Then, when you answer, frame it so there's a clear order of priority as you walk through your thoughts.",
+      "So I guess the first point I'm trying to make is that good product people don't solutions-engineer. If you find yourself engineering solutions in almost every case, then I'd say you're a builder, which is fantastic. It's awesome. I'd probably encourage you to find a job, regardless of title, where that's a primary responsibility."
+     ]
+    },
+    {
+     "title": "Making it digestible for other people",
+     "paragraphs": [
+      "My second point: obviously there are stereotypes and connotations of product people being people people. They talk, they love the sound of their own voice, they talk about themselves, whatever. I won't argue that's not true. But when you have to approach a problem, no matter how outlandish, you digest it, and then, the same way you're digesting it, you frame it in a way that's digestible for other people.",
+      "Back to the silly rats example. My brain often goes in many different directions. It goes off one wall, then another, and kind of bounces around. If I spoke without thinking, I'd probably say: okay, rats in New York City, I'm thinking about subways. We'd have to measure how many rats are in each subway station, multiply that by the number of subway stations in Manhattan, then find the average and the deviations so we have a good estimate. But oh shoot, it's not just subways, it's also near restaurants. So let's see how many restaurants there are in the city, calculate that, and add it to the overall projection. Oh, it's not just subways and restaurants, it's also canals and alleyways. So how do I know how many alleyways there are?",
+      "None of that is necessarily wrong, but the way it's presented is like, how is this guy thinking about it? He clings on to something, says it, goes through it very deeply. Clings on to another thing, says it, goes through it very deeply.",
+      "In these situations, I'd take a pause and say: all right, assuming all my questions were asked, rats in New York City. I see five boroughs. The primary thing to measure is all of the surfaces rats can be found on, so that when we mock this up into an equation, all things are accounted for. In no particular order, they are subways and other methods of transportation, restaurants, etc. From there, I don't have the full answer, but I'd break it down: my top priority is likely subways, because they're dark, there's a finite number of them, and they're usually the same size. I'd outline my assumptions, then say we'll start with subways, which should give us a pretty healthy number for underground. Then maybe I move above ground.",
+      "I'm not doing the best job, but having a way to formulate it, like \"I'm going to start with this, it's top priority; then I'll move to the next one, it's high priority but not higher than the first,\" and moving sequentially, is ultimately what I think people are looking for in these interviews. There's no perfect answer. There's no singular way to go about it, and no singular solution. What there is, is a singular thought process that you have. So take a minute, take a deep breath, ask questions, walk through it, and try to be very linear in how you think."
+     ]
+    },
+    {
+     "title": "The same problem at work",
+     "paragraphs": [
+      "What I mean by that is this. At work in the past two years, I was approached with a problem about our reporting suite, a suite of visualizations and dashboards (every major tool has a dashboarding team, for lack of a better term). Executives came down and said, hey, our reporting is really lackluster compared to what the industry has. And by the industry, I mean competitors obviously have crazy dashboarding and plug-in tools that blow Tableau and Looker Studio and all that stuff out of the water. There are startups that literally just do that, and MCP calls. With the state of AI, the open-ended question was: we're in a place we don't really like, we don't really know how to measure it, but we do know we need to improve. \"Hey, our reporting is bad. How do we measure it? It's up to you.\" In the future, it needs to change. It needs to be more profitable, sell better on the marketplace, etc. That's quite literally the rats: today there's a lot of them, how do I measure it? In the future, we've got to meet some quota.",
+      "This is personally the pitfall of a lot of product people I've seen, quite literally on my team in my last job, for a couple of years. A customer comes down with a question. They're not sure how to measure it, but they know they have an end state in mind. The product person inadvertently assumes what that end state is and clings on to some solution: a technical solution, a physical tool, anything like that. Okay, we'll just use that, and we'll get you where you need to be. That misses the fundamental point of serving the customer.",
+      "So that was just me rambling about what I believe people look for when interviewing a product manager."
+     ]
+    }
+   ]
+  }
+ ]
+}

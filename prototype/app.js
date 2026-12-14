@@ -213,6 +213,19 @@
     }
     return out.length ? out : [[0, t.length]];
   }
+  // Clauses of the sentence [a, b): cut after , ; : or around a dash, when both sides keep at least three words.
+  // Clicking a sentence a second time narrows the pick to the clause under the pointer.
+  function clauses(text, a, b) {
+    const wc = (t) => t.trim().split(/\s+/).filter(Boolean).length, out = [], re = /[,;:]\s+|\s[-\u2013\u2014]\s/g;
+    let start = a, m;
+    re.lastIndex = a;
+    while ((m = re.exec(text)) && m.index < b) {
+      const end = m.index + (/^[,;:]/.test(m[0]) ? 1 : 0), next = m.index + m[0].length;
+      if (wc(text.slice(start, end)) >= 3 && wc(text.slice(next, b)) >= 3) { out.push([start, end]); start = next; }
+    }
+    out.push([start, b]);
+    return out;
+  }
   const lo = (h) => h.start ?? 0;
   const hi = (h, len) => h.end ?? len;
   const overlaps = (h, a, b) => h.start == null || (h.start < b && h.end > a);
@@ -553,20 +566,22 @@
     // One paragraph's text: only popular sentences and your own get a mark (Marked in StoryReader.tsx).
     function marked(text, st, popular, mine, pending, focus) {
       const layers = [["pop", mergeRuns(popular.map((x) => ({ start: x.start, end: x.end })), text)], ["mine", mine], ["pend", pending ? [pending] : []], ["foc", focus ? [focus] : []]];
-      const cuts = new Set([0, text.length]);
+      // Every sentence is a click target (class "s", data-si = its index), so the text itself says it can be picked.
+      const sents = sentences(text), cuts = new Set([0, text.length]);
+      sents.forEach(([a, b]) => { cuts.add(a); cuts.add(b); });
       layers.forEach(([, rs]) => rs.forEach((r) => { cuts.add(r.start); cuts.add(r.end); }));
       const pts = [...cuts].filter((x) => x >= 0 && x <= text.length).sort((a, b) => a - b), pieces = [];
       for (let i = 0; i < pts.length - 1; i++) {
         const a = pts[i], b = pts[i + 1], cls = layers.filter(([, rs]) => rs.some((r) => r.start <= a && r.end >= b)).map(([k]) => k).join(" ");
-        const last = pieces[pieces.length - 1];
-        if (last && last.cls === cls) last.b = b; else pieces.push({ a, b, cls });
+        const si = sents.findIndex(([x, y]) => x <= a && y >= b), last = pieces[pieces.length - 1];
+        if (last && last.cls === cls && last.si === si) last.b = b; else pieces.push({ a, b, cls, si });
       }
-      return pieces.map(({ a, b, cls }) => {
+      return pieces.map(({ a, b, cls, si }) => {
         const body = esc(text.slice(a, b));
-        if (!cls) return body;
+        if (!cls && si < 0) return body;
         const x = st.find((y) => y.start <= a && y.end >= b) || st.find((y) => y.start < b && y.end > a);
         const tag = cls.includes("pop") || cls.includes("mine");
-        return `<span class="${cls}"${tag && x ? ` data-n="${x.n}"` : ""}${cls.includes("mine") ? ' data-mine="1"' : ""}>${body}</span>`;
+        return `<span class="${si >= 0 ? "s " : ""}${cls}"${si >= 0 ? ` data-si="${si}"` : ""}${tag && x ? ` data-n="${x.n}"` : ""}${cls.includes("mine") ? ' data-mine="1"' : ""}>${body}</span>`;
       }).join("");
     }
 
@@ -603,7 +618,15 @@
       </div>`;
     }
 
+    // How many readers marked what you picked, shown at the start of the toolbar.
+    function toolCount(st, pending) {
+      if (pending.segs.length !== 1) return "";
+      const g = pending.segs[0], { n } = rangeCount(st, R.hl, g.c, g.p, g);
+      return n > 0 ? `<span class="seltool-n">${plural(n, "reader")} highlighted this</span>` : "";
+    }
+
     function draw() {
+      hovKey = null;
       const st = stats(), popular = popularOf(st), byPara = new Map();
       R.comments.forEach((x) => { const k = keyOf(x.c, x.p); byPara.set(k, [...(byPara.get(k) || []), x]); });
       const focus = R.focus, pending = R.pending;
@@ -624,11 +647,11 @@
       const [mc, mp] = mainKey ? mainKey.split(":").map(Number) : [0, 0];
       const wname = by.primary;
       rd.innerHTML = `
-        <div class="readbar">${!S.legend && popular.length ? `<p class="legend"><span><u class="key-pop">Dotted lines</u> show what many readers highlighted. <mark class="key-mine">Filled</mark> ones are yours. Select any words to highlight them or respond.</span><button class="link sm" data-legend>Got it</button></p>` : "<span>Select any words to highlight them or respond.</span>"}
+        <div class="readbar">${!S.legend && popular.length ? `<p class="legend"><span><u class="key-pop">Dotted lines</u> show what many readers highlighted. <mark class="key-mine">Filled</mark> ones are yours. Click any sentence to highlight it or respond.</span><button class="link sm" data-legend>Got it</button></p>` : "<span>Click any sentence to highlight it or respond. Click again for part of it, or drag across any words.</span>"}
           ${anyMarks ? `<button class="link sm marksbtn" data-marks>${S.marks ? "Hide highlights" : "Show highlights"}</button>` : ""}</div>
         <div class="rtext">${paras}</div>
         ${pending ? `<div class="seltool${pending.below ? " below" : ""}" style="left:${pending.x}px;top:${pending.y}px" role="toolbar" aria-label="Respond to this sentence">${pending.mode === "new"
-          ? `<button data-tool="hl">${I.hl}Highlight</button><button data-tool="comment">${I.bubble}Comment</button>${canNote ? '<button data-tool="note">This shaped my thinking</button>' : ""}`
+          ? `${toolCount(st, pending)}<button data-tool="hl">${I.hl}Highlight</button><button data-tool="comment">${I.bubble}Comment</button>${canNote ? '<button data-tool="note">This shaped my thinking</button>' : ""}${pending.tip ? `<span class="seltool-tip">${pending.tip}</span>` : ""}`
           : `<button data-tool="unhl">${I.hl}Remove</button><button data-tool="comment">${I.bubble}Comment</button>${canNote ? '<button data-tool="note">Add note</button>' : ""}`}</div>` : ""}
         ${sheet ? `<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="false" aria-label="Conversation"><div class="grab" data-close><span></span></div><div class="sheet-body">${thread(st, byPara)}</div></div>` : ""}
         <div class="endmark" aria-hidden="true"><span></span></div>
@@ -713,7 +736,16 @@
       if (!tipEl) { tipEl = document.createElement("div"); tipEl.className = "hltip"; tipEl.setAttribute("role", "tooltip"); rd.appendChild(tipEl); }
       tipEl.style.left = `${e.clientX}px`; tipEl.style.top = `${e.clientY - 14}px`; tipEl.textContent = countLine(Number(el.dataset.n), el.dataset.mine === "1");
     });
-    rd.addEventListener("mouseleave", dropTip);
+    rd.addEventListener("mouseleave", () => { dropTip(); setHover(null); });
+    let hovKey = null;
+    function setHover(sp) {
+      const k = sp ? `${sp.closest("p").dataset.k}|${sp.dataset.si}` : null;
+      if (k === hovKey) return;
+      $$(".rtext .hov", rd).forEach((x) => x.classList.remove("hov"));
+      hovKey = k;
+      if (sp) $$(`.s[data-si="${sp.dataset.si}"]`, sp.closest("p")).forEach((x) => x.classList.add("hov"));
+    }
+    rd.addEventListener("mouseover", (e) => { if (!hover.matches) setHover(e.target.closest?.(".rtext .s") || null); });
     rd.addEventListener("mousedown", (e) => { if (e.target.closest(".seltool")) e.preventDefault(); });
     rd.addEventListener("input", (e) => {
       const t = e.target;
@@ -776,6 +808,7 @@
 
     function onParaClick(e, el) {
       if (R.justSelected) { R.justSelected = false; return; }
+      if (e.target.closest(".ibub")) return;
       if (window.getSelection()?.toString()) return;
       const [c, p] = el.dataset.k.split(":").map(Number), text = chapters[c].paragraphs[p];
       const pos = caretOffset(e.clientX, e.clientY, el);
@@ -786,17 +819,30 @@
         if (rect) { R.pending = { segs: chainAt(c, p, own), ...place(rect, false), mode: "own" }; draw(); scheduleOwnDrop(); }
         return;
       }
-      const [a, b] = sentenceAt(text, pos), span = { start: a, end: b };
+      const [a, b] = sentenceAt(text, pos);
       const here = R.focus && R.focus.c === c && R.focus.p === p;
-      if (e.target.closest(".pop") || here) { openThread(c, p, span, here ? R.intent : null); return; }
-      if (hover.matches) {
-        const rect = rangeRect(el, a, b);
-        if (rect) { R.pending = { segs: [{ c, p, ...span }], ...place(rect, true), mode: "new" }; draw(); }
+      if (here) { openThread(c, p, { start: a, end: b }, R.intent); return; } // switching sentences in an open thread
+      // First click picks the sentence and shows the options. Clicking inside the pick again narrows it to the clause
+      // under the pointer, then to another clause, and back to the whole sentence; a sentence with one clause closes.
+      const prev = R.prevPending, pv = prev && prev.mode === "new" && prev.segs.length === 1 ? prev.segs[0] : null;
+      const cl = clauses(text, a, b);
+      let span = { start: a, end: b };
+      if (pv && pv.c === c && pv.p === p && pv.start >= a && pv.end <= b) {
+        const whole = pv.start === a && pv.end === b;
+        if (cl.length < 2) { if (whole) return; }
+        else {
+          const at = cl.find(([x, y]) => pos >= x && pos <= y) || cl[0], same = pv.start === at[0] && pv.end === at[1];
+          if (whole || !same) span = { start: at[0], end: at[1] };
+        }
       }
+      const isWhole = span.start === a && span.end === b;
+      const tip = cl.length < 2 ? "" : isWhole ? "Click again for just part of it" : "Click again for the whole sentence";
+      const rect = rangeRect(el, span.start, span.end);
+      if (rect) { R.pending = { segs: [{ c, p, ...span }], ...place(rect, hover.matches), mode: "new", tip }; draw(); }
     }
 
     listen(window, "keydown", (e) => { if (e.key === "Escape" && (R.focus || R.pending)) { R.focus = null; R.pending = null; draw(); } });
-    listen(window, "pointerdown", (e) => { if (!e.target.closest?.(".seltool")) dropPending(); });
+    listen(window, "pointerdown", (e) => { if (!e.target.closest?.(".seltool")) { R.prevPending = R.pending; dropPending(); } });
     listen(window, "scroll", () => { dropPending(); dropTip(); }, { passive: true });
     const mq = matchMedia("(min-width: 1100px)"), onWide = () => { R.wide = mq.matches; draw(); };
     listen(mq, "change", onWide);

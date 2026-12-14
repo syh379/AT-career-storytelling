@@ -137,6 +137,11 @@ function add(table, r) {
 
 ["supabase/seed.sql", "supabase/seed_examples.sql", "supabase/seed_activity.sql"].forEach(run);
 
+// Stories for the prototype only (never in Supabase): scripts/data/prototype_stories.json.
+for (const p of JSON.parse(read("scripts/data/prototype_stories.json")).stories) {
+  add("stories", { ...p, created_at: new Date(NOW - (p.hoursAgo ?? 0) * 36e5).toISOString() });
+}
+
 // Highlights are stored one row per reader; the app counts readers per range, so group identical ranges.
 const hlCount = new Map();
 for (const h of highlights) {
@@ -154,7 +159,7 @@ const collections = ex.collections.map((c) => ({
 }));
 
 const data = {
-  builtFrom: "supabase/seed.sql, seed_examples.sql, seed_activity.sql, src/app/dev/collections/examples.json",
+  builtFrom: "supabase/seed.sql, seed_examples.sql, seed_activity.sql, src/app/dev/collections/examples.json, scripts/data/prototype_stories.json",
   now: new Date(NOW).toISOString(),
   themes: ["Recruiting", "Values", "PhD", "Research", "Career switch", "Entrepreneurship", "Mentors", "Product", "Consulting", "Family"],
   stories: [...stories.values()].sort((a, b) => b.created_at.localeCompare(a.created_at)),

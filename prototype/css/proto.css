@@ -30,3 +30,14 @@ html{--sans:"DM Sans";--serif:"Newsreader";--f-display:"Playfair Display";--f-bo
 
 /* Load more */
 .lmore [data-more-hidden]{display:none}
+
+/* Reader: every sentence is a target. Hovering tints the whole sentence; clicking opens the options toolbar. */
+.rtext .s{cursor:pointer;border-radius:3px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-color .12s}
+.rtext .s.hov:not(.mine):not(.pend){background:color-mix(in srgb,var(--goldsoft) 75%,transparent)}
+.nomarks .rtext .s.hov:not(.pend){background:color-mix(in srgb,var(--goldsoft) 75%,transparent)}
+.seltool{flex-wrap:wrap;justify-content:center;align-items:center;width:max-content;max-width:94vw}
+.seltool-n{padding:0 8px;font:500 12px var(--sans),sans-serif;color:color-mix(in srgb,var(--bg) 70%,transparent);white-space:nowrap}
+/* the "click again" hint hangs just under the toolbar, outside it, so the buttons keep one row */
+.seltool-tip{position:absolute;top:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 9px;border-radius:999px;
+  background:var(--bg);box-shadow:0 0 0 1px var(--line),0 4px 14px rgba(11,8,41,.08);font:500 12px var(--sans),sans-serif;color:var(--mute);pointer-events:none}
+.seltool:not(.below) .seltool-tip{top:auto;bottom:calc(100% + 6px)}
