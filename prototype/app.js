@@ -730,19 +730,20 @@
 
     // Community heat: how strongly readers gravitate to each sentence, in four steps relative to the story's hottest line.
     function heatOf(st) {
-      const items = st.map((x) => ({ c: x.c, p: x.p, start: x.start, end: x.end, score: x.n - (x.mine ? 1 : 0) }));
-      R.comments.filter((m) => !m.parent_id && m.start != null && !m.mine).forEach((m) => {
+      const items = st.map((x) => ({ c: x.c, p: x.p, start: x.start, end: x.end, score: x.n - (x.mine ? 1 : 0), hl: x.n, cm: 0 }));
+      R.comments.filter((m) => !m.parent_id && m.start != null).forEach((m) => {
         const text = chapters[m.c]?.paragraphs[m.p];
         if (text == null) return;
         const [a, b] = sentenceAt(text, m.start);
         let it = items.find((x) => x.c === m.c && x.p === m.p && x.start === a);
-        if (!it) { it = { c: m.c, p: m.p, start: a, end: b, score: 0 }; items.push(it); }
-        it.score += 2;
+        if (!it) { it = { c: m.c, p: m.p, start: a, end: b, score: 0, hl: 0, cm: 0 }; items.push(it); }
+        it.cm++;
+        if (!m.mine) it.score += 2;
       });
       const max = Math.max(0, ...items.map((x) => x.score));
       return items.filter((x) => x.score >= 2).map((x) => ({ ...x, level: Math.max(1, Math.ceil((x.score / max) * 4)) }));
     }
-    let lastSt = null, lastByPara = null;
+    let lastSt = null, lastByPara = null, lastHeat = [], heatSpots = [];
     function draw() {
       hovKey = null;
       const st = stats(), popular = popularOf(st), byPara = new Map();
@@ -751,6 +752,7 @@
       syncColorStyles();
       const focus = R.focus;
       const heat = heatOf(st), anyHeat = heat.length > 0;
+      lastHeat = heat;
       rd.className = `reader tool-${R.tool}${S.marks ? "" : " nomarks"}${focus ? " has-focus" : ""}`;
       rd.style.setProperty("--hl-hover", `color-mix(in srgb,${colorOf(activeColor()).swatch} 22%,#fff)`);
       const paras = chapters.map((ch, c) => `<section>${chapters.length > 1 || ch.title ? `<div class="row"><h2 class="chap">${chapters.length > 1 ? `<em>${ROM[c] || c + 1}</em>` : ""}${esc(ch.title)}${chapters.length > 1 ? `<button type="button" class="chap-link" data-copylink="${c}" aria-label="Copy link to this section">${LINK_ICON}<span class="chap-done" aria-hidden="true">Copied</span></button>` : ""}</h2><div class="rail"></div></div>` : ""}
@@ -767,7 +769,7 @@
       const wname = by.primary;
       const keepHost = $(".annot-host", rd);
       rd.innerHTML = `
-        <div class="rtext"><svg class="heatfield" aria-hidden="true"></svg>${paras}</div>
+        <div class="rtext"><svg class="heatfield" aria-hidden="true"></svg><button type="button" class="hf-tip" data-heatopen hidden></button>${paras}</div>
         <div class="annot-host"></div>
         <div class="sheet-host"></div>
         <div class="endmark" aria-hidden="true"><span></span></div>
@@ -837,8 +839,72 @@
       sv.style.display = "";
       sv.setAttribute("viewBox", `0 0 ${W} ${H}`);
       Object.assign(sv.style, { left: `${col.right - bx.left + gap - C}px`, top: `${y0}px`, width: `${W}px`, height: `${H}px` });
-      sv.innerHTML = `<rect class="hf-line" x="${C - 0.5}" y="0" width="1" height="${H}"/><path class="hf-wave" d="M${C} 0${down}L${C + pts[N - 1][0]} ${pts[N - 1][1]}${up}Z"/>`;
+      sv.innerHTML = `<rect class="hf-line" x="${C - 0.5}" y="0" width="1" height="${H}"/><path class="hf-wave" d="M${C} 0${down}L${C + pts[N - 1][0]} ${pts[N - 1][1]}${up}Z"/><rect class="hf-hit" x="-10" y="0" width="${W + 20}" height="${H}"/>`;
+      // where each spot's sentence sits, for tracing the rail
+      heatSpots = lastHeat.map((h) => {
+        const para = $(`#p-${h.c}-${h.p} p[data-k]`, rd), si = sentences(chapters[h.c].paragraphs[h.p]).findIndex(([a]) => a === h.start);
+        const els = para && si >= 0 ? $$(`.s[data-si="${si}"]`, para) : [];
+        const rects = els.flatMap((el) => [...el.getClientRects()]);
+        if (!rects.length) return null;
+        const top = Math.min(...rects.map((r) => r.top)) - bx.top, bottom = Math.max(...rects.map((r) => r.bottom)) - bx.top;
+        return { ...h, els, top, bottom, mid: (top + bottom) / 2 };
+      }).filter(Boolean);
+      railX = col.right - bx.left + gap;
+      if (traced) trace(heatSpots.find((x) => x.c === traced.c && x.p === traced.p && x.start === traced.start) || null);
     }
+
+    // Tracing the rail: the sentence a swell belongs to gets an orange underline, and a small label gives its counts.
+    // Click (or tap the label) to open that sentence's conversation.
+    let traced = null, railX = 0, untraceT = 0;
+    function spotAt(y) {
+      const lh = parseFloat(getComputedStyle($(".rtext p[data-k]", rd) || rd).lineHeight) || 30;
+      let best = null, bestD = Infinity;
+      for (const sp of heatSpots) {
+        if (y < sp.top - lh * 0.75 || y > sp.bottom + lh * 0.75) continue;
+        const d = y < sp.top ? sp.top - y : y > sp.bottom ? y - sp.bottom : 0, score = d - sp.score * 0.01;
+        if (score < bestD) { bestD = score; best = sp; }
+      }
+      return best;
+    }
+    function trace(sp) {
+      clearTimeout(untraceT);
+      // the open conversation already says all this
+      const f = R.focus, fs = f && (f.span || spanFor(f.c, f.p, null));
+      if (sp && f && f.c === sp.c && f.p === sp.p && fs && fs.start < sp.end && fs.end > sp.start) sp = null;
+      $$(".rtext .traced", rd).forEach((x) => x.classList.remove("traced"));
+      const tip = $(".hf-tip", rd), sv = $(".heatfield", rd);
+      traced = sp;
+      sv?.classList.toggle("on-spot", !!sp);
+      if (!sp || !tip) { if (tip) tip.hidden = true; return; }
+      sp.els.forEach((x) => x.classList.add("traced"));
+      const parts = [sp.hl ? `<b>${sp.hl}</b> ${sp.hl === 1 ? "highlight" : "highlights"}` : "", sp.cm ? `<b>${sp.cm}</b> ${sp.cm === 1 ? "comment" : "comments"}` : ""].filter(Boolean);
+      tip.innerHTML = parts.join('<span class="hf-dot" aria-hidden="true">·</span>');
+      tip.setAttribute("aria-label", `${parts.join(", ").replace(/<\/?b>/g, "")}. Open conversation`);
+      tip.hidden = false;
+      // beside the rail; on narrow screens, where there's no room to its right, just left of it
+      const room = document.documentElement.clientWidth - ($(".rtext", rd).getBoundingClientRect().left + railX);
+      tip.classList.toggle("left", room < tip.offsetWidth + 24);
+      tip.style.left = `${railX}px`;
+      tip.style.top = `${sp.mid}px`;
+    }
+    const untrace = () => { clearTimeout(untraceT); untraceT = setTimeout(() => trace(null), 220); };
+    const openSpot = (sp) => { trace(null); threadOn([{ c: sp.c, p: sp.p, start: sp.start, end: sp.end }]); };
+    rd.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      if (e.target.closest(".hf-tip")) { clearTimeout(untraceT); return; }
+      if (!e.target.closest(".hf-hit")) { if (traced) untrace(); return; }
+      const sp = spotAt(e.clientY - $(".rtext", rd).getBoundingClientRect().top);
+      if (sp) { if (sp !== traced) trace(sp); else clearTimeout(untraceT); } else if (traced) untrace();
+    });
+    rd.addEventListener("click", (e) => {
+      if (e.target.closest("[data-heatopen]")) { if (traced) openSpot(traced); return; }
+      const hit = e.target.closest(".hf-hit");
+      if (!hit) { if (traced && !e.target.closest(".hf-tip")) trace(null); return; }
+      const sp = spotAt(e.clientY - $(".rtext", rd).getBoundingClientRect().top);
+      // a tap shows the counts first; a click (or a second tap on the same swell) opens the conversation
+      if (!sp) { trace(null); return; }
+      if (hover.matches && sp !== traced) trace(sp); else openSpot(sp);
+    });
     { let raf = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(paintHeat); }); ro.observe(rd); cleanups.push(() => ro.disconnect()); }
     document.fonts?.ready.then(() => paintHeat());
 
