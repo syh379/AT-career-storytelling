@@ -50,7 +50,26 @@
  "writers": {
   "aisha": {
    "name": "Aisha",
-   "bio": "First in my family to go to college. I work part time at the campus library."
+   "bio": "First in my family to go to college. I work part time at the campus library.",
+   "collections": [
+    {
+     "title": "First-gen at Cal",
+     "note": "Recruiting, family and figuring it out without a map.",
+     "exclusive": "berkeley",
+     "stories": [
+      {
+       "title": "Recruiting when nobody in your family has done it before",
+       "why": "The career center's mock interviews are free. I wish someone had told me sophomore year.",
+       "added": "2026-12-12"
+      },
+      {
+       "title": "Explaining an internship to parents who wanted me to be a doctor",
+       "why": "",
+       "added": "2026-12-04"
+      }
+     ]
+    }
+   ]
   },
   "ana": {
    "name": "Ana",
@@ -79,6 +98,17 @@
       "Easy to talk to"
      ]
     }
+   ],
+   "collections": [
+    {
+     "title": "From consulting to product",
+     "note": "Two years in consulting and the move that came after.",
+     "stories": [
+      "Two years in consulting, honestly",
+      "Leaving the room to remember why",
+      "Why I picked product"
+     ]
+    }
    ]
   },
   "ben": {
@@ -87,7 +117,17 @@
   },
   "dev": {
    "name": "Dev",
-   "bio": "I build tools for teachers, after two years at a large tech company."
+   "bio": "I build tools for teachers, after two years at a large tech company.",
+   "collections": [
+    {
+     "title": "What I look for in a team",
+     "note": "The questions I ask before joining, and the manager who taught me to ask them.",
+     "stories": [
+      "Three questions I ask a team now",
+      "The manager who asked why"
+     ]
+    }
+   ]
   },
   "diego": {
    "name": "Diego",
@@ -209,6 +249,25 @@
       "Perspective"
      ]
     }
+   ],
+   "collections": [
+    {
+     "title": "The PhD, year by year",
+     "note": "What each year of a PhD at Berkeley asked of me.",
+     "exclusive": "berkeley",
+     "stories": [
+      {
+       "title": "The advisor meeting where I asked to change topics",
+       "why": "I waited a semester too long to have this conversation.",
+       "added": "2026-12-15"
+      },
+      {
+       "title": "Choosing a PhD while everyone around me chose offers",
+       "why": "",
+       "added": "2026-12-08"
+      }
+     ]
+    }
    ]
   },
   "leo": {
@@ -245,6 +304,39 @@
       "Stronger statement",
       "Lab fit",
       "Clearer thinking"
+     ]
+    }
+   ],
+   "collections": [
+    {
+     "title": "Choosing the PhD",
+     "note": "Why I picked a lab over an offer, and what that choice still asks of me.",
+     "stories": [
+      "Telling my parents I wasn't taking the offer",
+      "The semester I stepped out of recruiting",
+      "Picking a lab is picking people"
+     ]
+    },
+    {
+     "title": "Grad school at Berkeley",
+     "note": "Three years in an ML lab here: choosing it, nearly leaving, staying.",
+     "exclusive": "berkeley",
+     "stories": [
+      {
+       "title": "Picking a lab is picking people",
+       "why": "Visit weekend is in March. Go to the lab lunch, not just the talks.",
+       "added": "2026-12-14"
+      },
+      {
+       "title": "Telling my parents I wasn't taking the offer",
+       "why": "The phone call I rehearsed for a week. It went better than the rehearsals.",
+       "added": "2026-12-11"
+      },
+      {
+       "title": "The semester I stepped out of recruiting",
+       "why": "If everyone in your year is interviewing and you aren't, this one is for you.",
+       "added": "2026-12-03"
+      }
      ]
     }
    ]
@@ -364,6 +456,25 @@
       "Visa clarity",
       "Fewer surprises",
       "Calm guidance"
+     ]
+    }
+   ],
+   "collections": [
+    {
+     "title": "International at Cal",
+     "note": "Visas, CPT and the forms that decide your summer.",
+     "exclusive": "berkeley",
+     "stories": [
+      {
+       "title": "The paperwork nobody explains before your first internship",
+       "why": "Read this before you sign anything. The international office has a two-week queue in spring.",
+       "added": "2026-12-13"
+      },
+      {
+       "title": "Picking a major when your visa depends on it",
+       "why": "",
+       "added": "2026-12-06"
+      }
      ]
     }
    ]
@@ -513,8 +624,39 @@
       "Career direction"
      ]
     }
+   ],
+   "collections": [
+    {
+     "title": "Everyday thoughts on product",
+     "note": "How I think about product, from interview prompts to the day-to-day of the job.",
+     "stories": [
+      "How many rats are in NYC?",
+      "Getting into product out of school"
+     ]
+    },
+    {
+     "title": "Life at Cal",
+     "note": "What Berkeley was like from the inside: classes, clubs, and figuring out what came after.",
+     "stories": [
+      {
+       "title": "Getting into product out of school",
+       "why": "Everything I learned from the Product Management club, in one story.",
+       "added": "2026-12-14"
+      },
+      "How many rats are in NYC?"
+     ],
+     "exclusive": "berkeley"
+    }
    ]
   }
  },
- "_offerings_note": "Prototype only: what a writer offers (writers[key].offerings), shown on their card (names) and their page's Offerings tab. name: the kind of help; area: the field it's for (an ML interview and a finance one differ); focus: what a session covers; for: who it suits; format: length and how; how: one or two sentences on how it works. Most writers offer nothing. best: the qualities of who it helps most; price; availability. reviews: themes that come up in reviews, most common first; a theme is good (green) unless given as {theme, good:false}."
+ "_offerings_note": "Prototype only: what a writer offers (writers[key].offerings), shown on their card (names) and their page's Offerings tab. name: the kind of help; area: the field it's for (an ML interview and a finance one differ); focus: what a session covers; for: who it suits; format: length and how; how: one or two sentences on how it works. Most writers offer nothing. best: the qualities of who it helps most; price; availability. reviews: themes that come up in reviews, most common first; a theme is good (green) unless given as {theme, good:false}.",
+ "exclusives": {
+  "berkeley": {
+   "label": "Berkeley Exclusive",
+   "who": "UC Berkeley students and alumni",
+   "domain": "berkeley.edu"
+  }
+ },
+ "_collections_note": "writers[key].collections: stories a writer groups together (matched by title). exclusive: a key into exclusives; only verified members of that school can open the collection."
 }

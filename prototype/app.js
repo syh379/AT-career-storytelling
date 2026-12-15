@@ -48,6 +48,10 @@
   // Icons (the same paths the app's components draw)
   const svg = (inner, attrs = 'width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"') => `<svg ${attrs} aria-hidden="true">${inner}</svg>`;
   const I = {
+    home: svg('<path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1Z"/>'),
+    market: svg('<path d="M4 9.5 5.5 4h13L20 9.5"/><path d="M4 9.5a2.67 2.67 0 0 0 5.33 0 2.67 2.67 0 0 0 5.34 0 2.67 2.67 0 0 0 5.33 0"/><path d="M5.5 12.2V20h13v-7.8"/><path d="M10 20v-4.5h4V20"/>'),
+    spark: '<svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.6 4.6 2.6 7.6 7.5 9.5-4.9 1.9-6.9 4.9-7.5 9.5-.6-4.6-2.6-7.6-7.5-9.5 4.9-1.9 6.9-4.9 7.5-9.5Z"/></svg>',
+    plus: svg('<path d="M12 5v14M5 12h14"/>'),
     compass: svg('<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/>'),
     pen: svg('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
     mic: svg('<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v4"/>', 'width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'),
@@ -63,6 +67,7 @@
     bookmark: (on) => `<svg class="ic" viewBox="0 0 24 24" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>`,
     stack: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 17.5 9 5 9-5" opacity=".55"/></svg>',
     lock: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    unlock: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/></svg>',
     globe: '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 2.5 15.3 0 18M12 3c-2.5 2.7-2.5 15.3 0 18"/></svg>',
     spark: svg('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/>'),
     info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/>'),
@@ -82,14 +87,86 @@
   SEED.comments.forEach((c) => { c.created_at = moved(c.created_at); });
 
   const KEY = "perspectives-proto:v1";
+  // Prototype only: Emma, the example reader, starts with a library of her own: stories she saved, lines she
+  // highlighted, a few comments and what she has read. Lines are found by their text, so offsets stay right.
+  const EMMA = {
+    palette: [
+      { key: "c-emma-stay", name: "If I stay in academia", swatch: "#8cc79a" },
+      { key: "c-emma-go", name: "If I go to industry", swatch: "#86b2e6" },
+      { key: "c-emma-ask", name: "Ask my advisor", swatch: "#eb9ab0" },
+    ],
+    saved: ["39dc25dd", "e9956caa", "1269d44e", "c20deae2", "4470c9b9"],
+    read: ["4470c9b9", "73ed53b5", "c20deae2", "785fe45b", "1269d44e", "e9956caa", "39dc25dd"],
+    hl: [
+      ["39dc25dd", "That hour decided more than any paper did.", 2, "gold"],
+      ["39dc25dd", "ask a current student what a bad week looks like, ask who they eat lunch with, ask what happened to the last person who left early", 2, "c-emma-stay"],
+      ["e9956caa", "My advisor asked what experiment I was avoiding by polishing this one.", 4, "c-emma-ask"],
+      ["e9956caa", "Whenever someone in lab meeting asked a question I could not answer, I promised a new supplementary figure instead of saying I did not know.", 4, "gold"],
+      ["1269d44e", "I started to suspect the spreadsheet was measuring my mood", 9, "c-emma-go"],
+      ["1269d44e", "what do I want a normal Tuesday to look like in five years?", 9, "c-emma-go"],
+      ["c20deae2", "I keep coming back to the same question and nobody is paid to answer it.", 12, "c-emma-stay"],
+      ["4470c9b9", "good product people don't solutions-engineer", 16, "c-emma-go"],
+      ["73ed53b5", "said the new topic sounded like the old one, just honest about what I cared about", 6, "c-emma-ask"],
+      ["785fe45b", "Stepping out of it for one semester was the first time I could hear my own reasons.", 7, "c-emma-stay"],
+    ],
+    comments: [
+      ["e9956caa", "My advisor asked what experiment I was avoiding by polishing this one.", "I have a figure like this right now. Asking myself this before my committee meeting.", "same", 4],
+      ["39dc25dd", "ask a current student what a bad week looks like", "Saving this for visit weekend. I'm hosting two prospective students in March.", null, 2],
+      ["4470c9b9", "good product people don't solutions-engineer", "Does this hold for research roles too, where the customer is a reviewer?", "question", 16],
+    ],
+  };
+  function emmaLibrary() {
+    const byPre = (pre) => SEED.stories.find((x) => x.id.startsWith(pre));
+    const find = (st, text) => { for (const [c, ch] of st.chapters.entries()) for (const [p, t] of ch.paragraphs.entries()) { const i = t.indexOf(text); if (i >= 0) return { c, p, start: i, end: i + text.length }; } return null; };
+    const ago = (d) => new Date(Date.now() - d * 864e5 - 3 * 36e5).toISOString();
+    const hl = [], comments = [];
+    EMMA.hl.forEach(([pre, text, d, color]) => { const st = byPre(pre), at = st && find(st, text); if (at) hl.push({ story_id: st.id, ...at, color, at: ago(d) }); });
+    EMMA.comments.forEach(([pre, text, body, kind, d], k) => { const st = byPre(pre), at = st && find(st, text);
+      if (at) comments.push({ id: `c-emma-${k}`, story_id: st.id, parent_id: null, body, created_at: ago(d), chapter: at.c, paragraph: at.p, start_offset: at.start, end_offset: at.end, quote: text, kind }); });
+    const ids = (list) => list.map((pre) => byPre(pre)?.id).filter(Boolean);
+    return { saved: ids(EMMA.saved), opened: ids(EMMA.read), hl, comments, palette: EMMA.palette };
+  }
+  // what Emma has written on each lens's page in her Library
+  const EMMA_PAGES = {
+    "c-emma-stay": "Stay if the questions still feel like mine by spring.\nAsk two fourth-years what changed for them in year three.",
+    "c-emma-go": "Roles I'd actually want: research engineer, product for science tools.\nAsk Ben how the spreadsheet ended.",
+    "c-emma-ask": "For Thursday: am I polishing figures to avoid the next experiment? Is a topic change on the table?",
+  };
   const fresh = () => ({
-    profile: { name: "", description: "Example reader, second-year grad student", affiliation: "Example University", bio: "" },
+    profile: { name: "Emma", description: "Second-year grad student", affiliation: "UC Berkeley", bio: "" }, verified: ["berkeley"],
     saved: [], hl: [], comments: [], notes: [], stories: [], collections: [], draft: null, marks: true, legend: false, palette: [],
+    ...emmaLibrary(), following: ["maya", "lena", "alex", "mei", "omar"], lensNotes: { ...EMMA_PAGES }, emma: 5,
   });
   let S;
-  try { S = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { S = fresh(); }
+  let stored = {};
+  try { stored = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { stored = {}; }
+  S = { ...fresh(), ...stored };
   if (S.profile?.bio === "A fictional profile for the prototype. Edit it from Your stories.") S.profile = { ...S.profile, bio: "" }; // old default
+  if (!S.profile?.name && S.profile?.description === "Example reader, second-year grad student") S.profile = { ...S.profile, name: "Emma", description: "Second-year grad student" }; // old default
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* private mode */ } };
+  if (Object.keys(stored).length && stored.emma === 1) {
+    const e = emmaLibrary(), colorBy = new Map(e.hl.map((h) => [`${h.story_id}:${h.c}:${h.p}:${h.start}`, h.color]));
+    S.palette = [...(S.palette || []), ...e.palette.filter((c) => !(S.palette || []).some((x) => x.key === c.key))];
+    S.hl = S.hl.map((h) => (h.color === "gold" && colorBy.has(`${h.story_id}:${h.c}:${h.p}:${h.start}`) ? { ...h, color: colorBy.get(`${h.story_id}:${h.c}:${h.p}:${h.start}`) } : h));
+    S.hl = [...S.hl, ...e.hl.filter((h) => !S.hl.some((y) => y.story_id === h.story_id && y.c === h.c && y.p === h.p && y.start === h.start))];
+    S.emma = 2; save();
+  } else if (Object.keys(stored).length && !stored.emma) {
+    const e = emmaLibrary(), has = (list, x, key) => list.some((y) => key(y) === key(x));
+    S.saved = [...new Set([...(S.saved || []), ...e.saved])];
+    S.opened = [...new Set([...e.opened, ...(S.opened || [])])];
+    S.hl = [...(S.hl || []), ...e.hl.filter((h) => !has(S.hl || [], h, (y) => `${y.story_id}:${y.c}:${y.p}:${y.start}`))];
+    S.comments = [...(S.comments || []), ...e.comments.filter((c) => !has(S.comments || [], c, (y) => y.id))];
+    S.palette = [...(S.palette || []), ...e.palette.filter((c) => !(S.palette || []).some((x) => x.key === c.key))];
+    S.emma = 2; save();
+  }
+  if (Object.keys(stored).length && (S.emma || 0) < 3) {
+    S.verified = [...new Set([...(S.verified || []), "berkeley"])];
+    if (S.profile?.affiliation === "Example University") S.profile = { ...S.profile, affiliation: "UC Berkeley" };
+    S.emma = 3; save();
+  }
+  if (Object.keys(stored).length && (S.emma || 0) < 5 && !stored.lensNotes) { S.lensNotes = { ...EMMA_PAGES }; }
+  if (Object.keys(stored).length && (S.emma || 0) < 4) { if (!stored.following) S.following = ["maya", "lena", "alex", "mei", "omar"]; S.emma = 4; save(); }
+  if (Object.keys(stored).length && (S.emma || 0) < 5) { S.emma = 5; save(); }
   const me = () => S.profile.name || S.profile.description || "You";
 
   // Your published stories, shaped like rows of the story_feed view (the byline follows the visibility you picked).
@@ -147,8 +224,8 @@
   function collections() {
     const by = new Map(allStories().map((s) => [s.id, s]));
     const mk = (c, mine) => {
-      const entries = c.entries.filter((e) => by.has(e.id)).map((e) => entryOf(by.get(e.id), e.why || ""));
-      return { id: c.id, title: c.title, note: c.note || "", curator: mine ? me() : c.curator, example: !!c.example, mine,
+      const entries = c.entries.filter((e) => by.has(e.id)).map((e) => ({ ...entryOf(by.get(e.id), e.why || ""), added: e.added || null }));
+      return { id: c.id, title: c.title, note: c.note || "", curator: mine ? me() : c.curator, example: !!c.example, mine, owner: c.owner || null, exclusive: c.exclusive || null,
         seasonStart: c.seasonStart || null, seasonEnd: c.seasonEnd || null, published: !!c.published, count: entries.length, entries };
     };
     return [...S.collections.map((c) => mk(c, true)), ...SEED.collections.map((c) => mk(c, false))];
@@ -162,7 +239,11 @@
     if (!inSeason(c)) return c.seasonStart && c.seasonStart > today() ? `Back ${dayOf(c.seasonStart)}` : "Out of season";
     return c.seasonEnd ? `In season through ${dayOf(c.seasonEnd)}` : "In season";
   }
-  const forExplore = (list) => list.filter((c) => c.published && c.count > 0 && inSeason(c)).sort((a, b) => Number(!!b.seasonEnd) - Number(!!a.seasonEnd));
+  // Exclusive collections open only to verified members of that school (prototype: S.verified holds the school keys)
+  const canRead = (c) => !c.exclusive || (S.verified || []).includes(c.exclusive.id);
+  const xclIcon = (c) => (canRead(c) ? I.unlock : I.lock);
+  const xclTag = (c) => (c.exclusive ? `<span class="xcl${canRead(c) ? "" : " locked"}">${xclIcon(c)}${esc(c.exclusive.label)}</span>` : "");
+  const forExplore = (list) => list.filter((c) => c.published && c.count > 0 && inSeason(c) && !c.owner).sort((a, b) => Number(!!b.seasonEnd) - Number(!!a.seasonEnd));
 
   function passageText(chapters, c, p, s0, s1) {
     const para = chapters[c]?.paragraphs[p];
@@ -307,29 +388,40 @@
   // ---------------------------------------------------------------------------------------------------------------
   // Router and page frame
   const app = $("#app"), navEl = $("#nav");
-  let cleanups = [];
+  let cleanups = [], lastPath = null;
   const listen = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); cleanups.push(() => target.removeEventListener(type, fn, opts)); };
   const go = (h) => { if (location.hash === h) route(); else location.hash = h; };
 
   function route() {
     cleanups.forEach((f) => f()); cleanups = [];
+    document.documentElement.classList.remove("reelv-on");
     const raw = location.hash.replace(/^#/, "") || "/";
     const [path, qs] = raw.split("?");
     const q = Object.fromEntries(new URLSearchParams(qs || ""));
     const parts = path.split("/").filter(Boolean);
-    let active = "explore";
+    // switching tabs on the same profile keeps the reader where they are (no jump to the top)
+    const sameProfile = lastPath === path && parts[0] === "writer", keepY = scrollY, around = document.documentElement.scrollHeight - ($("main", app)?.offsetHeight || 0);
+    lastPath = path;
+    let active = "home";
     const [a, b] = parts;
     if (!a) Explore(q);
-    else if (a === "story" && b) { const s = storyById(b); active = s?.mine ? "me" : "explore"; StoryView(b, q); }
+    else if (a === "story" && b) { const s = storyById(b); active = s?.mine ? "me" : "home"; StoryView(b, q); }
     else if (a === "write") { active = "write"; Write(q); }
+    else if (a === "market") { active = "market"; Marketplace(q); }
+    else if (a === "me" && (q.tab === "saved" || q.tab === "highlights")) { active = "library"; Library({ tab: q.tab }); }
     else if (a === "me") { active = "me"; Me(q); }
+    else if (a === "library") { active = "library"; Library(q); }
     else if (a === "collections" && b === "passages") Passages();
     else if (a === "collections" && b) CollectionPage(b);
     else if (a === "collections") CollectionsIndex();
     else if (a === "writer" && b) WriterPage(decodeURIComponent(b), q);
     else NotFound();
     renderNav(active);
-    if (!q.open && !q.section) window.scrollTo(0, 0);
+    if (sameProfile) {
+      const main = $("main", app);
+      if (main && keepY > 0) main.style.minHeight = `${Math.max(0, keepY + innerHeight - around)}px`;
+      window.scrollTo(0, keepY);
+    } else if (!q.open && !q.section) window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
 
@@ -341,14 +433,15 @@
       <nav class="tabbar" aria-label="Main">
         <a href="#/" class="brand" aria-label="Perspectives, home">${logo()}</a>
         <div class="navtabs">
-          <a href="#/" class="navtab"${cur(active === "explore")}>${I.compass}<span class="navtab-label">Explore</span></a>
-          <a href="#/write" class="navtab"${cur(active === "write")}>${I.pen}<span class="navtab-label">Write</span></a>
-          <a href="#/me" class="navtab"${cur(mine)}>${I.shelf}<span class="navtab-label">Profile</span></a>
+          <a href="#/" class="navtab"${cur(active === "home")}>${I.home}<span class="navtab-label">Home</span></a>
+          <a href="#/library" class="navtab"${cur(active === "library")}>${I.shelf}<span class="navtab-label">Library</span></a>
+          <a href="#/market" class="navtab"${cur(active === "market")}>${I.market}<span class="navtab-label">Marketplace</span></a>
+          <a href="#/write" class="navtab"${cur(active === "write")}>${I.plus}<span class="navtab-label">Create</span></a>
         </div>
         <details class="acct">
           <summary aria-label="Account"${mine ? " data-on" : ""}><span class="acct-av" aria-hidden="true">${esc(initial)}</span><span class="acct-name">${esc(label)}</span></summary>
           <div class="acct-menu" role="menu">
-            <div class="acct-who"><span class="acct-av lg" aria-hidden="true">${esc(initial)}</span><span><b>${esc(S.profile.name || S.profile.description)}</b>${S.profile.name && S.profile.description ? `<small>${esc(S.profile.description)}</small>` : ""}</span></div>
+            <div class="acct-who"><span class="acct-av lg" aria-hidden="true">${esc(initial)}</span><span><b>${esc(S.profile.name || "Name")}</b>${[S.profile.description, S.profile.affiliation].filter(Boolean).map((t) => `<small>${esc(t)}</small>`).join("")}</span></div>
             <a href="#/me" role="menuitem">Profile</a>
             <button type="button" role="menuitem" data-act="profile">Settings</button>
             <button type="button" role="menuitem" data-act="reset">Reset</button>
@@ -402,9 +495,9 @@
       });
     });
   }
-  const shelf = (title, sub, link, cards) => {
+  const shelf = (title, sub, link, cards, cls = "") => {
     const id = `shelf-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
-    return `<section class="shelf" aria-labelledby="${id}"><header class="shelf-h"><div><h2 id="${id}">${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ""}</div>
+    return `<section class="shelf${cls ? ` ${cls}` : ""}" aria-labelledby="${id}"><header class="shelf-h"><div><h2 id="${id}">${esc(title)}</h2>${sub ? `<p>${esc(sub)}</p>` : ""}</div>
       <div class="shelf-nav">${link ? `<a href="${link}" class="link">See all</a>` : ""}<button type="button" class="shelf-btn" data-dir="-1" aria-label="Previous in ${esc(title)}">${I.chevL}</button><button type="button" class="shelf-btn" data-dir="1" aria-label="Next in ${esc(title)}">${I.chevR}</button></div></header>
       <div class="shelf-track">${cards.join("")}</div></section>`;
   };
@@ -419,21 +512,22 @@
     return `<a href="#/story/${s.id}" class="card scard"><div class="cover ${s.banner ? "has-img" : toneOf(s.id)}"${s.banner ? ` style="background-image:linear-gradient(to top,rgb(0 0 0 / .66),rgb(0 0 0 / .12) 55%,rgb(0 0 0 / .28)),url('${esc(s.banner)}')"` : ""}><span class="cover-k">${esc(s.tags[0] || "")}${b.example ? '<span class="cover-ex">Example</span>' : ""}</span><span class="cover-t">${esc(s.title)}</span></div>
       ${by ? `<div class="card-by">${avatar(b.primary, "sm", b.photo)}<span class="card-who"><b>${esc(b.primary)}</b>${b.secondary ? `<span>${esc(b.secondary)}</span>` : ""}</span></div>` : ""}
       ${s.dek ? `<p class="card-d">${esc(s.dek)}</p>` : ""}
-      <div class="card-stats"><span>${readMinutes(s)} min</span>${st?.highlights ? `<span>${plural(st.highlights, "highlight")}</span>` : ""}${st?.comments ? `<span>${plural(st.comments, "comment")}</span>` : ""}</div></a>`;
+      <div class="card-stats"><span>${readMinutes(s)} min</span>${st?.highlights ? `<span class="cs-n" aria-label="${plural(st.highlights, "highlight")}">${HL_ICON}${st.highlights}</span>` : ""}${st?.comments ? `<span class="cs-n" aria-label="${plural(st.comments, "comment")}">${CM_ICON}${st.comments}</span>` : ""}</div></a>`;
   }
-  function collectionCard(c) {
-    const season = seasonLabel(c);
-    return `<a href="#/collections/${c.id}" class="card ccard2"><div class="cover stack ${toneOf(c.id)}"><span class="cover-k">${plural(c.count, "story", "stories")}${c.example ? '<span class="cover-ex">Example</span>' : ""}</span><ol>${c.entries.slice(0, 3).map((e) => `<li>${esc(e.title)}</li>`).join("")}</ol></div>
-      <div class="card-by">${avatar(c.curator)}<span class="card-who"><span>Picked by</span><b>${esc(c.curator)}</b></span></div>
+  function collectionCard(c, { by = true } = {}) {
+    const season = seasonLabel(c), open = canRead(c);
+    return `<a href="#/collections/${c.id}" class="card ccard2${open ? "" : " xlocked"}"><div class="cover stack ${toneOf(c.id)}"><span class="cover-k">${plural(c.count, "story", "stories")}${c.example ? '<span class="cover-ex">Example</span>' : ""}${xclTag(c)}</span>${open ? `<ol>${c.entries.slice(0, 3).map((e) => `<li>${esc(e.title)}</li>`).join("")}</ol>` : `<span class="xcover">${I.lock}</span>`}</div>
+      ${by ? `<div class="card-by">${avatar(c.curator)}<span class="card-who"><span>Picked by</span><b>${esc(c.curator)}</b></span></div>` : ""}
       <h3 class="card-t">${esc(c.title)}</h3>${c.note ? `<p class="card-d">${esc(c.note)}</p>` : ""}${season ? `<div class="card-stats"><span>${esc(season)}</span></div>` : ""}</a>`;
   }
   const passageCard = (p) => `<a href="#/story/${p.storyId}?open=${p.chapter}:${p.paragraph}" class="card pcard"><blockquote>${esc(p.text)}</blockquote><div class="card-by">${avatar(p.who)}<span class="card-who"><b>${esc(p.who)}</b><span>${esc(p.title)}</span></span></div><div class="card-stats"><span>Highlighted by ${plural(p.n, "reader")}</span></div></a>`;
 
   // ---------------------------------------------------------------------------------------------------------------
   // Explore (src/app/page.tsx)
-  function Explore({ q = "", tag = "" }) {
+  function Explore({ q = "", tag = "", view = "", feed = "", x = "" }) {
     const all = allStories(), act = activity();
     const term = q.trim().toLowerCase(), browsing = !term && !tag;
+    if (view !== "all") return Feed({ feed, tag, q, x });
     const list = all.filter((s) => (!tag || s.tags.includes(tag)) && (!term || [s.title, s.dek, s.author_description, s.author_affiliation].some((f) => (f || "").toLowerCase().includes(term))));
     const topics = trendingTopics(all, act);
     const topicHref = (t) => (t ? href("/", { tag: t }) : "#/");
@@ -447,7 +541,7 @@
       const byTopic = topics.slice(0, 3).map((t) => ({ t, list: all.filter((s) => s.tags.includes(t.tag)).slice(0, SHELF) })).filter((x) => x.list.length > 1);
       body = [
         talked.length ? shelf("Readers are talking about", null, null, talked.map(card)) : "",
-        colls.length ? shelf("Collections", null, "#/collections", colls.map(collectionCard)) : "",
+        colls.length ? shelf("Collections", null, "#/collections", colls.map(bookLink), "shelf-books") : "",
         shelf("New stories", null, null, all.slice(0, SHELF).map(card)),
         passages.length ? shelf("Most highlighted", null, "#/collections/passages", passages.map(passageCard)) : "",
         ...byTopic.map(({ t, list: l }) => shelf(t.tag, null, topicHref(t.tag), l.map(card))),
@@ -467,6 +561,141 @@
       ${body}</main>`;
     $(".x-search", app).addEventListener("submit", (e) => { e.preventDefault(); go(href("/", { q: e.target.q.value.trim(), tag })); });
     mountRows(app);
+  }
+
+  // ---------------------------------------------------------------------------------------------------------------
+  // Home: catching up on the collections you can read, exclusive ones included. A row of those collections (a ring
+  // means something new), then one feed in varied shapes: a story told big, a writer's note on why they added one, a
+  // line readers keep highlighting, a reader's comment, a story in brief. What you haven't opened comes first, then a
+  // marker, then what you've seen.
+  function Feed({ feed = "", tag = "", q = "", x = "" } = {}) {
+    const act = activity(), seen = new Set(S.opened || []), following = feed === "following";
+    // a topic or a search narrows the same feed: For you then covers every story that matches, not just those in collections
+    // the exclusive groups you belong to are filters too, beside the topics (e.g. Berkeley Exclusive)
+    const xcolls = collections().filter((c) => c.exclusive && canRead(c) && c.published && c.count && !c.mine);
+    const groups = [...new Map(xcolls.map((c) => [c.exclusive.id, c.exclusive])).values()], group = groups.find((g) => g.id === x);
+    const inGroup = (st) => xcolls.find((c) => c.exclusive.id === group.id && c.entries.some((e) => e.id === st.id));
+    const term = q.trim().toLowerCase(), filtering = !!(tag || term || group);
+    const match = (st) => (!group || !!inGroup(st)) && (!tag || st.tags.includes(tag)) && (!term || [st.title, st.dek, st.author_description, st.author_affiliation, st.author_name, ...st.tags].some((f) => (f || "").toLowerCase().includes(term)));
+    const fhref = (o) => href("/", { feed: "feed" in o ? o.feed : feed || undefined, x: "x" in o ? o.x : group?.id, tag: "tag" in o ? o.tag : tag || undefined, q: "q" in o ? o.q : q || undefined });
+    const fkeys = S.following || [];
+    const colls = collections().filter((c) => !c.mine && c.published && c.count && canRead(c) && inSeason(c));
+    // every story in those collections, once, under the collection that added it most recently (exclusive first)
+    const ev = new Map();
+    colls.forEach((c) => c.entries.forEach((e) => {
+      const st = storyById(e.id); if (!st) return;
+      const at = e.added || st.created_at, had = ev.get(st.id);
+      if (!had || at > had.at || (at === had.at && c.exclusive && !had.c.exclusive)) ev.set(st.id, { st, c, e, at, why: e.why || had?.why || "" });
+      else if (!had.why && e.why) had.why = e.why;
+    }));
+    if (following) {
+      ev.clear();
+      allStories().filter((st) => fkeys.includes(st.seed_author_key)).forEach((st) => {
+        const inC = collections().filter((c) => c.owner === st.seed_author_key && canRead(c)).map((c) => ({ c, e: c.entries.find((e) => e.id === st.id) })).filter((x) => x.e)
+          .sort((a, b) => (b.e.added || "").localeCompare(a.e.added || ""))[0];
+        ev.set(st.id, { st, c: inC?.c || null, e: inC?.e || null, at: inC?.e.added || st.created_at, why: inC?.e.why || "", fw: true });
+      });
+    }
+    if (filtering) {
+      const pool = new Map(ev); ev.clear();
+      (following ? [...pool.values()].map((x) => x.st) : allStories()).filter(match).forEach((st) => {
+        const had = pool.get(st.id), gc = group && inGroup(st), ge = gc && gc.entries.find((e) => e.id === st.id);
+        // under a group filter, show each story under the exclusive collection it's in
+        ev.set(st.id, gc && had?.c !== gc ? { ...(had || {}), st, c: gc, e: ge, at: ge.added || st.created_at, why: ge.why || "", fw: had?.fw } : had || { st, c: null, e: null, at: st.created_at, why: "" });
+      });
+    }
+    const events = [...ev.values()].sort((a, b) => b.at.localeCompare(a.at));
+    const fresh = events.filter((x) => !seen.has(x.st.id)), earlier = events.filter((x) => seen.has(x.st.id));
+    const passages = new Map(); anthology(200).forEach((p) => { if (!passages.has(p.storyId)) passages.set(p.storyId, p); });
+    const talk = (st) => SEED.comments.filter((c) => c.story_id === st.id && !c.parent_id && c.body.length > 50 && c.body.length < 230 && c.quote).sort((a, b) => b.body.length - a.body.length)[0];
+    const hour = new Date().getHours(), hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+
+    // every entry leads with who posted it (their face, name and when, then what they did), then the thing itself,
+    // then the story's highlights, comments, reading time and Share
+    const stamp = (x) => postedAt(x.at.length === 10 ? `${x.at}T12:00:00Z` : x.at);
+    const pill = (x) => `<a class="fd-in${x.c.exclusive ? " x" : ""}" href="${collHref(x.c)}" data-coll="${x.c.id}">${x.c.exclusive ? xclIcon(x.c) : picked(x.c) ? I.spark : COLL_ICON}<span>${esc(x.c.title)}</span></a>`;
+    const writer = (st) => { const b = byline(st); return { name: b.primary, photo: b.photo, href: st.seed_author_key ? `#/writer/${encodeURIComponent(st.seed_author_key)}` : null }; };
+    const curator = (c) => { const h = c.owner && allStories().find((y) => y.seed_author_key === c.owner); return { name: c.curator, photo: h?.author_photo || null, href: c.owner ? `#/writer/${encodeURIComponent(c.owner)}` : null }; };
+    const head = (p, when, verb) => { const tag = (inner, cls) => (p.href ? `<a class="${cls}" href="${p.href}">${inner}</a>` : `<span class="${cls}">${inner}</span>`);
+      return `<header class="fd-ph">${tag(personAv(p.name, "fd-av", false, p.photo), "fd-pa")}<div class="fd-pw"><div class="fd-pn">${tag(`<b>${esc(p.name)}</b>`, "fd-pnm")}<span class="fd-when">${when}</span></div>${verb ? `<div class="fd-pv">${verb}</div>` : ""}</div></header>`; };
+    const did = (x) => (x.c ? `${x.fw || x.c.owner === x.st.seed_author_key ? "Added to" : "In"} ${pill(x)}` : "Posted a story");
+    const acts = (st) => { const a = act.get(st.id) || {}; return `<footer class="fd-acts">
+        <a href="#/story/${st.id}" aria-label="${plural(a.highlights || 0, "highlight")}">${HL_ICON}<span>${a.highlights || 0}</span></a>
+        <a href="#/story/${st.id}" aria-label="${plural(a.comments || 0, "comment")}">${CM_ICON}<span>${a.comments || 0}</span></a>
+        <span class="fd-min">${readMinutes(st)} min</span>
+        <button type="button" class="fd-share" data-share="${st.id}" aria-label="Share">${SHARE_ICON}</button></footer>`; };
+    const bg = (st) => (st.banner ? ` style="background-image:url('${esc(st.banner)}')"` : "");
+    const TINTS = ["#f5d33f", "#8cc79a", "#86b2e6", "#eb9ab0", "#b7a3e6", "#6fc2bb"];
+    const KINDS = {
+      big: (x) => `<article class="fd fd-big">${head(writer(x.st), stamp(x), did(x))}
+          <a class="fd-t" href="#/story/${x.st.id}">${esc(x.st.title)}</a>${x.st.dek ? `<p class="fd-d">${esc(x.st.dek)}</p>` : ""}
+          <a class="fd-cover ${x.st.banner ? "" : toneOf(x.st.id)}" href="#/story/${x.st.id}"${bg(x.st)} aria-label="${esc(x.st.title)}"></a>
+          ${acts(x.st)}</article>`,
+      note: (x) => `<article class="fd fd-note">${head(curator(x.c), stamp(x), `Added to ${pill(x)}`)}
+          <p class="fd-say">${esc(x.why)}</p>
+          <a class="fd-embed" href="#/story/${x.st.id}"><span class="fd-th ${x.st.banner ? "" : toneOf(x.st.id)}"${bg(x.st)}></span><span><b>${esc(x.st.title)}</b><small>${esc(writer(x.st).name)} · ${readMinutes(x.st)} min</small></span></a>
+          ${acts(x.st)}</article>`,
+      quote: (x, k) => { const p = passages.get(x.st.id); return `<article class="fd fd-quote" style="--tint:${TINTS[k % TINTS.length]}">${head(writer(x.st), stamp(x), `Highlighted by ${plural(p.n, "reader")}${x.c ? ` in ${pill(x)}` : ""}`)}
+          <a class="fd-q" href="#/story/${x.st.id}?open=${p.chapter}:${p.paragraph}"><mark>${esc(p.text)}</mark></a>
+          <a class="fd-src" href="#/story/${x.st.id}">${esc(x.st.title)}</a>
+          ${acts(x.st)}</article>`; },
+      talk: (x) => { const c = talk(x.st), who = c.who_name || c.who; return `<article class="fd fd-talk">${head({ name: who, photo: null, href: null }, postedAt(c.created_at), `Commented on <a class="fd-on" href="#/story/${x.st.id}">${esc(x.st.title)}</a>`)}
+          <a class="fd-tq" href="#/story/${x.st.id}?open=${c.chapter}:${c.paragraph}">${esc(c.quote)}</a>
+          <p class="fd-say">${esc(c.body)}</p>
+          <a class="fd-embed slim" href="#/story/${x.st.id}?open=${c.chapter}:${c.paragraph}"><span><b>${esc(x.st.title)}</b><small>${esc(writer(x.st).name)}</small></span></a></article>`; },
+      brief: (x) => `<article class="fd fd-brief">${head(writer(x.st), stamp(x), did(x))}
+          <a class="fd-row" href="#/story/${x.st.id}"><span><b>${esc(x.st.title)}</b>${x.st.dek ? `<small>${esc(x.st.dek)}</small>` : ""}</span><span class="fd-th ${x.st.banner ? "" : toneOf(x.st.id)}"${bg(x.st)}></span></a>
+          ${acts(x.st)}</article>`,
+    };
+    // the rhythm: a big story, then whatever fits next of note / quote / brief / comment, so no two in a row look alike
+    const ORDER = ["big", "note", "quote", "brief", "talk", "note", "brief", "quote", "big", "talk", "brief"];
+    const fits = { big: () => true, brief: () => true, note: (x) => !!x.why && !!x.c, quote: (x) => passages.has(x.st.id), talk: (x) => !!talk(x.st) };
+    const render = (list, start = 0) => { let last = ""; return list.map((x, i) => {
+      const want = [...ORDER.slice((start + i) % ORDER.length), ...ORDER].find((k) => k !== last && fits[k](x)) || "brief";
+      last = want; return KINDS[want](x, start + i);
+    }).join(""); };
+
+    const topics = trendingTopics(allStories(), act);
+    const writerOf = (k) => allStories().find((x) => x.seed_author_key === k);
+    const person = (k) => { const h = writerOf(k); const b = h && byline(h); return h && { k, name: b.primary, photo: b.photo, role: b.secondary, isNew: allStories().some((x) => x.seed_author_key === k && !seen.has(x.id)) }; };
+    // writers to follow: the most-read people you don't follow yet
+    const allKeys = [...new Set(allStories().map((x) => x.seed_author_key).filter(Boolean))];
+    const reach = (k) => allStories().filter((x) => x.seed_author_key === k).reduce((n, x) => n + (act.get(x.id)?.highlights || 0) + 3 * (act.get(x.id)?.comments || 0), 0);
+    const suggest = allKeys.filter((k) => !fkeys.includes(k)).sort((a, b) => reach(b) - reach(a)).slice(0, 4).map(person).filter(Boolean);
+    const whoToFollow = suggest.length ? `<section><h2>Writers to follow</h2><ul class="fd-wtf">${suggest.map((w) => `<li><a href="#/writer/${encodeURIComponent(w.k)}">${avatar(w.name, "sm", w.photo)}<span><b>${esc(w.name)}</b>${w.role ? `<small>${esc(w.role)}</small>` : ""}</span></a>${followBtn(w.k)}</li>`).join("")}</ul></section>` : "";
+    // what readers are highlighting and talking about most right now
+    const heat = (x) => (act.get(x.id)?.highlights || 0) + 3 * (act.get(x.id)?.comments || 0);
+    const trending = allStories().filter((x) => heat(x) > 0).sort((a, b) => heat(b) - heat(a)).slice(0, 5);
+
+    // one search, never swapped: on wide screens it heads the side column with Trending, and the column stays put while the
+    // feed scrolls beside it; on narrow ones it sits under the greeting and sticks to the top on its own
+    const searchForm = (cls) => `<form class="x-search ${cls}" role="search"><input name="q" value="${esc(q)}" placeholder="Search" aria-label="Search stories"><button type="submit" class="x-go" aria-label="Search">${I.search}</button></form>`;
+    app.innerHTML = `<main class="home">
+      <header class="fd-top"><h1>${hello}, ${esc(S.profile.name || "there")}</h1></header>
+      <div class="trail chips fd-topicrow"><button type="button" class="trail-btn l" aria-label="Scroll topics left" tabindex="-1" hidden>${I.chevL}</button>
+        <nav class="feed-topics" aria-label="Topics"><a href="${fhref({ tag: undefined, x: undefined })}"${!tag && !group ? ' aria-current="page"' : ""}>All</a>${groups.map((g) => `<a class="fd-xchip" href="${fhref({ x: g.id, tag: undefined })}"${group === g ? ' aria-current="page"' : ""}>${I.unlock}${esc(g.label)}</a>`).join("")}${topics.map((t) => `<a href="${fhref({ tag: t.tag, x: undefined })}"${tag === t.tag ? ' aria-current="page"' : ""}>${esc(t.tag)}</a>`).join("")}</nav>
+        <button type="button" class="trail-btn r" aria-label="Scroll topics right" tabindex="-1" hidden>${I.chevR}</button></div>
+      <nav class="ptabs fd-tabs" aria-label="Feed"><a href="${fhref({ feed: undefined })}"${!following ? ' aria-current="page"' : ""}>For you</a><a href="${fhref({ feed: "following" })}"${following ? ' aria-current="page"' : ""}>Following</a></nav>
+        <div class="fd-feed">
+          ${term ? `<p class="fd-found">${events.length ? `Results for “${esc(q)}”` : `Nothing for “${esc(q)}”.`} <a href="${fhref({ q: undefined })}">Clear</a></p>` : ""}
+          ${!events.length ? `${term ? "" : '<p class="note wp-empty">Nothing yet.</p>'}${following && suggest.length ? `<div class="fd fd-wtf-card">${whoToFollow}</div>` : ""}` : `${render(fresh)}
+          ${fresh.length ? `<div class="fd-caught" role="separator"><span>${CHECK_SM}You're all caught up</span></div>` : ""}
+          ${render(earlier, fresh.length)}`}
+          <a class="fd-more" href="${href("/", { view: "all" })}">All stories</a>
+        </div>
+        <aside class="fd-side">
+          ${searchForm("fd-search")}
+          <section class="fd-trendsec"><h2>Trending</h2><ol class="fd-trend">${trending.map((x) => `<li><a href="#/story/${x.id}"><b>${esc(x.title)}</b><small>${esc(byline(x).primary)}<span>${HL_ICON}${act.get(x.id)?.highlights || 0}</span><span>${CM_ICON}${act.get(x.id)?.comments || 0}</span></small></a></li>`).join("")}</ol></section>
+        </aside></main>`;
+    $(".fd-search", app).addEventListener("submit", (e) => { e.preventDefault(); go(fhref({ q: e.target.q.value.trim() || undefined })); });
+    mountRows(app);
+    $$(".fd-in[data-coll]", app).forEach((a) => a.classList.add("bk-open"));
+    $$("[data-share]", app).forEach((b) => b.addEventListener("click", () => {
+      const url = `${location.origin}${location.pathname}#/story/${b.dataset.share}`;
+      (navigator.clipboard?.writeText ? navigator.clipboard.writeText(url) : Promise.reject()).catch(() => {});
+      b.innerHTML = CHECK_SM; b.setAttribute("aria-label", "Link copied"); b.classList.add("done");
+      setTimeout(() => { if (b.isConnected) { b.innerHTML = SHARE_ICON; b.setAttribute("aria-label", "Share"); b.classList.remove("done"); } }, 1600);
+    }));
   }
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -504,6 +733,8 @@
   function StoryView(id, query) {
     const s = storyById(id);
     if (!s) return NotFound();
+    if (!opened().includes(id)) { S.opened = [...opened(), id]; save(); }
+    const inColl = query.c ? collections().find((c) => c.id === query.c && canRead(c) && c.entries.some((e) => e.id === id)) : null;
     const mine = !!s.mine, by = byline(s);
     const writerHref = s.seed_author_key ? `#/writer/${encodeURIComponent(s.seed_author_key)}` : null;
     const related = s.moment ? allStories().filter((r) => r.id !== s.id && r.moment === s.moment && highlightText(r)).map((r) => ({ id: r.id, title: r.title, who: byline(r).primary, quote: highlightText(r) })) : [];
@@ -520,25 +751,26 @@
 
     app.innerHTML = `<main class="storypage ${look}">
       <header class="shead">
-        <div class="topbar">${mine ? backLink("#/me", "Profile") : backLink("#/", "Explore")}</div>
+        <div class="topbar">${mine ? backLink("#/me", "Profile") : backLink("#/", "Home")}</div>
         ${mine ? `<div class="proto-owner"><span>Published ${fmtDate(s.created_at, true)} · ${esc({ description: "Description only", named: "Named", anonymous: "Anonymous" }[s.visibility])}</span><span class="fill"></span><a class="btn line sm" href="#/write?edit=${s.id}">Edit</a><button type="button" class="link" data-unpublish>Unpublish</button></div>` : ""}
         ${s.banner ? `<figure class="sbanner"><img src="${esc(s.banner)}" alt=""></figure>` : ""}
         <h1 class="st">${esc(s.title)}</h1>
         <p class="dek">${esc(s.dek)}</p>
-        ${s.tags.length || inColls.length ? `<div class="stagrow">${s.tags.length ? `<nav class="stags" aria-label="Topics">${s.tags.map((t) => `<a href="${href("/", { tag: t })}"><span aria-hidden="true">#</span>${esc(t)}</a>`).join("")}</nav>` : ""}${inColls.map((c) => { const i = c.entries.findIndex((e) => e.id === s.id); return `<a class="scoll" href="#/collections/${c.id}" aria-label="Collection: ${esc(c.title)}, story ${i + 1} of ${c.entries.length}">${COLL_ICON}<span class="scoll-t">${esc(c.title)}</span><span class="scoll-n">${i + 1}/${c.entries.length}</span></a>`; }).join("")}</div>` : ""}
+        ${s.tags.length || inColls.length ? `<div class="stagrow">${s.tags.length ? `<nav class="stags" aria-label="Topics">${s.tags.map((t) => `<a href="${href("/", { tag: t })}"><span aria-hidden="true">#</span>${esc(t)}</a>`).join("")}</nav>` : ""}${inColls.map((c) => { const i = c.entries.findIndex((e) => e.id === s.id); return `<a class="scoll${picked(c) ? " picked" : ""}" href="${collHref(c)}" aria-label="Collection: ${esc(c.title)}, story ${i + 1} of ${c.entries.length}${picked(c) ? ", Spotlight" : ""}${c.exclusive ? `, ${esc(c.exclusive.label)}` : ""}">${c.exclusive ? xclIcon(c) : picked(c) ? I.spark : COLL_ICON}<span class="scoll-t">${esc(c.title)}</span><span class="scoll-n">${i + 1}/${c.entries.length}</span></a>`; }).join("")}</div>` : ""}
         <div class="sact">
           <span class="sact-n" role="img" aria-label="${plural(act.highlights, "highlight")}">${HL_ICON}${act.highlights ? `<span>${act.highlights.toLocaleString()}</span>` : ""}</span>
           <span class="sact-n" role="img" aria-label="${plural(act.comments, "comment")}">${CM_ICON}${act.comments ? `<span>${act.comments.toLocaleString()}</span>` : ""}</span>
           <div class="share"><button type="button" class="share-btn" data-share aria-label="Share" aria-haspopup="menu" aria-expanded="false">${SHARE_ICON}</button></div>
           <time class="sact-t" datetime="${s.created_at}">${postedAt(s.created_at)}</time>
         </div>
-        <div class="postmeta">${writerHref ? `<a href="${writerHref}" class="byline sbyline">${bylineHtml}</a>` : `<div class="byline sbyline">${bylineHtml}</div>`}</div>
+        <div class="postmeta">${writerHref ? `<a href="${writerHref}" class="byline sbyline">${bylineHtml}</a>` : `<div class="byline sbyline">${bylineHtml}</div>`}${writerHref && s.seed_author_key ? followBtn(s.seed_author_key) : ""}</div>
         ${s.chapters.length > 1 && s.chapters.some((c) => c.title.trim()) ? `<nav class="toc" aria-label="Contents"><ol>${s.chapters.map((ch, c) => (hasOpening(s.chapters) && c === 0 ? "" : `<li><a href="#" data-goto="${c}"><span>${secNum(s.chapters, c)}</span>${esc(ch.title || `Part ${c + 1}`)}</a></li>`)).join("")}</ol></nav>` : ""}
       </header>
       <aside class="ctoc" aria-label="About this story"><div class="ctoc-in">
         <div class="wcard">
           ${writerHref ? `<a class="wc-who" href="${writerHref}">` : `<div class="wc-who">`}${personAv(by.primary, "sav", anon, by.photo)}<span class="wc-id"><b>${esc(by.primary)}${s.author_school ? `<span class="wc-school">${esc(s.author_school)}</span>` : ""}${by.example ? '<span class="example">Example</span>' : ""}</b>${by.secondary ? `<span class="wc-m">${esc(by.secondary)}</span>` : ""}</span>${writerHref ? "</a>" : "</div>"}
           ${s.author_bio ? `<p class="wc-bio">${esc(s.author_bio)}</p>` : ""}
+          ${writerHref && s.seed_author_key ? followBtn(s.seed_author_key, "wc-fol") : ""}
           <dl class="wc-dl">
             ${wTopics.length ? `<dt>Topics</dt><dd class="wc-topics">${wTopics.map((x) => `<a class="${x.cls}" href="${href("/", { tag: x.t })}" aria-label="${esc(x.t)}, ${plural(x.n, "story", "stories")}">${esc(x.t)}</a>`).join("")}</dd>` : ""}
             ${offers.length ? `<dt>Offerings</dt><dd class="wc-services">${writerHref ? `<a href="${writerHref}?tab=offerings">${offers.map(esc).join(", ")}</a>` : offers.map(esc).join(", ")}</dd>` : ""}
@@ -1061,6 +1293,11 @@
         <div class="annot-host"></div>
         <div class="sheet-host"></div>
         <div class="endmark" aria-hidden="true"><span></span></div>
+        ${inColl ? (() => {
+          const k = inColl.entries.findIndex((e) => e.id === s.id), nx = inColl.entries[k + 1];
+          return nx ? `<a class="nextup" href="${href(`/story/${nx.id}`, { c: inColl.id })}"><span class="nextup-k">${esc(inColl.title)} · ${k + 2} of ${inColl.count}</span><span class="nextup-t">${esc(nx.title)}</span>${nx.dek ? `<span class="nextup-d">${esc(nx.dek)}</span>` : ""}<span class="nextup-go">Keep reading${BACK_CHEV}</span></a>`
+            : `<a class="nextup done" href="${collHref(inColl)}"><span class="nextup-k">${esc(inColl.title)}</span><span class="nextup-t">End of the collection</span><span class="nextup-go">Back to the collection${BACK_CHEV}</span></a>`;
+        })() : ""}
         <section class="endsec writerblock" aria-label="About the writer">
           ${personAv(wname, "wav", false, by.photo)}
           <div><p class="wname">${writerHref ? `<a href="${writerHref}">${esc(wname)}</a>` : esc(wname)}${by.example ? '<span class="example">Example</span>' : ""}</p>
@@ -1094,7 +1331,8 @@
       const sv = $(".heatfield", rd), box = $(".rtext", rd);
       if (!sv || !box) return;
       const spans = $$(".rtext .heat", rd), ps = $$(".rtext p[data-k]", rd);
-      if (!spans.length || !ps.length) { sv.style.display = "none"; railAt = null; $$(".hf-pos, .hf-read", rd).forEach((x) => { x.style.cssText = "opacity:0"; }); placeRail(); placeThread(); tieNear(); return; }
+      // a story nobody has highlighted yet keeps its rail: the hairline and your place on it, with no swells
+      if (!ps.length) { sv.style.display = "none"; railAt = null; $$(".hf-pos, .hf-read", rd).forEach((x) => { x.style.cssText = "opacity:0"; }); placeRail(); placeThread(); tieNear(); return; }
       const bx = box.getBoundingClientRect(), col = ps[0].getBoundingClientRect();
       const lh = parseFloat(getComputedStyle(ps[0]).lineHeight) || 30;
       // a short quiet lead-in above the first paragraph, so a hot opening grows out of the resting line instead of starting at full width
@@ -1805,68 +2043,130 @@
 
   // ---------------------------------------------------------------------------------------------------------------
   // Your stories (src/app/me/ProfileView.tsx)
-  function Me({ tab = "published", q: qParam = "", tag = "" }) {
-    const q = qParam.trim().toLowerCase(), p = S.profile, act = activity();
+  // The reader's own profile, laid out like a writer's: who they are, the topics they write about, then tabs
+  function Me({ tab = "published" }) {
+    const p = S.profile, act = activity();
     const published = S.stories.map(feedOf).sort((a, b) => b.created_at.localeCompare(a.created_at));
-    const saved = S.saved.map(storyById).filter(Boolean);
-    const groups = [];
-    for (const s of allStories()) {
-      const lines = mergeByPara(S.hl.filter((h) => h.story_id === s.id)).map((h) => ({ text: s.chapters[h.c]?.paragraphs[h.p]?.slice(h.start ?? 0, h.end ?? undefined) || "", c: h.c, p: h.p, color: colorOf(h.color) })).filter((l) => l.text);
-      const comments = S.comments.filter((c) => c.story_id === s.id).map((c) => ({ body: c.body, kind: c.kind, reply: !!c.parent_id, quote: c.quote || "", c: c.chapter, p: c.paragraph, at: c.created_at }));
-      if (lines.length || comments.length) groups.push({ story: s, lines, comments });
-    }
-    const match = (s) => (!q || `${s.title} ${s.dek} ${(s.tags || []).join(" ")}`.toLowerCase().includes(q)) && (!tag || (s.tags || []).includes(tag));
-    const pubShown = published.filter(match), savedShown = saved.filter(match), hlShown = groups.filter((g) => match(g.story));
-    const pool = tab === "published" ? published : tab === "saved" ? saved : groups.map((g) => g.story);
-    const themes = [...new Set(pool.flatMap((s) => s.tags || []))].sort();
     const mine = collections().filter((c) => c.mine);
-    const name = p.name || p.description || "You", sub = [p.name ? p.description : null, p.affiliation].filter(Boolean).join(" · ");
-    const totalWords = published.reduce((n, s) => n + wordsIn(s.chapters), 0);
-    const reached = published.reduce((n, s) => n + (act.get(s.id)?.highlights || 0) + (act.get(s.id)?.comments || 0), 0);
-    const since = published.length ? fmtDate(published[published.length - 1].created_at, true) : null;
-    const link = (o) => href("/me", { tab: (o.tab ?? tab) === "published" ? "" : o.tab ?? tab, q: o.q ?? qParam, tag: "tag" in o ? o.tag : tag });
-    const VIS_LABEL = { anonymous: "Anonymous", named: "Named", description: "Description only" };
-    const KIND = { same: "Same here", question: "Question", different: "A different view" };
-    const hlCount = groups.reduce((n, g) => n + g.lines.length + g.comments.length, 0);
-    let body = "";
-    if (tab === "published") body = published.length === 0 ? '<p class="note">Nothing yet. <a href="#/write">Write a story</a></p>'
-      : `<ol class="idx">${pubShown.map((s) => `<li><a href="#/story/${s.id}" class="idx-row"><span class="idx-date">${fmtDate(s.created_at)}</span><span class="idx-main"><span class="idx-t">${esc(s.title)}</span>${s.dek ? `<span class="idx-d">${esc(s.dek)}</span>` : ""}
-          <span class="idx-meta"><span class="vis vis-${s.visibility}">${VIS_LABEL[s.visibility]}</span>${s.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</span></span>
-          <span class="idx-nums"><span>${readMinutes(s)} min read</span><span>${plural(act.get(s.id)?.highlights || 0, "highlight")}</span><span>${plural(act.get(s.id)?.comments || 0, "comment")}</span></span></a></li>`).join("")}</ol>`;
-    else if (tab === "collections") {
-      const shown = mine.filter((c) => !q || `${c.title} ${c.note}`.toLowerCase().includes(q));
-      body = `        <div class="mycolls"><a href="#" class="ccard newc" data-newcoll><span class="newc-plus" aria-hidden="true">+</span><span class="ct">New collection</span></a>
-          ${shown.map((c) => `<div class="ccard stack mine">${I.ribbon}<a href="#/collections/${c.id}" class="mine-open"><span class="ck">${I.stack}${plural(c.count, "story", "stories")}</span><span class="ct">${esc(c.title)}</span>${c.note ? `<span class="cn">${esc(c.note)}</span>` : ""}</a>
-            <span class="mine-ft">${ptog(c)}<a href="#/collections/${c.id}" class="link">Edit</a></span></div>`).join("")}</div>`;
-    } else if (tab === "saved") body = saved.length === 0 ? '<p class="note">Nothing saved yet.</p>'
-      : `<ol class="idx">${savedShown.map((s) => `<li><a href="#/story/${s.id}" class="idx-row"><span class="idx-date">${fmtDate(s.created_at)}</span><span class="idx-main"><span class="idx-t">${esc(s.title)}</span>${s.dek ? `<span class="idx-d">${esc(s.dek)}</span>` : ""}<span class="idx-meta"><span class="vis">${esc(byline(s).primary)}</span>${s.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</span></span></a></li>`).join("")}</ol>`;
-    else body = groups.length === 0 ? '<p class="note">Nothing yet.</p>'
-      : hlShown.map(({ story, lines, comments }) => `<div class="entry myhl"><a href="#/story/${story.id}" class="t">${esc(story.title)}</a><div class="byline">${esc(byline(story).primary)}</div>
-          ${lines.map((l) => `<a href="#/story/${story.id}?open=${l.c}:${l.p}" class="myq" style="border-left-color:${l.color.swatch}">${esc(l.text)}</a>`).join("")}
-          ${comments.map((m) => `<a href="#/story/${story.id}${m.c == null ? "" : `?open=${m.c}:${m.p}`}" class="mycm">${m.quote ? `<span class="mycm-q">${esc(m.quote)}</span>` : ""}<span class="mycm-b">${esc(m.body)}</span><span class="mycm-m">${I.comment}${m.reply ? "Reply" : (m.kind && KIND[m.kind]) || "Comment"} · ${fmtDate(m.at)}</span></a>`).join("")}</div>`).join("");
-
-    app.innerHTML = `<main class="wide mepage">
-      <header class="masthead"><span class="mh-av" aria-hidden="true">${esc(name.trim()[0]?.toUpperCase())}</span>
-        <div class="mh-who"><h1>${esc(name)}</h1>${sub ? `<p class="mh-sub">${esc(sub)}</p>` : ""}${p.bio ? `<p class="mh-bio">${esc(p.bio)}</p>` : ""}
-          <p class="mh-stats"><span><b>${published.length}</b> ${published.length === 1 ? "story" : "stories"}</span><span><b>${totalWords.toLocaleString()}</b> words</span><span><b>${reached}</b> reader responses</span>${since ? `<span>Writing since ${since}</span>` : ""}</p></div>
-        <div class="mh-act"><a href="#/write" class="btn">${I.pen} Write a story</a><button type="button" class="btn line" data-editprofile>Edit profile</button></div></header>
-      <div class="idx-bar"><nav class="ptabs" aria-label="Profile">
-          <a href="${link({ tab: "published", tag: undefined })}"${tab === "published" ? ' aria-current="page"' : ""}>Stories <span class="count">${published.length}</span></a>
-          <a href="${link({ tab: "collections", tag: undefined })}"${tab === "collections" ? ' aria-current="page"' : ""}>Collections <span class="count">${mine.length}</span></a>
-          <a href="${link({ tab: "saved", tag: undefined })}"${tab === "saved" ? ' aria-current="page"' : ""}>Saved <span class="count">${saved.length}</span></a>
-          <a href="${link({ tab: "highlights", tag: undefined })}"${tab === "highlights" ? ' aria-current="page"' : ""}>Highlights &amp; comments <span class="count">${hlCount}</span></a></nav>
-        <form class="idx-search" role="search">${I.search.replace("<svg", '<svg width="16" height="16"')}<input name="q" value="${esc(qParam)}" placeholder="Search" aria-label="Search"></form></div>
-      ${themes.length && tab !== "collections" ? `<div class="idx-tags" aria-label="Filter by theme"><a href="${link({ tag: undefined })}"${!tag ? ' aria-current="true"' : ""}>All</a>${themes.map((t) => `<a href="${link({ tag: t })}"${tag === t ? ' aria-current="true"' : ""}>${esc(t)}</a>`).join("")}</div>` : ""}
-      ${(q || tag) && tab !== "collections" ? `<p class="idx-note">Showing ${tab === "published" ? pubShown.length : tab === "saved" ? savedShown.length : hlShown.length} matching${q ? ` “${esc(qParam)}”` : ""}${tag ? ` in ${esc(tag)}` : ""}. <a href="${link({ q: "", tag: undefined })}">Clear</a></p>` : ""}
+    const name = p.name || p.description || "You", meta = [p.name ? p.description : null, p.affiliation].filter(Boolean).join(" · ");
+    const topics = writerTopics(published, 6);
+    const tabs = [["published", "Stories"], ["collections", "Collections"]];
+    const t = tabs.some(([k]) => k === tab) ? tab : "published", view = S.storyView === "list" ? "list" : "cards";
+    const empty = '<p class="note wp-empty">Nothing yet.</p>';
+    const body = t === "published" ? (published.length ? storiesView(published, act, view) : empty)
+      : t === "collections" ? `<div class="books">${mine.map((c) => `<article class="bk-item">${bookLink(c)}</article>`).join("")}
+          <article class="bk-item"><button type="button" class="bk-new" data-newcoll><span aria-hidden="true">+</span>New collection</button></article></div>`
+      : "";
+    app.innerHTML = `<main class="wide wprof mepage">
+      <header class="wp-head">${personAv(name, "wpav")}
+        <h1>${esc(name)}</h1>
+        ${meta ? `<p class="wp-meta">${esc(meta)}</p>` : ""}${p.bio ? `<p class="wp-bio">${esc(p.bio)}</p>` : ""}
+        ${topics.length ? `<nav class="wp-topics" aria-label="Topics">${topics.map((x) => `<a class="${x.cls}" href="${href("/", { tag: x.t })}" aria-label="${esc(x.t)}, ${plural(x.n, "story", "stories")}">${esc(x.t)}</a>`).join("")}</nav>` : ""}
+        <button type="button" class="btn line sm wp-edit" data-editprofile>Edit profile</button>
+      </header>
+      <nav class="ptabs wp-tabs">${tabs.map(([k, label]) => `<a href="${href("/me", { tab: k === "published" ? undefined : k })}"${k === t ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
       ${body}</main>`;
-    $(".idx-search", app).addEventListener("submit", (e) => { e.preventDefault(); go(link({ q: e.target.q.value.trim() })); });
-    app.querySelector("[data-editprofile]").addEventListener("click", editProfile);
-    app.addEventListener("click", onClick);
-    cleanups.push(() => app.removeEventListener("click", onClick));
-    function onClick(e) {
-      if (togglePublic(e)) return;
-      if (e.target.closest("[data-newcoll]")) { e.preventDefault(); newCollection(); }
+    $("[data-editprofile]", app).addEventListener("click", editProfile);
+    $("[data-newcoll]", app)?.addEventListener("click", newCollection);
+    $$("[data-view]", app).forEach((b) => b.addEventListener("click", () => { if (S.storyView === b.dataset.view) return; S.storyView = b.dataset.view; save(); Me({ tab: t }); $(`[data-view="${b.dataset.view}"]`, app)?.focus(); }));
+  }
+
+  // Library: what the reader keeps, as a notebook. Highlights come first: a rail of the reader's colors (each a lens
+  // they read with; renamed here or in the story dock, and new ones added here), and beside it the page for one of them,
+  // or All. A color's page has a title you can rename, a page of your own thinking about that lens, then its highlights
+  // as cards like the rest of the app: the story, the marked words, any comment you left, and a note just for you.
+  // Highlights move between colors by their dots or by dragging onto the rail. Then Saved and Read.
+  let namingLens = false; // a color just made from the Library opens with its name ready to type
+  function Library({ tab = "highlights", color = "" }) {
+    const act = activity(), pal = colors();
+    const saved = S.saved.map(storyById).filter(Boolean);
+    const read = [...(S.opened || [])].reverse().map(storyById).filter(Boolean);
+    const tabs = [["highlights", "Highlights"], ["saved", "Saved"], ["read", "Read"]];
+    const t = tabs.some(([k]) => k === tab) ? tab : "highlights";
+    const empty = '<p class="note wp-empty">Nothing yet.</p>';
+    const cards = (list) => (list.length ? `<div class="card-grid">${list.map((s) => storyCard(s, act.get(s.id))).join("")}</div>` : empty);
+    const KIND = { same: "Same here", question: "Question", different: "A different view" };
+    const lhref = (c) => href("/library", { color: c || undefined });
+    const mineC = S.comments.filter((c) => !c.parent_id);
+    const items = S.hl.map((h) => { const st = storyById(h.story_id); const text = st?.chapters[h.c]?.paragraphs[h.p]?.slice(h.start ?? 0, h.end ?? undefined) || ""; return { h, st, text, color: colorOf(h.color), id: `${h.story_id}:${h.c}:${h.p}:${h.start}` }; })
+      .filter((x) => x.st && x.text).sort((a, b) => (b.h.at || "").localeCompare(a.h.at || ""));
+    const used = new Set();
+    items.forEach((x) => { x.notes = mineC.filter((c) => c.story_id === x.h.story_id && c.chapter === x.h.c && c.paragraph === x.h.p && (c.start_offset == null || (c.start_offset < (x.h.end ?? 1e9) && (c.end_offset ?? 1e9) > (x.h.start ?? 0)))); x.notes.forEach((c) => used.add(c.id)); });
+    const loose = mineC.filter((c) => !used.has(c.id) && storyById(c.story_id)).sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
+    const COMMENTS = { key: "comments", name: "Comments", swatch: "#c9c6d6" };
+    let body = "";
+    if (t === "saved") body = cards(saved);
+    else if (t === "read") body = cards(read);
+    else {
+      const lens = color === "comments" && loose.length ? COMMENTS : pal.find((c) => c.key === color) || null;
+      const list = lens ? (lens === COMMENTS ? [] : items.filter((x) => x.color.key === lens.key)) : items;
+      const src = (st, when) => { const b = byline(st); return `<a class="lb-src" href="#/story/${st.id}">${avatar(b.primary, "sm", b.photo)}<span><b>${esc(st.title)}</b><small>${esc(b.primary)}${when ? ` · ${postedAt(when)}` : ""}</small></span></a>`; };
+      const moveTo = (x) => `<span class="lb-move" role="group" aria-label="Color">${pal.map((c) => `<button type="button" data-recolor="${x.id}" data-to="${c.key}" aria-label="${esc(c.name)}" aria-pressed="${c.key === x.color.key}" style="--sw:${c.swatch}"></button>`).join("")}</span>`;
+      const card = (x) => `<article class="fd lb-card" style="--sw:${x.color.swatch}" draggable="true" data-drag="${x.id}">
+          <header class="lb-ch">${src(x.st, x.h.at)}${moveTo(x)}</header>
+          <a class="lb-q" href="#/story/${x.st.id}?open=${x.h.c}:${x.h.p}"><mark>${esc(x.text)}</mark></a>
+          ${!lens ? `<span class="lb-lens"><i></i>${esc(x.color.name)}</span>` : ""}
+          ${x.notes.map((c) => `<p class="lb-cm"><b>${(c.kind && KIND[c.kind]) || "Comment"}</b>${esc(c.body)}</p>`).join("")}
+          <textarea class="lb-note" data-hlnote="${x.id}" rows="1" placeholder="Note" aria-label="Note on this highlight">${esc(S.hlNotes?.[x.id] || "")}</textarea>
+        </article>`;
+      const commentCard = (c) => { const st = storyById(c.story_id); return `<article class="fd lb-card plain">
+          <header class="lb-ch">${src(st, c.created_at)}</header>
+          ${c.quote ? `<a class="lb-q quiet" href="#/story/${st.id}${c.chapter == null ? "" : `?open=${c.chapter}:${c.paragraph}`}">${esc(c.quote)}</a>` : ""}
+          <p class="lb-cm"><b>${(c.kind && KIND[c.kind]) || "Comment"}</b>${esc(c.body)}</p></article>`; };
+      const rail = `<nav class="lb-rail" aria-label="Colors">
+          <a href="${lhref("")}"${!lens ? ' aria-current="page"' : ""}><i class="all"></i>All highlights</a>
+          ${pal.map((c) => `<a href="${lhref(c.key)}" style="--sw:${c.swatch}" data-drop="${c.key}"${lens?.key === c.key ? ' aria-current="page"' : ""}><i></i>${esc(c.name)}</a>`).join("")}
+          ${loose.length ? `<a href="${lhref("comments")}" style="--sw:${COMMENTS.swatch}"${lens === COMMENTS ? ' aria-current="page"' : ""}>${CM_ICON}Comments</a>` : ""}
+          <button type="button" class="lb-new" data-newlens>${I.plus}New color</button></nav>`;
+      const head = !lens ? `<header class="lb-h"><h2>All highlights</h2></header>`
+        : lens === COMMENTS ? `<header class="lb-h"><h2>Comments</h2></header>`
+        : `<header class="lb-h" style="--sw:${lens.swatch}"><input class="lb-title" value="${esc(lens.name)}" data-rename="${lens.key}" aria-label="Color name" spellcheck="false">
+            <textarea class="lb-pad" data-lensnote="${lens.key}" rows="3" placeholder="e.g. ${esc(lens.key === "gold" ? "Lines I want to come back to before deciding" : "What would have to be true")}" aria-label="Notes on ${esc(lens.name)}">${esc(S.lensNotes?.[lens.key] || "")}</textarea></header>`;
+      const rows = lens === COMMENTS ? loose.map(commentCard) : list.map(card);
+      body = `<div class="lb">${rail}<section class="lb-page">${head}${rows.length ? `<div class="lb-list">${rows.join("")}</div>` : empty}</section></div>`;
     }
+    app.innerHTML = `<main class="wide wprof library">
+      <header class="lib-head"><h1>Library</h1></header>
+      <nav class="ptabs wp-tabs">${tabs.map(([k, label]) => `<a href="${href("/library", { tab: k === "highlights" ? undefined : k })}"${k === t ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
+      ${body}</main>`;
+    const again = () => { const y = scrollY; Library({ tab: t, color }); scrollTo(0, y); };
+    const recolor = (id, to) => {
+      const h = S.hl.find((y) => `${y.story_id}:${y.c}:${y.p}:${y.start}` === id);
+      if (!h || h.color === to) return;
+      h.color = to; save(); again();
+    };
+    const cur = $(".lb-rail [aria-current]", app);
+    if (cur && cur.parentElement.scrollWidth > cur.parentElement.clientWidth) cur.parentElement.scrollLeft = cur.offsetLeft - cur.parentElement.offsetLeft - 20;
+    $$("[data-recolor]", app).forEach((b) => b.addEventListener("click", () => recolor(b.dataset.recolor, b.dataset.to)));
+    $$("[data-drag]", app).forEach((el) => {
+      el.addEventListener("dragstart", (e) => { if (e.target.closest("textarea, input")) { e.preventDefault(); return; } e.dataTransfer.setData("text/plain", el.dataset.drag); e.dataTransfer.effectAllowed = "move"; el.classList.add("dragging"); });
+      el.addEventListener("dragend", () => el.classList.remove("dragging"));
+    });
+    $$("[data-drop]", app).forEach((d) => {
+      d.addEventListener("dragover", (e) => { e.preventDefault(); d.classList.add("drop"); });
+      d.addEventListener("dragleave", () => d.classList.remove("drop"));
+      d.addEventListener("drop", (e) => { e.preventDefault(); d.classList.remove("drop"); recolor(e.dataTransfer.getData("text/plain"), d.dataset.drop); });
+    });
+    // writing: notes grow with their text and keep as you type; a color's name changes when you leave the field
+    const grow = (el) => { el.style.height = "auto"; el.style.height = `${el.scrollHeight}px`; };
+    $$(".lb-note, .lb-pad", app).forEach((el) => { grow(el); el.addEventListener("input", () => {
+      grow(el);
+      if (el.dataset.hlnote) S.hlNotes = { ...(S.hlNotes || {}), [el.dataset.hlnote]: el.value };
+      else S.lensNotes = { ...(S.lensNotes || {}), [el.dataset.lensnote]: el.value };
+      save();
+    }); });
+    const ttl = $(".lb-title", app);
+    if (ttl && namingLens) { namingLens = false; ttl.focus(); ttl.select(); }
+    if (ttl) {
+      const commit = () => { const name = ttl.value.trim(); if (!name) { ttl.value = colorOf(ttl.dataset.rename).name; return; } if (name === colorOf(ttl.dataset.rename).name) return; S.renames = { ...(S.renames || {}), [ttl.dataset.rename]: name }; save(); again(); };
+      ttl.addEventListener("change", commit);
+      ttl.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ttl.blur(); } if (e.key === "Escape") { ttl.value = colorOf(ttl.dataset.rename).name; ttl.blur(); } });
+    }
+    $("[data-newlens]", app)?.addEventListener("click", () => {
+      const usedSw = new Set(colors().map((x) => x.swatch)), c = { key: `c${Date.now().toString(36)}`, name: "New color", swatch: NEW_SWATCHES.find((x) => !usedSw.has(x)) || NEW_SWATCHES[(S.palette || []).length % NEW_SWATCHES.length] };
+      S.palette = [...(S.palette || []), c]; save(); syncColorStyles();
+      namingLens = true; go(lhref(c.key));
+    });
   }
   // Your highlights in one paragraph, merged into runs.
   function mergeByPara(list) {
@@ -1922,8 +2222,7 @@
     app.innerHTML = `<main class="feed cindex-ed">
       <header class="feed-intro"><h1 class="ed-h1">Collections</h1>
         <div class="ed-actions"><button type="button" class="btn sm" data-newcoll>New collection</button></div></header>
-      <ol class="ed-index">${list.map((c, i) => { const season = seasonLabel(c); return `<li><a href="#/collections/${c.id}" class="ed-entry"><span class="cnum" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
-        <span class="ed-entry-main"><span class="kicker">${season ? `${esc(season)} · ` : ""}${plural(c.count, "story", "stories")}${c.example ? '<span class="example">Example</span>' : ""}</span><span class="post-t">${esc(c.title)}</span>${c.note ? `<span class="post-d">${esc(c.note)}</span>` : ""}<span class="post-meta">Picked by ${esc(c.curator)}</span></span></a></li>`; }).join("")}</ol>
+      <div class="books cbooks">${list.map(bookLink).join("")}</div>
       ${list.length === 0 ? '<p class="note">No collections yet.</p>' : ""}
       ${passage ? `<a href="#/collections/passages" class="ed-close"><span class="kicker">Most highlighted</span><blockquote class="post-q">${esc(passage.text)}</blockquote><span class="post-meta">${plural(passage.n, "reader")} highlighted this · ${esc(passage.title)}</span></a>` : ""}
     </main>`;
@@ -1933,16 +2232,23 @@
   function CollectionPage(id) {
     const all = collections(), c = all.find((x) => x.id === id);
     if (!c) return NotFound();
-    const season = seasonLabel(c), themes = [...new Set(c.entries.flatMap((e) => e.tags))];
-    const more = forExplore(all.filter((o) => o.id !== c.id)).slice(0, 3);
+    if (!c.mine) {
+      if (c.owner) return WriterPage(c.owner, { tab: "collections", open: c.id });
+      CollectionsIndex();
+      openReel(c, $(`a.bk-open[data-coll="${c.id}"]`, app), () => history.replaceState(null, "", "#/collections"));
+      return;
+    }
+    const season = seasonLabel(c), themes = [...new Set(c.entries.flatMap((e) => e.tags))], open = canRead(c);
+    const more = [...all.filter((o) => c.owner && o.owner === c.owner && o.id !== c.id && o.count > 0), ...forExplore(all.filter((o) => o.id !== c.id))].slice(0, 3);
     app.innerHTML = `<main class="wide"><article class="cview ${tintOf(c.id)}">
-      ${backLink("#/collections", "Collections", "cback")}
+      ${c.owner ? backLink(`#/writer/${encodeURIComponent(c.owner)}?tab=collections`, c.curator, "cback") : backLink("#/collections", "Collections", "cback")}
       ${c.mine ? `<div class="cowner">
         ${ptog(c)}
         <button type="button" class="btn line sm" data-rename>Rename</button><button type="button" class="link" data-del>Delete</button></div>` : ""}
-      <header class="chead enter">${I.ribbon}<span class="ckick">${season ? `${esc(season)} · ` : ""}${plural(c.count, "story", "stories")}${c.example ? '<span class="example">Example</span>' : ""}</span>
+      <header class="chead enter">${I.ribbon}<span class="ckick">${season ? `${esc(season)} · ` : ""}${plural(c.count, "story", "stories")}${c.example ? '<span class="example">Example</span>' : ""}</span>${xclTag(c)}
         <h1>${esc(c.title)}</h1>${c.note ? `<p class="cnote">${esc(c.note)}</p>` : ""}<p class="ccur">Picked by <b>${esc(c.curator)}</b></p></header>
-      <div class="cbody"><ol class="centries">${c.entries.map((e, i) => `<li><span class="cnum" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div>${e.why ? `<p class="cwhy">${esc(e.why)}</p>` : ""}
+      ${!open ? `<div class="xgate">${I.lock}<p>For ${esc(c.exclusive.who)}</p><button type="button" class="btn sm" data-verify>Verify ${esc(c.exclusive.domain)} email</button></div>` : ""}
+      <div class="cbody"${open ? "" : " hidden"}><ol class="centries">${c.entries.map((e, i) => `<li><span class="cnum" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div>${e.why ? `<p class="cwhy">${esc(e.why)}</p>` : ""}
           <a href="#/story/${e.id}" class="cstory"><span class="ct">${esc(e.title)}</span><span class="cd">${esc(e.dek)}</span><span class="byline"><b>${esc(e.who)}${e.example ? '<span class="example">Example</span>' : ""}</b>${esc(e.whoMore || "")}</span></a>
           ${c.mine ? `<button type="button" class="link sm" data-rm="${e.id}">Remove</button>` : ""}</div></li>`).join("")}</ol>
         <aside class="crail">${themes.length ? `<section><span class="lbl">Themes</span><div class="crail-tags">${themes.map((t) => `<span>${esc(t)}</span>`).join("")}</div></section>` : ""}
@@ -1950,6 +2256,7 @@
           <section><a href="#/collections/passages" class="crail-anth">Most highlighted →</a></section></aside></div>
       ${!c.entries.length ? `<p class="note">No stories yet.</p>` : ""}
     </article></main>`;
+    $("[data-verify]", app)?.addEventListener("click", () => { S.verified = [...new Set([...(S.verified || []), c.exclusive.id])]; save(); CollectionPage(id); });
     if (!c.mine) return;
     const raw = S.collections.find((x) => x.id === id);
     $(".ptog", app).addEventListener("click", togglePublic);
@@ -1978,27 +2285,139 @@
     const list = [...tally].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit);
     return list.map(([t, n]) => ({ t, n, cls: shadeOf(n, list[0]?.[1]) }));
   }
-  function WriterPage(key, q = {}) {
-    const stories = allStories().filter((s) => s.seed_author_key === key);
-    if (!stories.length) return NotFound();
-    const head = stories[0], act = activity();
-    const name = head.author_name || head.author_description;
-    const meta = [head.author_name ? head.author_description : null, head.author_affiliation].filter(Boolean).join(" · ");
-    const topics = writerTopics(stories, 6);
-    const visuals = stories.filter((s) => s.banner);
-    const offerings = head.author_offerings || [];
-    const tabs = [["stories", "Stories"], visuals.length ? ["visuals", "Visuals"] : null, offerings.length ? ["offerings", "Offerings"] : null].filter(Boolean);
-    const tab = tabs.some(([k]) => k === q.tab) ? q.tab : "stories";
-    const reqKey = (i) => `${key}:${i}`;
-    S.requests = S.requests || [];
-    const body = tab === "visuals"
-      ? `<div class="wp-vis">${visuals.map((s) => `<a href="#/story/${s.id}"><img src="${esc(s.banner)}" alt="" loading="lazy"><span>${esc(s.title)}</span></a>`).join("")}</div>`
-      : tab === "offerings"
-      ? `<div class="wp-offers">${offerings.map((o, i) => {
-          const asked = S.requests.includes(reqKey(i));
+  // Collections as photo albums: a mosaic of the pictures in it; open it to swipe through the stories by title.
+  // A story with no picture gets a soft colored print with its initial.
+  const PRINTS = ["ph-a", "ph-b", "ph-c", "ph-d", "ph-e"];
+  const albumPics = (c) => c.entries.map((e) => { const st = allStories().find((x) => x.id === e.id) || {}; return { e, st, img: st.banner || null, print: PRINTS[hashOf(e.id) % PRINTS.length] }; });
+  const photo = (x, cls) => x.img
+    ? `<span class="${cls}" style="background-image:url('${esc(x.img)}')"></span>`
+    : `<span class="${cls} ${x.print}"><b aria-hidden="true">${esc((x.e.title.match(/[A-Za-z]/) || [""])[0])}</b></span>`;
+
+  // A collection as a clothbound book: spine, page edges, the title set on the cover, the first picture as a tipped-in plate
+  const CLOTHS = ["bk-navy", "bk-forest", "bk-oxblood", "bk-ochre", "bk-plum"];
+  const picked = (c) => !c.owner && !c.mine;
+  const spot = (cls) => `<span class="${cls}">${I.spark}Spotlight</span>`;
+  const bookLink = (c) => `<a class="bk-open" data-coll="${c.id}" href="${collHref(c)}" aria-label="${esc(c.title)}, ${plural(c.count, "story", "stories")}${picked(c) ? ", Spotlight" : ""}${c.exclusive ? `, ${esc(c.exclusive.label)}` : ""}">${bookCover(c)}</a>`;
+  function bookCover(c) {
+    const open = canRead(c), pic = albumPics(c).find((x) => x.img);
+    return `<span class="book ${CLOTHS[hashOf(c.id) % CLOTHS.length]}${open ? "" : " sealed"}">
+      <span class="book-face">
+        ${picked(c) ? spot("book-spot") : ""}
+        ${c.exclusive && open ? `<span class="book-x">${I.unlock}${esc(c.exclusive.label)}</span>` : ""}
+        ${pic ? `<span class="book-plate"><span style="background-image:url('${esc(pic.img)}')"></span></span>` : `<span class="book-orn" aria-hidden="true"></span>`}
+        <span class="book-t">${esc(c.title)}</span>
+        <span class="book-n">${plural(c.count, "story", "stories")}</span>
+      </span>${open ? "" : `<span class="book-frost"><span class="book-xl">${I.lock}${esc(c.exclusive.label)}</span></span>`}</span>`;
+  }
+
+
+
+  // Where a collection opens: a writer's opens in place on their profile; the founders' on its own page
+  const collHref = (c) => (c.owner ? href(`/writer/${encodeURIComponent(c.owner)}`, { tab: "collections", open: c.id }) : `#/collections/${c.id}`);
+  const opened = () => S.opened || [];
+  function progressIn(c) {
+    const read = c.entries.filter((e) => opened().includes(e.id)), next = c.entries.find((e) => !opened().includes(e.id));
+    return { read: read.length, next, done: !next };
+  }
+  // A collection opened in place: the book lies open as a two-page spread. Left, its title page (note, progress);
+  // right, its contents. Every story link carries the collection, so the reader can go on to the next one.
+  // A collection opened: one band in the collection's colour that scrolls sideways. The title and note open it; the stories
+  // follow on the same band as numbered pages joined by a rail (a check once read); each leads straight into that story.
+  function openBook(c) {
+    const open = canRead(c), pics = albumPics(c), pr = progressIn(c), mins = pics.reduce((n, x) => n + (x.st.chapters ? readMinutes(x.st) : 0), 0);
+    const to = (e) => href(`/story/${e.id}`, { c: c.id });
+    const pic = pics.find((x) => x.img), read = (e) => opened().includes(e.id);
+    return `<div class="reel ${CLOTHS[hashOf(c.id) % CLOTHS.length]}${open ? "" : " sealed"}">
+      <div class="reel-top">
+        <div class="reel-nav"><button type="button" data-reel="-1" aria-label="Previous">${I.chevL}</button><button type="button" data-reel="1" aria-label="Next">${I.chevR}</button></div>
+        <button type="button" class="reel-x" data-x aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="reel-track" data-reel-track>
+        <section class="reel-hero" aria-label="${esc(c.title)}">
+          ${pic && open ? `<span class="reel-bg" style="background-image:url('${esc(pic.img)}')" aria-hidden="true"></span>` : ""}
+          <div class="reel-tags">${picked(c) ? spot("reel-spot") : ""}${c.exclusive ? `<span class="xcl${open ? "" : " locked"}">${xclIcon(c)}${esc(c.exclusive.label)}</span>` : ""}</div>
+          <h2>${esc(c.title)}</h2>${picked(c) ? `<p class="reel-by">Picked by ${esc(c.curator)}</p>` : ""}
+          ${c.note ? `<p class="reel-note">${esc(c.note)}</p>` : ""}
+          <div class="reel-foot">
+            <span class="reel-k">${plural(c.count, "story", "stories")} · ${mins} min${seasonLabel(c) ? ` · ${esc(seasonLabel(c))}` : ""}</span>
+            ${open ? `<span class="reel-prog" aria-label="${pr.read} of ${c.count} read">${c.entries.map((e) => `<i${read(e) ? ' class="on"' : ""}></i>`).join("")}</span>`
+              : `<span class="reel-who">For ${esc(c.exclusive.who)}</span><button type="button" class="btn reel-go" data-verify="${c.exclusive.id}" aria-label="Verify ${esc(c.exclusive.domain)} email">Verify email</button>`}
+          </div>
+        </section>
+        ${pics.map((x, k) => {
+          const d = c.owner ? x.e.dek : x.e.why || x.e.dek;
+          const inner = `<span class="reel-step${read(x.e) ? " on" : ""}"><i>${read(x.e) ? CHECK_SM : k + 1}</i><span class="sr-only">Story ${k + 1} of ${c.count}${read(x.e) ? ", read" : ""}</span></span>
+            <span class="reel-sheet">${photo(x, "reel-ph")}
+            <span class="reel-b"><span class="reel-ck">${esc(x.e.tags[0] || "")}${x.st.chapters ? `<span>${readMinutes(x.st)} min</span>` : ""}</span>
+              <span class="reel-t">${esc(x.e.title)}</span>${d ? `<span class="reel-d">${esc(d)}</span>` : ""}${c.owner ? "" : `<span class="reel-w">${esc(x.e.who)}</span>`}</span></span>`;
+          return open ? `<a class="reel-card${read(x.e) ? " read" : ""}" href="${to(x.e)}">${inner}</a>` : `<div class="reel-card" aria-hidden="true">${inner}</div>`;
+        }).join("")}
+      </div>
+    </div>`;
+  }
+  // A collection pops up over the page: the strip in a sheet. Esc, the backdrop or Close shut it; focus returns to the book.
+  function openReel(c, from = null, onClose = null) {
+    if (!c) return;
+    $(".reelv", app)?.remove();
+    const v = document.createElement("div");
+    v.className = "reelv"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", c.title);
+    v.innerHTML = `<div class="reelv-box">${openBook(c)}</div>`;
+    app.appendChild(v);
+    document.documentElement.classList.add("reelv-on");
+    const close = () => { v.remove(); document.documentElement.classList.remove("reelv-on"); removeEventListener("keydown", onKey); onClose?.(); from?.isConnected && from.focus(); };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    addEventListener("keydown", onKey);
+    $("[data-x]", v).addEventListener("click", close);
+    v.addEventListener("click", (e) => { if (e.target === v) close(); });
+    $$("a", v).forEach((a) => a.addEventListener("click", () => { document.documentElement.classList.remove("reelv-on"); removeEventListener("keydown", onKey); }));
+    $("[data-verify]", v)?.addEventListener("click", () => {
+      S.verified = [...new Set([...(S.verified || []), c.exclusive.id])]; save();
+      const fresh = collections().find((x) => x.id === c.id);
+      $$(`a.bk-open[data-coll="${c.id}"]`, app).forEach((a) => { a.outerHTML = bookLink(fresh); });
+      v.remove(); removeEventListener("keydown", onKey);
+      openReel(fresh, $(`a.bk-open[data-coll="${c.id}"]`, app), onClose);
+    });
+    wireReel(v);
+    $("[data-x]", v).focus();
+  }
+  // Follow a writer: one button wherever they appear; Home's Following feed is made of who you follow
+  const follows = (key) => (S.following || []).includes(key);
+  const followBtn = (key, cls = "") => (key ? `<button type="button" class="btn ${follows(key) ? "line" : ""} sm fol${cls ? ` ${cls}` : ""}" data-follow="${esc(key)}" aria-pressed="${follows(key)}">${follows(key) ? "Following" : "Follow"}</button>` : "");
+  app.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-follow]");
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const key = b.dataset.follow, on = !follows(key);
+    S.following = on ? [...(S.following || []), key] : (S.following || []).filter((k) => k !== key); save();
+    if ($("main.home", app)) { const y = scrollY; route(); scrollTo(0, y); return; }
+    $$(`[data-follow="${CSS.escape(key)}"]`, app).forEach((x) => { x.setAttribute("aria-pressed", String(on)); x.textContent = on ? "Following" : "Follow"; x.classList.toggle("line", on); });
+  });
+  // any book opens its pop-up (a modified click still follows the link)
+  app.addEventListener("click", (e) => {
+    const a = e.target.closest("a.bk-open[data-coll]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    if (collections().find((c) => c.id === a.dataset.coll)?.mine) return;
+    e.preventDefault();
+    openReel(collections().find((c) => c.id === a.dataset.coll), a);
+  });
+
+  function wireReel(root) {
+    const track = $("[data-reel-track]", root);
+    if (!track) return;
+    const btns = $$("[data-reel]", root);
+    const mark = () => { const max = track.scrollWidth - track.clientWidth - 2; btns.forEach((b) => { b.disabled = b.dataset.reel === "-1" ? track.scrollLeft <= 2 : track.scrollLeft >= max; }); };
+    btns.forEach((b) => b.addEventListener("click", () => track.scrollBy({ left: Number(b.dataset.reel) * Math.max(320, track.clientWidth * 0.7), behavior: "smooth" })));
+    track.addEventListener("scroll", () => requestAnimationFrame(mark), { passive: true });
+    track.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); track.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * 340, behavior: "smooth" }); } });
+    mark();
+  }
+
+  // An offering as a service card; on the marketplace it leads with who offers it
+  function offerCard(o, key, i, by = null) {
+          const asked = S.requests.includes(`${key}:${i}`);
           const mentor = /mentor/i.test(o.name), done = mentor ? "Applied" : "Requested";
           const themes = (o.reviews || []).map((t) => (typeof t === "string" ? { theme: t } : t));
           return `<article class="svc">
+            ${by ? `<a class="svc-by" href="${href(`/writer/${encodeURIComponent(key)}`, { tab: "offerings" })}">${personAv(by.author_name || by.author_description, "svc-av", false, by.author_name ? by.author_photo : null)}<span><b>${esc(by.author_name || by.author_description)}</b>${by.author_name && by.author_description ? `<small>${esc(by.author_description)}</small>` : ""}</span></a>` : ""}
             <header class="svc-head">
               <div><h3>${esc(o.name)}</h3><p class="svc-line"><span class="svc-field">${esc(o.area)}</span><span>${esc(o.format)}</span></p></div>
               <p class="svc-price">${esc(o.price || "")}</p>
@@ -2014,18 +2433,10 @@
                 <div class="svc-strip" data-svc-strip>${panes.map(([l, h]) => `<section class="svc-pane" role="tabpanel" aria-label="${l}">${h}</section>`).join("")}</div>
               </div>` : "";
             })()}
-            <footer class="svc-foot"><span>${esc(o.availability || "")}</span><button type="button" class="btn sm${asked ? " line" : ""} wo-req" data-request="${i}" data-done="${done}"${asked ? " disabled" : ""}>${asked ? `${CHECK_SM}${done}` : mentor ? "Apply" : "Book"}</button></footer>
+            <footer class="svc-foot"><span>${esc(o.availability || "")}</span><button type="button" class="btn sm${asked ? " line" : ""} wo-req" data-request="${key}:${i}" data-done="${done}"${asked ? " disabled" : ""}>${asked ? `${CHECK_SM}${done}` : mentor ? "Apply" : "Book"}</button></footer>
           </article>`;
-        }).join("")}</div>`
-      : `<div class="card-grid">${stories.map((s) => storyCard(s, act.get(s.id), { by: false })).join("")}</div>`;
-    app.innerHTML = `<main class="wide wprof"><div class="topbar">${backLink("#/", "Explore")}</div>
-      <header class="wp-head">${personAv(name, "wpav", false, head.author_name ? head.author_photo : null)}
-        <h1>${esc(name)}${head.author_school ? `<span class="wc-school">${esc(head.author_school)}</span>` : ""}${head.example ? '<span class="example">Example</span>' : ""}</h1>
-        ${meta ? `<p class="wp-meta">${esc(meta)}</p>` : ""}${head.author_bio ? `<p class="wp-bio">${esc(head.author_bio)}</p>` : ""}
-        ${topics.length ? `<nav class="wp-topics" aria-label="Topics">${topics.map((x) => `<a class="${x.cls}" href="${href("/", { tag: x.t })}" aria-label="${esc(x.t)}, ${plural(x.n, "story", "stories")}">${esc(x.t)}</a>`).join("")}</nav>` : ""}
-      </header>
-      ${tabs.length > 1 ? `<nav class="ptabs wp-tabs">${tabs.map(([k, label]) => `<a href="${href(`/writer/${encodeURIComponent(key)}`, { tab: k === "stories" ? undefined : k })}"${k === tab ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>` : ""}
-      ${body}</main>`;
+  }
+  function wireOffers() {
     $$(".svc-sw", app).forEach((sw) => {
       const strip = $("[data-svc-strip]", sw), tabsEls = $$("[data-svc-go]", sw);
       const mark = () => { const k = Math.round(strip.scrollLeft / Math.max(1, strip.clientWidth)); tabsEls.forEach((t, n) => t.setAttribute("aria-selected", String(n === k))); };
@@ -2033,14 +2444,218 @@
       tabsEls.forEach((t) => t.addEventListener("click", () => strip.scrollTo({ left: Number(t.dataset.svcGo) * strip.clientWidth, behavior: "smooth" })));
     });
     $$("[data-request]", app).forEach((b) => b.addEventListener("click", () => {
-      const k = reqKey(Number(b.dataset.request));
+      const k = b.dataset.request;
       if (!S.requests.includes(k)) { S.requests.push(k); save(); }
       b.disabled = true; b.classList.add("line"); b.innerHTML = `${CHECK_SM}${b.dataset.done}`;
     }));
   }
 
+  // Marketplace, organised like a services market: categories, each split into subcategories, and in each the people
+  // offering it. Each subcategory has an abstract illustration of its own (ART, below).
+  const MARKET = [
+    { key: "interviews", name: "Interview coaching", subs: [
+      { key: "product", name: "Product interviews", test: (o) => /interview/i.test(o.name) && /product/i.test(o.area) },
+      { key: "engineering", name: "Engineering interviews", test: (o) => /interview/i.test(o.name) && /engineer/i.test(o.area) },
+      { key: "consulting", name: "Consulting cases", test: (o) => /case/i.test(o.name) } ] },
+    { key: "reviews", name: "Resumes and portfolios", subs: [
+      { key: "resumes", name: "Resume reviews", test: (o) => /resume/i.test(o.name) },
+      { key: "portfolios", name: "Portfolio reviews", test: (o) => /portfolio/i.test(o.name) } ] },
+    { key: "applications", name: "Applications", subs: [
+      { key: "internships", name: "Internships on a visa", test: (o) => /application review/i.test(o.name) },
+      { key: "phd-apps", name: "PhD applications", test: (o) => /grad school/i.test(o.name) } ] },
+    { key: "mentorship", name: "Mentorship", subs: [
+      { key: "ongoing", name: "Ongoing mentorship", test: (o) => /mentor/i.test(o.name) && !/phd/i.test(o.area) },
+      { key: "first-year", name: "The first year of a PhD", test: (o) => /mentor/i.test(o.name) && /phd/i.test(o.area) } ] },
+    { key: "change", name: "Career change", subs: [
+      { key: "switch", name: "Career switch chats", test: (o) => /career chat/i.test(o.name) },
+      { key: "into-product", name: "Moving into product", test: (o) => /interview/i.test(o.name) && /b2b/i.test(o.area) } ] },
+  ];
+  function marketItems() {
+    const keys = [...new Set(allStories().map((s) => s.seed_author_key).filter(Boolean))];
+    return keys.flatMap((key) => {
+      const mine = allStories().filter((s) => s.seed_author_key === key), head = mine[0];
+      return (head.author_offerings || []).map((o, i) => {
+        const all = MARKET.flatMap((c) => c.subs.map((x) => ({ c, x }))), hit = all.find(({ x }) => x.key === "into-product" && x.test(o)) || all.find(({ x }) => x.test(o));
+        const cat = hit?.c, sub = hit?.x;
+        return { o, i, key, head, cat, sub };
+      });
+    }).filter((x) => x.cat);
+  }
+  // One illustration per subcategory, all in one style: a soft field of colour, a glow, and a few floating white
+  // cards and shapes with one shared shadow. Drawn on a 400 square and cropped from the middle to fit each frame.
+  const INK = "#1d1a3a", PALE = "#e4e1ee";
+  const aCard = (x, y, w, h, fill = "#fff", r = 16, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"${extra}/>`;
+  const aLines = (x, y, w, n, color = PALE, gap = 18) => Array.from({ length: n }, (_, k) => `<rect x="${x}" y="${y + k * gap}" width="${Math.round(w * [1, 0.78, 0.9, 0.6, 0.84][k % 5])}" height="7" rx="3.5" fill="${color}"/>`).join("");
+  const aPhoto = (x, y, rot, color) => `<g transform="rotate(${rot} ${x + 80} ${y + 62})">${aCard(x, y, 160, 125, "#fff", 14)}<rect x="${x + 10}" y="${y + 10}" width="140" height="80" rx="8" fill="${color}"/><circle cx="${x + 112}" cy="${y + 34}" r="11" fill="#fff" opacity=".85"/><path d="M${x + 10} ${y + 90} L${x + 58} ${y + 48} L${x + 92} ${y + 76} L${x + 112} ${y + 60} L${x + 150} ${y + 90} Z" fill="${INK}" opacity=".22"/>${aLines(x + 12, y + 101, 90, 1)}</g>`;
+  const ART = {
+    product: { bg: ["#fde7ee", "#eb9ab0"], draw:
+      aCard(62, 104, 200, 112, "#fff", 24) + `<path d="M96 214 L90 244 L124 214 Z" fill="#fff"/>` + aLines(88, 132, 148, 3)
+      + aCard(176, 222, 162, 82, INK, 24) + `<circle cx="222" cy="263" r="8" fill="#fff"/><circle cx="257" cy="263" r="8" fill="#fff" opacity=".7"/><circle cx="292" cy="263" r="8" fill="#f5d33f"/>`
+      + `<rect x="276" y="86" width="62" height="62" rx="10" fill="#f5d33f" transform="rotate(9 307 117)"/>` + aLines(288, 104, 36, 2, "#c9a51c", 14).replace(/<rect /g, `<rect transform="rotate(9 307 117)" `) },
+    engineering: { bg: ["#25684f", "#0e3627"], shadow: "#000", draw:
+      aCard(64, 92, 262, 196, "#f4f7f2", 18) + `<circle cx="88" cy="114" r="5.5" fill="#eb9ab0"/><circle cx="105" cy="114" r="5.5" fill="#f5d33f"/><circle cx="122" cy="114" r="5.5" fill="#8cc79a"/>`
+      + [[88, 146, 90, "#86b2e6"], [108, 166, 120, "#8cc79a"], [108, 186, 70, "#b7a3e6"], [128, 206, 110, "#f5d33f"], [108, 226, 84, "#86b2e6"], [88, 246, 60, "#eb9ab0"]].map(([x, y, w, c]) => `<rect x="${x}" y="${y}" width="${w}" height="9" rx="4.5" fill="${c}"/>`).join("")
+      + aCard(246, 266, 104, 38, "#f2a97e", 19) + `<path d="M232 236 L262 258 L247 261 L255 278 L247 282 L239 265 L228 275 Z" fill="#fff" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>` },
+    consulting: { bg: ["#fff3c9", "#f5c94a"], draw:
+      aCard(62, 86, 178, 178) + `<path d="M151 104 V246 M80 175 H222" stroke="${PALE}" stroke-width="3" stroke-linecap="round"/><circle cx="114" cy="138" r="13" fill="#86b2e6"/><circle cx="190" cy="132" r="17" fill="#eb9ab0"/><circle cx="118" cy="212" r="9" fill="#b7a3e6"/><circle cx="196" cy="208" r="21" fill="#8cc79a"/>`
+      + aCard(196, 182, 146, 128, INK, 18) + [[218, 30, "#86b2e6"], [246, 52, "#8cc79a"], [274, 70, "#f5d33f"], [302, 90, "#eb9ab0"]].map(([x, h, c]) => `<rect x="${x}" y="${292 - h}" width="20" height="${h}" rx="5" fill="${c}"/>`).join("") },
+    resumes: { bg: ["#f8f3ea", "#e3d6bd"], draw:
+      aCard(108, 68, 184, 256, "#fff", 14) + `<rect x="130" y="92" width="76" height="12" rx="6" fill="${INK}"/>` + aLines(130, 120, 120, 2)
+      + `<rect x="126" y="160" width="128" height="14" rx="4" fill="#eb9ab0" opacity=".55"/>` + aLines(130, 163, 120, 1)
+      + aLines(130, 186, 140, 2) + `<rect x="126" y="222" width="98" height="14" rx="4" fill="#f5d33f" opacity=".75"/>` + aLines(130, 225, 92, 1) + aLines(130, 248, 130, 3)
+      + `<circle cx="292" cy="280" r="36" fill="#8cc79a"/><path d="M275 281 L288 294 L311 267" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
+    portfolios: { bg: ["#efe9fc", "#b7a3e6"], draw: aPhoto(70, 150, -11, "#86b2e6") + aPhoto(122, 96, 3, "#f5d33f") + aPhoto(178, 162, 11, "#8cc79a") },
+    internships: { bg: ["#d9f4f0", "#6fc2bb"], draw:
+      `<path d="M50 330 Q 200 372 350 300" stroke="#fff" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round" fill="none"/>`
+      + aCard(104, 84, 154, 206, INK, 16) + `<circle cx="181" cy="160" r="32" fill="none" stroke="#f5d33f" stroke-width="4"/><circle cx="181" cy="160" r="12" fill="#f5d33f"/>` + aLines(138, 222, 86, 2, "#4a4670")
+      + `<g transform="rotate(9 280 232)">${aCard(220, 186, 124, 92, "#fff", 14)}<circle cx="258" cy="232" r="25" fill="none" stroke="#eb9ab0" stroke-width="4" stroke-dasharray="7 5"/>${aLines(294, 218, 36, 2)}</g>`
+      + `<path d="M300 92 L352 70 L330 128 L318 106 Z" fill="#fff"/><path d="M318 106 L352 70" stroke="${PALE}" stroke-width="2"/>` },
+    "phd-apps": { bg: ["#e3eefb", "#86b2e6"], draw:
+      aCard(124, 94, 170, 216, "#fff", 14, ` transform="rotate(-7 209 202)" opacity=".75"`) + aCard(110, 84, 170, 216, "#fff", 14)
+      + `<rect x="132" y="108" width="70" height="12" rx="6" fill="${INK}"/>` + aLines(132, 136, 120, 5)
+      + `<path d="M236 270 L226 316 L246 302 L262 318 L262 270 Z" fill="#b7a3e6"/><circle cx="246" cy="262" r="30" fill="#eb9ab0"/><circle cx="246" cy="262" r="19" fill="none" stroke="#fff" stroke-width="3" opacity=".8"/>`
+      + `<path d="M292 104 L352 78 L326 146 L312 120 Z" fill="#fff"/><path d="M312 120 L352 78" stroke="${PALE}" stroke-width="2"/>` },
+    ongoing: { bg: ["#e6f5e9", "#8cc79a"], draw:
+      aCard(84, 92, 232, 196, "#fff", 18) + `<path d="M84 128 V110 a18 18 0 0 1 18 -18 H298 a18 18 0 0 1 18 18 V128 Z" fill="${INK}"/><rect x="120" y="80" width="8" height="24" rx="4" fill="#f5d33f"/><rect x="272" y="80" width="8" height="24" rx="4" fill="#f5d33f"/>`
+      + Array.from({ length: 15 }, (_, k) => { const cx = 120 + (k % 5) * 40, cy = 160 + Math.floor(k / 5) * 40; return `<circle cx="${cx}" cy="${cy}" r="10" fill="${k % 5 === 1 ? "#8cc79a" : k === 13 ? "#f5d33f" : "#efeef5"}"/>`; }).join("")
+      + `<circle cx="258" cy="290" r="30" fill="#86b2e6" stroke="#fff" stroke-width="6"/><circle cx="302" cy="280" r="30" fill="#f2a97e" stroke="#fff" stroke-width="6"/>` },
+    "first-year": { bg: ["#2e2a5c", "#14112f"], shadow: "#000", draw:
+      `<circle cx="296" cy="112" r="56" fill="#f5d33f" opacity=".14"/><circle cx="296" cy="112" r="32" fill="#f5d33f"/>`
+      + `<circle cx="96" cy="104" r="3" fill="#fff"/><circle cx="140" cy="70" r="2" fill="#fff" opacity=".7"/><circle cx="214" cy="96" r="2.5" fill="#fff" opacity=".8"/><circle cx="72" cy="182" r="2" fill="#fff" opacity=".6"/>`
+      + [[104, 262, 196, "#86b2e6"], [122, 226, 172, "#eb9ab0"], [96, 190, 186, "#8cc79a"]].map(([x, y, w, c]) => `${aCard(x, y, w, 36, c, 6)}<rect x="${x + 14}" y="${y + 8}" width="5" height="20" rx="2.5" fill="#fff" opacity=".55"/><rect x="${x + w - 40}" y="${y + 15}" width="26" height="6" rx="3" fill="#fff" opacity=".55"/>`).join("")
+      + `<path d="M190 190 C190 170 190 156 192 136" stroke="#8cc79a" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="174" cy="150" rx="17" ry="9" fill="#8cc79a" transform="rotate(28 174 150)"/><ellipse cx="208" cy="140" rx="19" ry="10" fill="#b5e0bf" transform="rotate(-30 208 140)"/>` },
+    switch: { bg: ["#fee9db", "#f2a97e"], draw:
+      aCard(58, 98, 172, 92, "#fff", 24) + aLines(82, 124, 120, 3) + `<path d="M92 188 L86 214 L118 188 Z" fill="#fff"/>`
+      + aCard(142, 214, 168, 86, INK, 24) + aLines(166, 238, 118, 3, "#4a4670")
+      + `<rect x="316" y="92" width="8" height="156" rx="4" fill="${INK}"/><path d="M262 100 H346 L362 118 L346 136 H262 Z" fill="#f5d33f"/><path d="M362 148 H282 L266 166 L282 184 H362 Z" fill="#fff"/>` },
+    "into-product": { bg: ["#58193a", "#240a1b"], shadow: "#000", draw:
+      `<g>${aCard(62, 104, 148, 94, "#fff", 14)}<circle cx="62" cy="151" r="11" fill="#3e1129"/><circle cx="210" cy="151" r="11" fill="#3e1129"/>${aLines(86, 128, 96, 3)}</g>`
+      + `<path d="M214 160 C 262 160 252 232 288 236" stroke="#f5d33f" stroke-width="4" stroke-dasharray="3 10" stroke-linecap="round" fill="none"/>`
+      + aCard(186, 208, 156, 104, "#fde7ee", 16) + `<rect x="204" y="230" width="62" height="13" rx="6.5" fill="#eb9ab0"/><rect x="236" y="254" width="86" height="13" rx="6.5" fill="#b7a3e6"/><rect x="214" y="278" width="70" height="13" rx="6.5" fill="#f5d33f"/>`
+      + `<path d="M300 112 L334 134 L317 137 L326 156 L317 160 L308 142 L296 152 Z" fill="#fff"/><path d="M262 92 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 Z" fill="#f5d33f"/>` },
+  };
+  const art = (key, wide) => { const a = ART[key]; if (!a) return ""; const id = `a-${key}`;
+    return `<svg class="mk-art" viewBox="${wide ? "-90 0 580 400" : "0 0 400 400"}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="${id}-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a.bg[0]}"/><stop offset="1" stop-color="${a.bg[1]}"/></linearGradient><radialGradient id="${id}-l" cx=".78" cy=".2" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="${id}-s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="${a.shadow || INK}" flood-opacity="${a.shadow ? ".45" : ".2"}"/></filter></defs><rect x="-100" width="600" height="400" fill="url(#${id}-g)"/><rect x="-100" width="600" height="400" fill="url(#${id}-l)"/><g filter="url(#${id}-s)">${a.draw}</g></svg>`; };
+  // a listing: the provider's picture, who they are, what they offer, one thing people said, format and price
+  function gigCard(x) {
+    const nm = x.head.author_name || x.head.author_description, good = (x.o.reviews || []).map((t) => (typeof t === "string" ? { theme: t } : t)).find((t) => t.good !== false);
+    return `<a class="card gig" href="${href(`/writer/${encodeURIComponent(x.key)}`, { tab: "offerings" })}" data-gig="${x.key}:${x.i}">
+      <div class="gig-ph">${art(x.sub.key, true)}</div>
+      <div class="gig-b">
+        <span class="gig-by">${personAv(nm, "svc-av", false, x.head.author_name ? x.head.author_photo : null)}<span><b>${esc(nm)}</b><small>${esc(x.head.author_description || "")}</small></span></span>
+        <span class="gig-t">${esc(x.o.name)} <span>for ${esc(x.o.area.charAt(0).toLowerCase() + x.o.area.slice(1))}</span></span>
+        ${good ? `<span class="gig-r">${CHECK_SM}${esc(good.theme)}</span>` : ""}
+      </div>
+      <div class="gig-f"><span>${esc(x.o.format)}</span><b>${/^\$/.test(x.o.price || "") ? `From ${esc(x.o.price)}` : esc(x.o.price || "")}</b></div>
+    </a>`;
+  }
+  // a listing opens over the page: the full offering (who it's for, best for, reviews, Book / Apply)
+  function openGig(x, from) {
+    $(".gigv", app)?.remove();
+    const v = document.createElement("div");
+    v.className = "reelv gigv"; v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", x.o.name);
+    v.innerHTML = `<div class="reelv-box gigv-box"><div class="reel-top"><button type="button" class="reel-x" data-x aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>${offerCard(x.o, x.key, x.i, x.head)}</div>`;
+    app.appendChild(v); document.documentElement.classList.add("reelv-on");
+    const close = () => { v.remove(); document.documentElement.classList.remove("reelv-on"); removeEventListener("keydown", onKey); from?.isConnected && from.focus(); };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    addEventListener("keydown", onKey);
+    $("[data-x]", v).addEventListener("click", close);
+    v.addEventListener("click", (e) => { if (e.target === v) close(); });
+    $$("a", v).forEach((a) => a.addEventListener("click", () => { document.documentElement.classList.remove("reelv-on"); removeEventListener("keydown", onKey); }));
+    wireOffers(); $("[data-x]", v).focus();
+  }
+  function Marketplace(q = {}) {
+    const items = marketItems(), cat = MARKET.find((c) => c.key === q.cat), sub = cat?.subs.find((x) => x.key === q.sub);
+    const term = (q.q || "").trim(), tl = term.toLowerCase();
+    const live = MARKET.map((c) => ({ ...c, subs: c.subs.filter((x) => items.some((y) => y.sub === x)) })).filter((c) => c.subs.length);
+    const search = `<form class="x-search mk-search" role="search"><input name="q" value="${esc(term)}" placeholder="e.g. mock interview, resume, PhD" aria-label="Search services"><button type="submit" class="x-go" aria-label="Search">${I.search}</button></form>`;
+    // the category row scrolls sideways, like Home's topics; picking one shows its subcategories below
+    const row = `<div class="trail chips mk-row"><button type="button" class="trail-btn l" aria-label="Scroll categories left" tabindex="-1" hidden>${I.chevL}</button>
+        <nav class="feed-topics" aria-label="Categories"><a href="#/market"${!cat && !term ? ' aria-current="page"' : ""}>All</a>${live.map((c) => `<a href="${href("/market", { cat: c.key })}"${cat?.key === c.key ? ' aria-current="page"' : ""}>${esc(c.name)}</a>`).join("")}</nav>
+        <button type="button" class="trail-btn r" aria-label="Scroll categories right" tabindex="-1" hidden>${I.chevR}</button></div>`;
+    const listings = (l) => (l.length ? `<div class="card-grid mk-list">${l.map(gigCard).join("")}</div>` : '<p class="note wp-empty">Nothing yet.</p>');
+    let body;
+    if (term) {
+      const hay = (x) => [x.o.name, x.o.area, x.o.for, x.o.format, ...(x.o.best || []), ...(x.o.reviews || []).map((t) => (typeof t === "string" ? t : t.theme)), x.head.author_name, x.head.author_description, x.cat.name, x.sub.name].join(" ").toLowerCase();
+      const words = tl.split(/\s+/).filter(Boolean), hits = items.filter((x) => words.every((w) => hay(x).includes(w)));
+      body = `<p class="mk-note">${hits.length ? `Results for “${esc(term)}”` : `Nothing for “${esc(term)}”.`} <a href="#/market">Clear</a></p>${hits.length ? listings(hits) : ""}`;
+    } else if (sub) {
+      body = `<nav class="mk-crumbs" aria-label="Breadcrumb"><a href="${href("/market", { cat: cat.key })}">${esc(cat.name)}</a><span aria-hidden="true">/</span><span>${esc(sub.name)}</span></nav>
+        <h2 class="mk-h">${esc(sub.name)}</h2>${listings(items.filter((x) => x.sub === sub))}`;
+    } else {
+      // subcategories as a staggered wall of illustrations, each with its name
+      const subs = (cat ? live.filter((c) => c.key === cat.key) : live).flatMap((c) => c.subs.map((x) => ({ c, x })));
+      const SHAPES = ["tall", "", "wide", "", "tall", "wide", ""];
+      body = `<div class="mk-wall">${subs.map(({ c, x }, k) => `<a class="mk-sub ${SHAPES[k % SHAPES.length]}" href="${href("/market", { cat: c.key, sub: x.key })}">
+            <span class="mk-sub-ph">${art(x.key)}</span>
+            <span class="mk-sub-n">${esc(x.name)}</span></a>`).join("")}</div>`;
+    }
+    app.innerHTML = `<main class="wide market">
+      <header class="x-hero mk-hero"><h1>Marketplace</h1>${search}</header>
+      ${row}${body}</main>`;
+    mountRows(app);
+    $(".mk-search", app).addEventListener("submit", (e) => { e.preventDefault(); go(href("/market", { q: e.target.q.value.trim() })); });
+    $$("[data-gig]", app).forEach((a) => a.addEventListener("click", (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+      e.preventDefault(); const x = items.find((y) => `${y.key}:${y.i}` === a.dataset.gig); if (x) openGig(x, a);
+    }));
+  }
+
+
+
+  // Stories on a profile: a Cards / List switch, then the cards or a plain list
+  function storiesView(stories, act, view) {
+    return `<div class="wp-bar"><div class="vtog" role="group" aria-label="View">${[["cards", "Cards", '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>'], ["list", "List", '<path d="M4 6h16M4 12h16M4 18h16"/>']].map(([k, label, d]) => `<button type="button" data-view="${k}" aria-label="${label}" aria-pressed="${view === k}"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg></button>`).join("")}</div></div>
+        ${view === "list"
+          ? `<ul class="slist">${stories.map((s) => {
+              const pic = s.banner ? { img: s.banner } : { print: PRINTS[hashOf(s.id) % PRINTS.length], e: { title: s.title } };
+              return `<li><a href="#/story/${s.id}">
+                <div class="slist-b"><span class="slist-k">${s.tags.map(esc).join(" · ")}</span><span class="slist-t">${esc(s.title)}</span>${s.dek ? `<span class="slist-d">${esc(s.dek)}</span>` : ""}
+                  <span class="slist-m"><time datetime="${s.created_at}">${postedAt(s.created_at)}</time><span>${readMinutes(s)} min read</span></span></div>
+                ${photo(pic, "slist-ph")}</a></li>`;
+            }).join("")}</ul>`
+          : `<div class="card-grid">${stories.map((s) => storyCard(s, act.get(s.id), { by: false })).join("")}</div>`}`;
+  }
+
+  function WriterPage(key, q = {}) {
+    const stories = allStories().filter((s) => s.seed_author_key === key);
+    if (!stories.length) return NotFound();
+    const head = stories[0], act = activity();
+    const name = head.author_name || head.author_description;
+    const meta = [head.author_name ? head.author_description : null, head.author_affiliation].filter(Boolean).join(" · ");
+    const topics = writerTopics(stories, 6);
+    const wcolls = collections().filter((c) => c.owner === key && c.count > 0);
+    const offerings = head.author_offerings || [];
+    const tabs = [["stories", "Stories"], wcolls.length ? ["collections", "Collections"] : null, offerings.length ? ["offerings", "Offerings"] : null].filter(Boolean);
+    const tab = tabs.some(([k]) => k === q.tab) ? q.tab : "stories", view = S.storyView === "list" ? "list" : "cards";
+    S.requests = S.requests || [];
+    const body = tab === "collections"
+      ? (`<div class="books">${wcolls.map((c) => {
+          const open = canRead(c);
+          return `<article class="bk-item">
+            ${bookLink(c)}
+          </article>`;
+        }).join("")}</div>`)
+      : tab === "offerings"
+      ? `<div class="wp-offers">${offerings.map((o, i) => offerCard(o, key, i)).join("")}</div>`
+      : storiesView(stories, act, view);
+    app.innerHTML = `<main class="wide wprof"><div class="topbar">${backLink("#/", "Home")}</div>
+      <header class="wp-head">${personAv(name, "wpav", false, head.author_name ? head.author_photo : null)}
+        <h1>${esc(name)}${head.author_school ? `<span class="wc-school">${esc(head.author_school)}</span>` : ""}${head.example ? '<span class="example">Example</span>' : ""}</h1>
+        ${meta ? `<p class="wp-meta">${esc(meta)}</p>` : ""}${head.author_bio ? `<p class="wp-bio">${esc(head.author_bio)}</p>` : ""}
+        ${topics.length ? `<nav class="wp-topics" aria-label="Topics">${topics.map((x) => `<a class="${x.cls}" href="${href("/", { tag: x.t })}" aria-label="${esc(x.t)}, ${plural(x.n, "story", "stories")}">${esc(x.t)}</a>`).join("")}</nav>` : ""}
+        ${followBtn(key, "wp-fol")}
+      </header>
+      ${tabs.length > 1 ? `<nav class="ptabs wp-tabs">${tabs.map(([k, label]) => `<a href="${href(`/writer/${encodeURIComponent(key)}`, { tab: k === "stories" ? undefined : k })}"${k === tab ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>` : ""}
+      ${body}</main>`;
+    wireOffers();
+    if (tab === "collections" && wcolls.some((c) => c.id === q.open)) openReel(wcolls.find((c) => c.id === q.open), $(`a.bk-open[data-coll="${q.open}"]`, app), () => history.replaceState(null, "", href(`/writer/${encodeURIComponent(key)}`, { tab: "collections" })));
+    $$("[data-verify]", app).forEach((b) => b.addEventListener("click", () => { S.verified = [...new Set([...(S.verified || []), b.dataset.verify])]; save(); WriterPage(key, q); }));
+    $$("[data-view]", app).forEach((b) => b.addEventListener("click", () => { if (S.storyView === b.dataset.view) return; S.storyView = b.dataset.view; save(); WriterPage(key, q); $(`[data-view="${b.dataset.view}"]`, app)?.focus(); }));
+  }
+
   function NotFound() {
-    app.innerHTML = `<main class="wide"><div class="topbar">${backLink("#/", "Explore")}</div><h1 class="st">Not found</h1></main>`;
+    app.innerHTML = `<main class="wide"><div class="topbar">${backLink("#/", "Home")}</div><h1 class="st">Not found</h1></main>`;
   }
 
   route();

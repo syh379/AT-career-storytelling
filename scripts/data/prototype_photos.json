@@ -1,0 +1,292 @@
+{
+ "_note": "Prototype only: an Unsplash photo per story (Unsplash License), chosen for the story's key idea; used as the story's banner unless prototype_stories.json sets one. Hotlinked from images.unsplash.com.",
+ "photos": {
+  "1269d44e-196e-4383-a0ae-bd8aedc8be70": {
+   "url": "https://images.unsplash.com/photo-1453733190371-0a9bedd82893?w=1600&q=80&auto=format&fit=crop",
+   "alt": "written equations on brown wooden board",
+   "by": "Roman Mager",
+   "page": "https://unsplash.com/photos/written-equations-on-brown-wooden-board-5mZ_M06Fc9g",
+   "search": "chalkboard equations"
+  },
+  "203854d4-f0e1-412e-ae9c-41572c5e7e21": {
+   "url": "https://images.unsplash.com/photo-1746125047145-d6698eef563a?w=1600&q=80&auto=format&fit=crop",
+   "alt": "A retro airport flight information display board",
+   "by": "Lumin Osity",
+   "page": "https://unsplash.com/photos/a-retro-airport-flight-information-display-board-7UgQsOUptPU",
+   "search": "airport departures board"
+  },
+  "0c0f1d1b-ef3c-4a2f-ab9d-64936860d8e5": {
+   "url": "https://images.unsplash.com/photo-1713121762188-68b27dc51d68?w=1600&q=80&auto=format&fit=crop",
+   "alt": "a gate with a mountain view through it",
+   "by": "Sterling Lanier",
+   "page": "https://unsplash.com/photos/a-gate-with-a-mountain-view-through-it-4bPtIz-nozY",
+   "search": "open garden gate"
+  },
+  "d9c753b2-b1bb-4e91-a83a-486973fd1daa": {
+   "url": "https://images.unsplash.com/photo-1785339544610-4ff92498a997?w=1600&q=80&auto=format&fit=crop",
+   "alt": "White paper with red chinese handwriting and a fountain pen",
+   "by": "jason hu",
+   "page": "https://unsplash.com/photos/white-paper-with-red-chinese-handwriting-and-a-fountain-pen-Cw2FDOFT4vo",
+   "search": "red pen manuscript"
+  },
+  "0cba165f-7c01-4363-aff8-85cf9d40faff": {
+   "url": "https://images.unsplash.com/photo-1782364742370-8bdf39cc0e3f?w=1600&q=80&auto=format&fit=crop",
+   "alt": "Collection of vintage rubber stamps and plaques on display",
+   "by": "Anton Borzenkov",
+   "page": "https://unsplash.com/photos/collection-of-vintage-rubber-stamps-and-plaques-on-display-kodj90fGNoo",
+   "search": "rubber stamp documents"
+  },
+  "dd8ad9a2-beb3-44b1-a4f9-7f0f4d77b25d": {
+   "url": "https://images.unsplash.com/photo-1783192485616-90cc518983f7?w=1600&q=80&auto=format&fit=crop",
+   "alt": "Collection of ceramic dishes, many repaired with gold kintsugi",
+   "by": "Stephen Pontes",
+   "page": "https://unsplash.com/photos/collection-of-ceramic-dishes-many-repaired-with-gold-kintsugi-lifThcZxg3I",
+   "search": "kintsugi"
+  },
+  "c20deae2-1b7b-42ad-a919-3ff3f00ef794": {
+   "url": "https://images.unsplash.com/photo-1483213097419-365e22f0f258?w=1600&q=80&auto=format&fit=crop",
+   "alt": "white and black One Way-printed road signages",
+   "by": "Brendan Church",
+   "page": "https://unsplash.com/photos/white-and-black-one-way-printed-road-signages-pKeF6Tt3c08",
+   "search": "one person different direction"
+  },
+  "bfbf9bde-20e4-4996-a9ad-effa626d558d": {
+   "url": "https://images.unsplash.com/photo-1504439158909-5a2f08876082?w=1600&q=80&auto=format&fit=crop",
+   "alt": "photo of baby holding person's fingers",
+   "by": "Liv Bruce",
+   "page": "https://unsplash.com/photos/photo-of-baby-holding-persons-fingers-M0oVPGsWk1E",
+   "search": "newborn hand holding finger"
+  },
+  "10b4af09-cce8-4724-a8d9-85e8ed0b04cb": {
+   "url": "https://images.unsplash.com/photo-1448099940878-e0c48ea3a165?w=1600&q=80&auto=format&fit=crop",
+   "alt": "An aerial view of a winding river flowing through a dense green mangrove forest",
+   "by": "Dan Roizer",
+   "page": "https://unsplash.com/photos/winding-river-through-mangrove-forest-GygPFmXGD1o",
+   "search": "winding river aerial"
+  },
+  "a5a9c132-667b-4b1e-a3a0-31d7dbd4a8a5": {
+   "url": "https://images.unsplash.com/photo-1760310936486-4dd450aab2a8?w=1600&q=80&auto=format&fit=crop",
+   "alt": "Workshop wall with tools and workbench",
+   "by": "camera obscura",
+   "page": "https://unsplash.com/photos/workshop-wall-with-tools-and-workbench-v-LAxH7JSzI",
+   "search": "garage workshop"
+  },
+  "64fe754e-87a5-4ee3-a6c5-6ba6813b5156": {
+   "url": "https://images.unsplash.com/photo-1603901622056-0a5bee231395?w=1600&q=80&auto=format&fit=crop",
+   "alt": "Architectural blueprints with drafting pencils, a metal ruler, and a storage tube",
+   "by": "Lucas Kepner",
+   "page": "https://unsplash.com/photos/architectural-blueprints-with-drafting-tools-Yn8D5B8C-eY",
+   "search": "architect sketch tracing paper"
+  },
+  "73ed53b5-0fae-4b4a-a9f1-d94b96b8a76b": {
+   "url": "https://images.unsplash.com/photo-1429743305873-d4065c15f93e?w=1600&q=80&auto=format&fit=crop",
+   "alt": "two roads between trees",
+   "by": "Jens Lelie",
+   "page": "https://unsplash.com/photos/two-roads-between-trees-u0vgcIOQG08",
+   "search": "two paths diverge"
+  },
+  "b265ee16-a634-46af-a962-ab3461fe09b6": {
+   "url": "https://images.unsplash.com/photo-1576089073624-b5751a8f4de9?w=1600&q=80&auto=format&fit=crop",
+   "alt": "family eating at the table",
+   "by": "National Cancer Institute",
+   "page": "https://unsplash.com/photos/family-eating-at-the-table-BQPi8F_UON0",
+   "search": "family kitchen table"
+  },
+  "cbd09920-80c4-4e4d-a6c7-2839e3bb4ca6": {
+   "url": "https://images.unsplash.com/photo-1532622785990-d2c36a76f5a6?w=1600&q=80&auto=format&fit=crop",
+   "alt": "two people drawing on whiteboard",
+   "by": "Kaleidico",
+   "page": "https://unsplash.com/photos/two-people-drawing-on-whiteboard-26MJGnCM0Wc",
+   "search": "whiteboard diagram"
+  },
+  "683dbd91-f7f4-44df-ade1-2621b5d65b28": {
+   "url": "https://images.unsplash.com/photo-1581553673739-c4906b5d0de8?w=1600&q=80&auto=format&fit=crop",
+   "alt": "An open passport with multiple colorful ink stamps on the pages",
+   "by": "Kit (formerly ConvertKit)",
+   "page": "https://unsplash.com/photos/passport-with-multiple-ink-stamps-htQznS-Rx7w",
+   "search": "passport stamps"
+  },
+  "e9956caa-3081-4724-a83c-9a40f73bf7d9": {
+   "url": "https://images.unsplash.com/photo-1643287146701-93c795880dda?w=1600&q=80&auto=format&fit=crop",
+   "alt": "a window with rain drops on it at night",
+   "by": "Max van den Oetelaar",
+   "page": "https://unsplash.com/photos/a-window-with-rain-drops-on-it-at-night-1e60bqR1Ar0",
+   "search": "reflection window rain"
+  },
+  "b49ca1e0-41fc-429a-a5ea-ab4ac2fd0464": {
+   "url": "https://images.unsplash.com/photo-1677295922463-147d7f2f718c?w=1600&q=80&auto=format&fit=crop",
+   "alt": "a drawing of a map on a piece of paper",
+   "by": "Patrick Fobian",
+   "page": "https://unsplash.com/photos/a-drawing-of-a-map-on-a-piece-of-paper-y7hn9WYxK3s",
+   "search": "hand drawn map"
+  },
+  "ce6154f4-b6a4-4b2c-a8f4-01b20699a3f1": {
+   "url": "https://images.unsplash.com/photo-1705718172377-f2e61d6a811c?w=1600&q=80&auto=format&fit=crop",
+   "alt": "a man in a hard hat and safety gear looking at a wind turbine",
+   "by": "Iyan Ryan",
+   "page": "https://unsplash.com/photos/a-man-in-a-hard-hat-and-safety-gear-looking-at-a-wind-turbine-tiw3ffZyat8",
+   "search": "wind turbine technician"
+  },
+  "c18c8891-3c64-4859-a7b4-c8b594bdf084": {
+   "url": "https://images.unsplash.com/photo-1775049728396-d641f91f6c62?w=1600&q=80&auto=format&fit=crop",
+   "alt": "Close-up of elderly hands resting on a blue fabric",
+   "by": "Trương Tuyết Ly",
+   "page": "https://unsplash.com/photos/close-up-of-elderly-hands-resting-on-a-blue-fabric-P1AGAowPnXc",
+   "search": "elderly hands young hands"
+  },
+  "ecbf423d-d78c-40a3-adda-f8ed698c1122": {
+   "url": "https://images.unsplash.com/photo-1792802143204-4afdaf372968?w=1600&q=80&auto=format&fit=crop",
+   "alt": "Two people sitting on the ivy-covered roof of a building with large windows",
+   "by": "Vincent Yap",
+   "page": "https://unsplash.com/photos/two-people-on-ivy-covered-roof-JnZxNQr_joE",
+   "search": "two friends rooftop"
+  },
+  "28b2ce40-287a-432c-abb6-e41dc58d492c": {
+   "url": "https://images.unsplash.com/photo-1517120026326-d87759a7b63b?w=1600&q=80&auto=format&fit=crop",
+   "alt": "person walking on hallway in blue scrub suit near incubator",
+   "by": "Hush Naidoo Jade Photography",
+   "page": "https://unsplash.com/photos/person-walking-on-hallway-in-blue-scrub-suit-near-incubator-ZCO_5Y29s8k",
+   "search": "hospital corridor"
+  },
+  "9db6959f-3d50-4a15-ad6c-e1cdfe2713f6": {
+   "url": "https://images.unsplash.com/photo-1793804192055-00b79f7f7527?w=1600&q=80&auto=format&fit=crop",
+   "alt": "A wooden library ladder leaning against tall shelves filled with colorful books",
+   "by": "Jon Tyson",
+   "page": "https://unsplash.com/photos/wooden-library-ladder-against-bookshelves-vq6E_lYwnDQ",
+   "search": "library ladder books"
+  },
+  "871203b4-b3aa-4618-a06b-a7f83f0112f3": {
+   "url": "https://images.unsplash.com/photo-1757071300193-e6a47b0eeed1?w=1600&q=80&auto=format&fit=crop",
+   "alt": "A weathered u.s. mailbox with a red flag",
+   "by": "Wolfgang Vrede",
+   "page": "https://unsplash.com/photos/a-weathered-us-mailbox-with-a-red-flag-43FmGbuJJOU",
+   "search": "vintage mailbox letter"
+  },
+  "da4a9fbf-0d54-400f-aff4-f70021d7ce32": {
+   "url": "https://images.unsplash.com/photo-1422246358533-95dcd3d48961?w=1600&q=80&auto=format&fit=crop",
+   "alt": "A clay stained hand of a potter engaging in a craft work of pottery or molding",
+   "by": "Alex Jones",
+   "page": "https://unsplash.com/photos/a-clay-stained-hand-of-a-potter-engaging-in-a-craft-work-of-pottery-or-molding-Tq4YjCa2BSc",
+   "search": "potter wheel clay hands"
+  },
+  "9497c6e4-bf28-4047-aae6-d7c345d7fa91": {
+   "url": "https://images.unsplash.com/photo-1743715033222-412b6e6613db?w=1600&q=80&auto=format&fit=crop",
+   "alt": "Vintage items lie on a map",
+   "by": "Angelo Casto",
+   "page": "https://unsplash.com/photos/vintage-items-lie-on-a-map-npqPWucl83U",
+   "search": "magnifying glass map"
+  },
+  "353b4a40-3050-4032-a330-66473fd8e61e": {
+   "url": "https://images.unsplash.com/photo-1727767579106-c30a4c1c74c5?w=1600&q=80&auto=format&fit=crop",
+   "alt": "A closed sign hanging from a glass door",
+   "by": "Tim Mossholder",
+   "page": "https://unsplash.com/photos/a-closed-sign-hanging-from-a-glass-door-4TsDHnlUfqc",
+   "search": "closed sign door"
+  },
+  "c7bfa71e-b68b-48e5-a755-133c0be5c389": {
+   "url": "https://images.unsplash.com/photo-1773517459098-5211082374a4?w=1600&q=80&auto=format&fit=crop",
+   "alt": "Old telephone switchboard with many wires",
+   "by": "Dave Meckler",
+   "page": "https://unsplash.com/photos/old-telephone-switchboard-with-many-wires-RtciG_1RdhU",
+   "search": "vintage telephone switchboard"
+  },
+  "d1a24c54-4414-4973-a335-c8d4fd763d54": {
+   "url": "https://images.unsplash.com/photo-1646956141700-55bd6bc59d95?w=1600&q=80&auto=format&fit=crop",
+   "alt": "Laboratory pipettes ready for use in research",
+   "by": "Adam Bezer",
+   "page": "https://unsplash.com/photos/laboratory-pipettes-ready-for-use-in-research-A9YhTaTxdWw",
+   "search": "laboratory pipette"
+  },
+  "398b6815-9b6b-46fc-afc5-81d83cc164d9": {
+   "url": "https://images.unsplash.com/photo-1526554850534-7c78330d5f90?w=1600&q=80&auto=format&fit=crop",
+   "alt": "envelope paper lot",
+   "by": "Joanna Kosinska",
+   "page": "https://unsplash.com/photos/envelope-paper-lot-uGcDWKN91Fs",
+   "search": "stack of envelopes"
+  },
+  "dcceb985-9254-428f-a380-a50171d4b5c4": {
+   "url": "https://images.unsplash.com/photo-1768855242950-2a946133e94b?w=1600&q=80&auto=format&fit=crop",
+   "alt": "Geometric hedge maze with central fountain and star pattern",
+   "by": "Fr. Daniel Ciucci",
+   "page": "https://unsplash.com/photos/geometric-hedge-maze-with-central-fountain-and-star-pattern-1ZRC28H_J2s",
+   "search": "hedge maze aerial"
+  },
+  "1eeb2d2e-1990-4dad-a73c-adae9a9de633": {
+   "url": "https://images.unsplash.com/photo-1508233620467-f79f1e317a05?w=1600&q=80&auto=format&fit=crop",
+   "alt": "aerial photography of road",
+   "by": "Jack Anstey",
+   "page": "https://unsplash.com/photos/aerial-photography-of-road-zS4lUqLEiNA",
+   "search": "winding mountain road aerial"
+  },
+  "7270daf1-406d-4d24-a455-fcfab84ab2ac": {
+   "url": "https://images.unsplash.com/photo-1784775638410-9fa0012aef2f?w=1600&q=80&auto=format&fit=crop",
+   "alt": "Four young men sitting casually on outdoor steps",
+   "by": "Evan Marvell",
+   "page": "https://unsplash.com/photos/four-young-men-sitting-casually-on-outdoor-steps-kWx5OFznm6s",
+   "search": "campus stairs students"
+  },
+  "785fe45b-57a5-4548-a3c2-4027965c749e": {
+   "url": "https://images.unsplash.com/photo-1682104941914-d3cddc5536c7?w=1600&q=80&auto=format&fit=crop",
+   "alt": "a close up of a microscope with a purple light",
+   "by": "William Mathews Walele",
+   "page": "https://unsplash.com/photos/a-close-up-of-a-microscope-with-a-purple-light-7bLyvaNS7mE",
+   "search": "microscope lab night"
+  },
+  "39dc25dd-264f-4c16-a244-33b9a2a0b48b": {
+   "url": "https://images.unsplash.com/photo-1707944745899-104a4b12d945?w=1600&q=80&auto=format&fit=crop",
+   "alt": "a group of people working in a lab",
+   "by": "National Institute of Allergy and Infectious Diseases",
+   "page": "https://unsplash.com/photos/a-group-of-people-working-in-a-lab-tEFl8Wqd5f0",
+   "search": "lab bench team"
+  },
+  "9b21faab-b3fb-452b-a93a-8eaf5648fa95": {
+   "url": "https://images.unsplash.com/photo-1605568985653-3d8e43f4efa6?w=1600&q=80&auto=format&fit=crop",
+   "alt": "man in black long sleeve shirt sitting by the table",
+   "by": "René Ranisch",
+   "page": "https://unsplash.com/photos/man-in-black-long-sleeve-shirt-sitting-by-the-table-g9eOS9xL-jE",
+   "search": "phone call window evening"
+  },
+  "ffed0fb4-7607-48a1-a140-fc45e16a92e7": {
+   "url": "https://images.unsplash.com/photo-1586774033022-81c512d0a901?w=1600&q=80&auto=format&fit=crop",
+   "alt": "white and green glass building",
+   "by": "National Cancer Institute",
+   "page": "https://unsplash.com/photos/white-and-green-glass-building-P1IhmLjxW5M",
+   "search": "revolving door"
+  },
+  "e1200edc-7647-461e-ac2b-6121b8b20ab9": {
+   "url": "https://images.unsplash.com/photo-1569406125624-98ee19b01d4a?w=1600&q=80&auto=format&fit=crop",
+   "alt": "men rowing boat",
+   "by": "Mitchell Luo",
+   "page": "https://unsplash.com/photos/men-rowing-boat-H3htK85wwnU",
+   "search": "rowing crew"
+  },
+  "8a7315f7-3523-4de0-a669-c3b1773043d4": {
+   "url": "https://images.unsplash.com/photo-1640037984424-ac1a02cb742a?w=1600&q=80&auto=format&fit=crop",
+   "alt": "two people holding cups of coffee on top of a wooden table",
+   "by": "CURVD®",
+   "page": "https://unsplash.com/photos/two-people-holding-cups-of-coffee-on-top-of-a-wooden-table-4HI77_VE1Nk",
+   "search": "two coffee cups conversation"
+  },
+  "cfc22383-f238-46d5-a119-1183c1b0d224": {
+   "url": "https://images.unsplash.com/photo-1788296945650-f78144043b32?w=1600&q=80&auto=format&fit=crop",
+   "alt": "A path lined with trees and covered in fallen yellow autumn leaves",
+   "by": "HENG YIN",
+   "page": "https://unsplash.com/photos/path-lined-with-autumn-trees-MAqTT9mwQdA",
+   "search": "tree lined path walking"
+  },
+  "e6e23e3f-3445-4948-a9b0-07fb89a54423": {
+   "url": "https://images.unsplash.com/photo-1633451238042-85d93d267866?w=1600&q=80&auto=format&fit=crop",
+   "alt": "a close up of a watch face with the gears missing",
+   "by": "Lukas Tennie",
+   "page": "https://unsplash.com/photos/a-close-up-of-a-watch-face-with-the-gears-missing-3dyDozzCORw",
+   "search": "clock mechanism gears"
+  },
+  "4d23b784-01ff-47c0-a162-622e1f8c4377": {
+   "url": "https://images.unsplash.com/photo-1781467616553-ab26e05c1dcc?w=1600&q=80&auto=format&fit=crop",
+   "alt": "Train interior with empty seats and window reflection",
+   "by": "Alex Wicks",
+   "page": "https://unsplash.com/photos/train-interior-with-empty-seats-and-window-reflection-dtOdz8Bnl0Q",
+   "search": "train window city night"
+  }
+ }
+}

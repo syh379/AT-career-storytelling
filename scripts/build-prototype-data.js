@@ -110,6 +110,8 @@ const READER_NAMES = JSON.parse(read("scripts/data/prototype_people.json")).name
 const nameOf = (a) => READER_NAMES[a.description] || null;
 // Prototype only: seeded writers get a first name and a first-person bio, and their stories show as named.
 const WRITERS = JSON.parse(read("scripts/data/prototype_people.json")).writers || {};
+// Prototype only: an Unsplash photo per story for its key idea (scripts/data/prototype_photos.json), the banner unless one is set.
+const PHOTOS = JSON.parse(read("scripts/data/prototype_photos.json")).photos || {};
 
 function add(table, r) {
   if (table === "stories") {
@@ -124,7 +126,7 @@ function add(table, r) {
       seed_author_key: a.key || null, author_description: a.description || "", author_affiliation: a.affiliation || null,
       author_bio: a.bio || null, author_name: a.name || null, author_photo: a.photo || null, author_school: a.school || null, example: !!a.example,
       author_offerings: (w && w.offerings) || [], author_services: ((w && w.offerings) || []).map((o) => o.name),
-      look: r.look || null, accent: r.accent || null, banner: r.banner || null,
+      look: r.look || null, accent: r.accent || null, banner: r.banner || PHOTOS[r.id]?.url || null, banner_credit: !r.banner && PHOTOS[r.id] ? { by: PHOTOS[r.id].by, page: PHOTOS[r.id].page } : null,
     });
   } else if (table === "comments") {
     const prev = comments.get(r.id) || {};
@@ -182,6 +184,25 @@ const collections = ex.collections.map((c) => ({
   seasonStart: c.season_start, seasonEnd: c.season_end,
   entries: ex.items.filter((e) => e.collection_id === c.id && stories.has(e.story_id)).sort((a, b) => a.position - b.position).map((e) => ({ id: e.story_id, why: e.why })),
 }));
+
+// Writers' own collections (scripts/data/prototype_people.json writers[key].collections); exclusive ones open only to
+// verified members of a school.
+const PEOPLE = JSON.parse(read("scripts/data/prototype_people.json"));
+for (const [key, w] of Object.entries(PEOPLE.writers)) {
+  (w.collections || []).forEach((c, i) => {
+    const mine = [...stories.values()].filter((s) => (s.seed_author || {}).key === key || s.seed_author_key === key);
+    // an entry is a story title, or { title, why, added } with the writer's note on it and the day it went in
+    const entries = c.stories.map((e) => {
+      const t = typeof e === "string" ? e : e.title, s = mine.find((x) => x.title.startsWith(t));
+      if (!s) throw new Error(`collections: ${key} has no story titled ${t}`);
+      return { id: s.id, why: (typeof e === "object" && e.why) || "", added: (typeof e === "object" && e.added) || null };
+    });
+    const x = c.exclusive ? PEOPLE.exclusives[c.exclusive] : null;
+    if (c.exclusive && !x) throw new Error(`collections: no exclusive ${c.exclusive}`);
+    collections.push({ id: `wc-${key}-${i + 1}`, title: c.title, note: c.note, curator: w.name || mine[0].author_name, owner: key, example: false, published: true,
+      seasonStart: null, seasonEnd: null, exclusive: x ? { id: c.exclusive, ...x } : null, entries });
+  });
+}
 
 // Connections: hand-picked topics, passages and conversations shown in the reader's margin (scripts/data/prototype_connections.json).
 const findIn = (st, text) => st.chapters.flatMap((ch, c) => ch.paragraphs.map((t, pp) => ({ c, pp, i: t.indexOf(text) }))).find((x) => x.i >= 0);
