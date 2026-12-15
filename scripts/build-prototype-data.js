@@ -118,7 +118,7 @@ function add(table, r) {
       visibility: r.visibility || "description", moment: r.moment || null, is_seed: true,
       created_at: r.created_at || new Date(NOW - 36e5 * 24 * 40 - order++ * 6e4).toISOString(),
       seed_author_key: a.key || null, author_description: a.description || "", author_affiliation: a.affiliation || null,
-      author_bio: a.bio || null, author_name: a.name || null, author_photo: a.photo || null, example: !!a.example,
+      author_bio: a.bio || null, author_name: a.name || null, author_photo: a.photo || null, author_school: a.school || null, example: !!a.example,
       look: r.look || null, accent: r.accent || null, banner: r.banner || null,
     });
   } else if (table === "comments") {

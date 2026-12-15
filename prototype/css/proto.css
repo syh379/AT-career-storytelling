@@ -355,3 +355,142 @@ html:root .thread .cm.mine .bub p{color:var(--bg)}
 .prev-banner:hover{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
 .prev-banner.on{color:var(--ink)}
 .prev-banner span{font-size:15px;line-height:1;opacity:.6}
+
+/* A connection's preview: it hangs under the connection in the margin, flat like a margin thread, with one way onward */
+.reader .rtext .rail .rel.on{border-left-color:hsl(var(--heat) / .9);color:var(--ink)}
+.reader .rtext .rail .rel.on .rel-q{color:var(--ink)}
+.mpeek{position:absolute;z-index:4;margin-left:0;padding:4px 28px 6px 11px;border-left:1.5px solid hsl(var(--heat) / .45);background:var(--bg);font-family:var(--sans),sans-serif;animation:mthin .18s ease-out}
+@media (prefers-reduced-motion:reduce){.mpeek{animation:none}}
+.mpeek>.x{position:absolute;top:-4px;right:-6px;width:30px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer}
+.mpeek>.x:hover{background:var(--ground,rgb(0 0 0 / .05));color:var(--ink)}
+.mpeek .pk-title{margin:0;font:600 16px/1.3 var(--serif),Georgia,serif;color:var(--ink)}
+.mpeek .pk-by{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+.mpeek .pk-q{margin:12px 0 0;padding:0;border:0;font:15px/1.55 var(--serif),Georgia,serif;color:color-mix(in srgb,var(--ink) 62%,transparent)}
+.mpeek .pk-q b{font-weight:400;color:var(--ink);background:linear-gradient(transparent 62%,hsl(var(--heat) / .28) 62%)}
+.mpeek .pk-go{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font:600 13px/1 var(--sans),sans-serif;color:var(--ink);text-decoration:none;border:0}
+.mpeek .pk-go span{transition:transform .15s}
+.mpeek .pk-go:hover span{transform:translateX(3px)}
+.mpeek .pk-on{display:flex;align-items:center;gap:6px;margin:0 0 12px;font-size:12.5px;color:var(--muted)}
+.mpeek .pk-on span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mpeek .pk-on svg{flex:none}
+.mpeek .thread .cms{padding-right:0}
+.mpeek .pk-list{list-style:none;margin:0;padding:0}
+.mpeek .pk-list li+li{margin-top:12px}
+.mpeek .pk-list a{display:block;text-decoration:none;border:0;color:var(--ink)}
+.mpeek .pk-list .pk-t{display:block;font:15px/1.3 var(--serif),Georgia,serif}
+.mpeek .pk-list a:hover .pk-t{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.mpeek .pk-list .pk-w{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
+.mpeek .pk-by{margin:0;padding-right:4px}
+.mpeek.pk-thread .thread{padding-top:2px}
+
+/* Wide screens, one layout: text and margin only. The right column holds the writer's card, search and contents. */
+.ctoc{display:none}
+@media (min-width:1180px){
+  html:not(.owner-open) .storypage>.stoc{display:none}
+  .storypage .shead .postmeta{display:none}
+  /* the contents stay under the title; the column's own list only shows in the pinned bar's drop-down */
+  .ctoc-in:not(.folded) .ctoc-list{display:none}
+  .storypage>.shead{grid-row:1}
+  .storypage>.reader{grid-row:2}
+  .storypage>.ctoc{display:block;grid-column:2;grid-row:1/span 2;align-self:stretch;position:relative;z-index:6;pointer-events:none}
+  .ctoc-in{position:relative;pointer-events:auto;width:min(280px,100%);font:13px/1.4 var(--sans),sans-serif;color:var(--mute)}
+  /* the writer */
+  .wcard{padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--bg)}
+  .wc-who{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;border:0}
+  .wc-id{display:grid;gap:2px;min-width:0}
+  .wc-id b{display:flex;align-items:center;gap:6px;font:600 15px/1.25 var(--sans),sans-serif}
+  .wc-m{font-size:12.5px;color:var(--mute)}
+  a.wc-who:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+  .wc-bio{margin:12px 0 0;font:14px/1.5 var(--serif),Georgia,serif;color:color-mix(in srgb,var(--ink) 78%,transparent)}
+  .wc-more{display:inline-flex;gap:6px;margin-top:12px;font:600 12.5px/1 var(--sans),sans-serif;color:var(--ink);text-decoration:none;border:0}
+  .wc-more span{transition:transform .15s}
+  .wc-more:hover span{transform:translateX(3px)}
+  /* search */
+  .sbox{display:flex;align-items:center;gap:8px;margin-top:14px;padding:0 12px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mute);cursor:text;transition:border-color .15s}
+  .sbox:focus-within{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+  .sbox svg{flex:none;width:15px;height:15px}
+  .sbox input{flex:1;min-width:0;height:100%;padding:0;border:0;outline:0;background:none;font:14px var(--sans),sans-serif;color:var(--ink)}
+  html:root .sbox input{box-shadow:none}
+  .sres{margin-top:8px;padding:4px 0}
+  .sr-list{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:min(46vh,360px);overflow-y:auto}
+  .sr{display:flex;gap:10px;width:100%;padding:8px 8px;border:0;border-radius:8px;background:none;text-align:left;color:var(--mute);text-decoration:none;font:13px/1.45 var(--sans),sans-serif;cursor:pointer}
+  .sr:hover{background:var(--ground,rgb(0 0 0 / .04));color:var(--ink)}
+  .sr-n{flex:none;min-width:16px;font:italic 12.5px/1.5 var(--serif),Georgia,serif;color:var(--accent,var(--gold))}
+  .sr-n svg{display:block;margin-top:2px;color:var(--mute)}
+  .sr-t{min-width:0;font:14px/1.45 var(--serif),Georgia,serif;color:color-mix(in srgb,var(--ink) 72%,transparent)}
+  .sr-t b{display:block;font:600 13px/1.35 var(--sans),sans-serif;color:var(--ink);margin-bottom:2px}
+  .sr-t mark{background:hsl(var(--heat) / .3);color:var(--ink);border-radius:2px}
+  .sr-more,.sr-none{padding:6px 8px;margin:0;font-size:12.5px;color:var(--faint,var(--mute))}
+  /* contents */
+  .ctoc-k{margin:18px 0 10px;font-size:12px;color:var(--faint,var(--mute))}
+  .ctoc-list{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+  .ctoc-list a{display:flex;gap:10px;padding:6px 0 6px 14px;margin-left:-1px;border-left:2px solid transparent;color:var(--mute);text-decoration:none;transition:color .15s,border-color .15s}
+  .ctoc-list a span{flex:none;min-width:18px;font:italic 12.5px/1.5 var(--serif),Georgia,serif;color:var(--accent,var(--gold))}
+  .ctoc-list a:hover{color:var(--ink)}
+  .ctoc-list li[aria-current] a{color:var(--ink);border-left-color:var(--ink);font-weight:600}
+  /* unfolded: card, search, contents; the folded bar is hidden */
+  .ctoc-in:not(.folded) .ctoc-cur{display:none}
+  /* folded: one line for where you are; it drops down search and the contents */
+  .ctoc-in.folded{position:sticky;top:22px;padding:0 0 10px;background:linear-gradient(var(--bg) 78%,transparent)}
+  .ctoc-in.folded .wcard,.ctoc-in.folded .ctoc-k{display:none}
+  .ctoc-in.folded:not(.open) .ctoc-panel{display:none}
+  .ctoc-in.folded .ctoc-panel{position:absolute;left:0;right:0;top:calc(100% - 4px);padding:4px 10px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:0 12px 32px rgb(11 8 41 / .10);animation:mthin .15s ease-out}
+  .ctoc-in.folded .ctoc-panel .sbox{margin-top:6px}
+  .ctoc-in.folded .ctoc-panel .ctoc-list{margin-top:12px}
+  .ctoc-cur{display:flex;align-items:center;gap:9px;width:100%;padding:7px 10px 7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:500 13px/1.3 var(--sans),sans-serif;text-align:left;cursor:pointer;transition:border-color .15s}
+  .ctoc-cur:hover,.ctoc-cur[aria-expanded="true"]{border-color:color-mix(in srgb,var(--ink) 28%,transparent)}
+  .ctoc-cur>span{flex:none;font:italic 12.5px/1 var(--serif),Georgia,serif;color:var(--accent,var(--gold))}
+  .ctoc-cur>svg:first-child{flex:none;width:14px;height:14px;color:var(--mute)}
+  .ctoc-cur b{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500}
+  .ctoc-cur>svg:last-child{flex:none;color:var(--mute);transition:transform .2s}
+  .ctoc-cur[aria-expanded="true"]>svg:last-child{transform:rotate(180deg)}
+}
+/* Very wide screens keep the same two columns, just roomier (no contents column on the left) */
+@media (min-width:1540px){
+  html:not(.owner-open) .storypage{max-width:1220px;grid-template-columns:720px minmax(0,1fr);column-gap:64px;padding-left:24px;padding-right:24px}
+  html:not(.owner-open) .storypage>.shead,html:not(.owner-open) .storypage>.reader{grid-column:1/-1}
+  html:not(.owner-open) .storypage h1.st{max-width:720px}
+}
+
+/* Narrow screens: the margin's moments and connections as a row of chips under their paragraph */
+.rtext .inl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px}
+@media (min-width:1180px){.rtext .inl{display:none}}
+@media (max-width:1179px){.mpeek-host{display:none}}
+.rtext .inl .ichip{display:inline-flex;align-items:center;gap:8px;max-width:100%;min-height:28px;padding:3px 11px;border:0;border-radius:999px;background:var(--ground);color:var(--mute);font:600 12px/1.2 var(--sans),sans-serif;text-decoration:none;cursor:pointer;transition:background .15s,color .15s}
+.rtext .inl .ichip:hover,.rtext .inl .ichip.on{color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,var(--ground))}
+.rtext .inl .ichip .mo-hl,.rtext .inl .ichip .mo-cm{display:inline-flex;align-items:center;gap:4px}
+.rtext .inl .ichip .mo-hl svg{color:hsl(var(--heat))}
+.rtext .inl .ichip.community{box-shadow:inset 0 0 0 1px hsl(var(--heat) / .55)}
+.rtext .inl .ic-badge{display:inline-flex;align-items:center;gap:3px;color:hsl(22 75% 30%);font-weight:700}
+.rtext .inl .ic-badge .laurel{width:8px;height:14px;flex:none;color:hsl(var(--heat) / .75)}
+.rtext .inl .ic-badge .laurel:last-child{transform:scaleX(-1)}
+.rtext .inl a.ichip{font-weight:500}
+.rtext .inl a.ichip span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:240px}
+.rtext .inl a.ichip svg{flex:none}
+/* a preview in the side card or bottom sheet sits in the flow */
+.annot.side .mpeek,.sheet .mpeek{position:static;width:auto!important;padding:2px 30px 4px 0;border-left:0;background:none;animation:none}
+.annot.side .mpeek>.x,.sheet .mpeek>.x{top:-4px;right:-4px}
+
+/* date and reading time with the title */
+.storypage .shead .sdate{display:flex;align-items:center;gap:12px;margin:10px 0 0;font:13px/1.4 var(--sans),sans-serif;color:var(--mute)}
+.storypage .shead .sdate-t{flex:1}
+.storypage .shead .sdate+.stags{margin-top:14px}
+/* a school pill beside the writer's name */
+.wc-school{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--ground);color:var(--ink);font:600 11.5px/1 var(--sans),sans-serif;letter-spacing:.01em}
+
+/* Share: a button at the end of the date line; its menu drops down from it */
+.share{position:relative;flex:none}
+.share-btn{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute);cursor:pointer;transition:background .15s,color .15s}
+.share-btn:hover,.share-btn[aria-expanded="true"]{background:var(--ground,rgb(0 0 0 / .05));color:var(--ink)}
+.share-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:236px;padding:6px;border:1px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 14px 40px rgb(11 8 41 / .12);animation:mthin .15s ease-out}
+.share-menu a,.share-menu button{display:flex;align-items:center;gap:14px;width:100%;padding:10px 12px;border:0;border-radius:9px;background:none;color:var(--ink);font:500 14.5px/1.2 var(--sans),sans-serif;text-align:left;text-decoration:none;cursor:pointer}
+.share-menu a:hover,.share-menu button:hover,.share-menu a:focus-visible,.share-menu button:focus-visible{background:var(--ground,rgb(0 0 0 / .05));outline:0}
+.share-menu svg{flex:none;color:var(--ink)}
+.share-menu .done svg{color:hsl(140 45% 35%)}
+.share-menu hr{margin:6px 4px;border:0;border-top:1px solid var(--line)}
+/* the share pill sits right after the date and reading time, not off at the column's edge */
+.storypage .shead .sdate{gap:14px}
+.storypage .shead .sdate-t{flex:none}
+.share-btn{display:inline-flex;gap:6px;width:auto;height:28px;padding:0 11px 0 9px;border:1px solid var(--line);border-radius:999px;font:500 12.5px/1 var(--sans),sans-serif}
+.share-btn svg{width:14px;height:14px}
+.share-menu{left:0;right:auto}

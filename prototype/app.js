@@ -467,6 +467,29 @@
 
   // ---------------------------------------------------------------------------------------------------------------
   // Story page and reader (src/components/reader/StoryPage.tsx, StoryReader.tsx)
+  const SHARE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></svg>';
+  const SH = {
+    link: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.4"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.33-1.32"/></svg>',
+    send: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="m21 3-6.5 18-4-7.5L3 9.5z"/></svg>',
+    linkedin: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13M7.12 20.45H3.56V9h3.56zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0"/></svg>',
+    facebook: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.26h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07"/></svg>',
+    bluesky: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5.2 2.9C7.95 4.97 10.9 9.15 12 11.42c1.1-2.27 4.05-6.45 6.8-8.52C20.78 1.41 24 .26 24 3.94c0 .73-.42 6.17-.67 7.05-.86 3.07-3.99 3.85-6.78 3.38 4.87.83 6.11 3.57 3.43 6.31-5.08 5.21-7.3-1.31-7.87-2.98-.1-.31-.15-.45-.11-.33-.04-.12-.09.02-.2.33-.56 1.67-2.79 8.19-7.87 2.98-2.68-2.74-1.44-5.48 3.43-6.31-2.79.47-5.92-.31-6.78-3.38C.42 10.11 0 4.67 0 3.94 0 .26 3.22 1.41 5.2 2.9"/></svg>',
+    x: '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor" aria-hidden="true"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.58-6.63 7.58H.48l8.6-9.83L0 1.15h7.59l5.24 6.93zm-1.29 19.5h2.04L6.48 3.24H4.3z"/></svg>',
+  };
+  // Share a story (like Substack's): copy the link, send it, or post it elsewhere
+  function shareMenu(s) {
+    const url = `${location.origin}${location.pathname}#/story/${s.id}`, u = encodeURIComponent(url), t = encodeURIComponent(s.title);
+    const out = (href, icon, label) => `<a role="menuitem" href="${href}" target="_blank" rel="noopener noreferrer">${icon}<span>${label}</span></a>`;
+    return `<div class="share-menu" role="menu" aria-label="Share">
+      <button type="button" role="menuitem" data-share-copy>${SH.link}<span>Copy link</span></button>
+      <button type="button" role="menuitem" data-share-send>${SH.send}<span>Send as message</span></button>
+      <hr>
+      ${out(`https://www.linkedin.com/sharing/share-offsite/?url=${u}`, SH.linkedin, "Share to LinkedIn")}
+      ${out(`https://www.facebook.com/sharer/sharer.php?u=${u}`, SH.facebook, "Share to Facebook")}
+      ${out(`https://bsky.app/intent/compose?text=${encodeURIComponent(`${s.title} ${url}`)}`, SH.bluesky, "Share to Bluesky")}
+      ${out(`https://x.com/intent/post?text=${t}&url=${u}`, SH.x, "Share to X")}
+    </div>`;
+  }
   function StoryView(id, query) {
     const s = storyById(id);
     if (!s) return NotFound();
@@ -478,7 +501,7 @@
     const words = wordsIn(s.chapters);
     // The byline reads like a post's header: avatar, name, then what they do and when it went up.
     const anon = s.visibility === "anonymous";
-    const bylineHtml = `${personAv(by.primary, "sav", anon, by.photo)}<span class="sby"><b>${esc(by.primary)}${by.example ? '<span class="example">Example</span>' : ""}</b><span class="sby-m">${[by.secondary, postedAt(s.created_at)].filter(Boolean).map(esc).join(" · ")}</span></span>`;
+    const bylineHtml = `${personAv(by.primary, "sav", anon, by.photo)}<span class="sby"><b>${esc(by.primary)}${by.example ? '<span class="example">Example</span>' : ""}</b>${by.secondary ? `<span class="sby-m">${esc(by.secondary)}</span>` : ""}</span>`;
     const look = `look-${s.look || "classic"} accent-${s.accent || "gold"}`;
 
     app.innerHTML = `<main class="storypage ${look}">
@@ -488,15 +511,58 @@
         ${s.banner ? `<figure class="sbanner"><img src="${esc(s.banner)}" alt=""></figure>` : ""}
         <h1 class="st">${esc(s.title)}</h1>
         <p class="dek">${esc(s.dek)}</p>
+        <div class="sdate"><span class="sdate-t"><time datetime="${s.created_at}">${fmtDate(s.created_at, new Date(s.created_at).getFullYear() !== new Date().getFullYear())}</time><span aria-hidden="true"> · </span>${Math.max(1, Math.round(words / 230))} min read</span>
+          <div class="share"><button type="button" class="share-btn" data-share aria-haspopup="menu" aria-expanded="false">${SHARE_ICON}<span>Share</span></button></div></div>
         ${s.tags.length ? `<nav class="stags" aria-label="Topics">${s.tags.map((t) => `<a href="${href("/", { tag: t })}"><span aria-hidden="true">#</span>${esc(t)}</a>`).join("")}</nav>` : ""}
         <div class="postmeta">${writerHref ? `<a href="${writerHref}" class="byline sbyline">${bylineHtml}</a>` : `<div class="byline sbyline">${bylineHtml}</div>`}</div>
         ${inColls.length ? `<p class="incoll">In the ${inColls.length === 1 ? "collection" : "collections"} ${inColls.map((c) => `<a href="#/collections/${c.id}">${esc(c.title)}</a>`).join(", ")}</p>` : ""}
         ${s.chapters.length > 1 && s.chapters.some((c) => c.title.trim()) ? `<nav class="toc" aria-label="Contents"><ol>${s.chapters.map((ch, c) => `<li><a href="#" data-goto="${c}"><span>${ROM[c] || c + 1}</span>${esc(ch.title || `Part ${c + 1}`)}</a></li>`).join("")}</ol></nav>` : ""}
       </header>
-      <aside class="stoc" aria-label="Story contents"><div class="stoc-in"></div></aside>
+      <aside class="ctoc" aria-label="About this story"><div class="ctoc-in">
+        <div class="wcard">
+          ${writerHref ? `<a class="wc-who" href="${writerHref}">` : `<div class="wc-who">`}${personAv(by.primary, "sav", anon, by.photo)}<span class="wc-id"><b>${esc(by.primary)}${s.author_school ? `<span class="wc-school">${esc(s.author_school)}</span>` : ""}${by.example ? '<span class="example">Example</span>' : ""}</b>${by.secondary ? `<span class="wc-m">${esc(by.secondary)}</span>` : ""}</span>${writerHref ? "</a>" : "</div>"}
+          ${s.author_bio ? `<p class="wc-bio">${esc(s.author_bio)}</p>` : ""}
+          ${writerHref && more.length ? `<a class="wc-more" href="${writerHref}">${plural(more.length + 1, "story", "stories")}<span aria-hidden="true">→</span></a>` : ""}
+        </div>
+        <button type="button" class="ctoc-cur" data-ctoc aria-expanded="false"></button>
+        <div class="ctoc-panel">
+          <label class="sbox">${I.search}<input type="search" name="q" placeholder="Search" aria-label="Search" autocomplete="off" data-ssearch></label>
+          <div class="sres" hidden></div>
+          ${s.chapters.length > 1 && s.chapters.some((c) => c.title.trim()) ? `<ol class="ctoc-list">${s.chapters.map((ch, c) => `<li><a href="#" data-goto="${c}"><span>${ROM[c] || c + 1}</span>${esc(ch.title || `Part ${c + 1}`)}</a></li>`).join("")}</ol>` : ""}
+        </div>
+      </div></aside>
       <div class="reader" id="rd"></div>
     </main>`;
 
+    {
+      const box = $(".share", app), btn = $("[data-share]", app);
+      const url = `${location.origin}${location.pathname}#/story/${s.id}`;
+      const close = () => { box.querySelector(".share-menu")?.remove(); btn.setAttribute("aria-expanded", "false"); };
+      btn.addEventListener("click", (e) => {
+        if (box.querySelector(".share-menu")) return close();
+        box.insertAdjacentHTML("beforeend", shareMenu(s)); btn.setAttribute("aria-expanded", "true");
+        // from the keyboard, focus moves into the menu
+        if (e.detail === 0) box.querySelector("[role=menuitem]")?.focus({ preventScroll: true });
+      });
+      box.addEventListener("click", (e) => {
+        const cp = e.target.closest("[data-share-copy]");
+        if (cp) {
+          const write = navigator.clipboard?.writeText ? navigator.clipboard.writeText(url) : Promise.reject();
+          write.catch(() => { const ta = Object.assign(document.createElement("textarea"), { value: url }); document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); })
+            .finally(() => { cp.querySelector("span").textContent = "Copied"; cp.classList.add("done"); setTimeout(close, 900); });
+          return;
+        }
+        if (e.target.closest("[data-share-send]")) {
+          close();
+          if (navigator.share) navigator.share({ title: s.title, text: s.dek || s.title, url }).catch(() => {});
+          else location.href = `mailto:?subject=${encodeURIComponent(s.title)}&body=${encodeURIComponent(`${s.dek ? s.dek + "\n\n" : ""}${url}`)}`;
+          return;
+        }
+        if (e.target.closest(".share-menu a")) setTimeout(close, 0);
+      });
+      listen(document, "pointerdown", (e) => { if (!e.target.closest(".share")) close(); });
+      listen(window, "keydown", (e) => { if (e.key === "Escape" && box.querySelector(".share-menu")) { close(); btn.focus(); } });
+    }
     $("[data-unpublish]", app)?.addEventListener("click", () => {
       if (!confirm("Unpublish this story? It will be removed for readers, along with its comments and highlights.")) return;
       S.stories = S.stories.filter((x) => x.id !== s.id); S.hl = S.hl.filter((h) => h.story_id !== s.id); S.comments = S.comments.filter((c) => c.story_id !== s.id);
@@ -506,23 +572,93 @@
     // Contents before the story: each section jumps to its heading.
     $(".toc", app)?.addEventListener("click", (e) => { const a = e.target.closest("[data-goto]"); if (!a) return; e.preventDefault(); document.getElementById(`p-${a.dataset.goto}-0`)?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" }); });
 
-    // --- contents rail: reading progress and chapters
-    const stoc = $(".stoc-in", app), named = s.chapters.length > 1 && s.chapters.some((c) => c.title.trim());
-    let pct = -1, at = -1;
+    // --- the right column on wide screens (narrower ones keep the byline and contents under the title).
+    // Before reading starts: the writer's card, search, then the contents, level with the top of the story.
+    // Once you're in, it folds into one line pinned at the top of the margin (the current section); that line
+    // drops down search and the contents.
+    const ctoc = $(".ctoc-in", app), ROMS = (c) => ROM[c] || c + 1, named = s.chapters.length > 1 && s.chapters.some((c) => c.title.trim());
+    const CHEV = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    let tocState = "", tocOpen = false, tocH = 0, tocMt = 0;
+    // where the full column ends on the page (in viewport coordinates), folded or not
+    const columnBottom = () => (ctoc && ctoc.offsetParent ? ctoc.parentElement.getBoundingClientRect().top + tocMt + tocH : -Infinity);
     function drawStoc() {
-      const text = $(".rtext", app);
-      if (!text) return;
-      const r = text.getBoundingClientRect();
-      const np = Math.round(Math.min(1, Math.max(0, (window.innerHeight * 0.4 - r.top) / Math.max(1, r.height))) * 100);
+      if (!ctoc) return;
+      const first = document.getElementById("p-0-0");
+      if (!first || !ctoc.offsetParent) return;
+      // the full column scrolls with the page; once it has gone off the top, the pinned bar takes over
+      const top = $(".storypage .sbanner, .storypage h1.st", app), col = ctoc.parentElement;
+      tocMt = top ? Math.max(0, Math.round(top.getBoundingClientRect().top - col.getBoundingClientRect().top)) : 0;
+      ctoc.style.marginTop = `${tocMt}px`;
+      if (!ctoc.classList.contains("folded")) tocH = ctoc.offsetHeight;
+      // ...and only once the title's own contents have scrolled away too, so the two never show together
+      const started = columnBottom() < 8 && ($(".storypage .shead", app)?.getBoundingClientRect().bottom ?? 0) < 40;
       let cur = 0;
       s.chapters.forEach((_, c) => { const el = document.getElementById(`p-${c}-0`); if (el && el.getBoundingClientRect().top < window.innerHeight * 0.6) cur = c; });
-      if (np === pct && cur === at) return;
-      pct = np; at = cur;
-      stoc.innerHTML = `<p class="stoc-k">${Math.max(1, Math.round(words / 230))} min read</p><div class="stoc-bar" aria-hidden="true"><i style="width:${pct}%"></i></div>
-        <p class="stoc-p">${pct >= 98 ? "Finished" : pct > 0 ? `${pct}% read` : "Not started"}</p>
-        ${named ? `<ol class="stoc-list">${s.chapters.map((ch, c) => `<li${c === at ? ' aria-current="true"' : ""}><a href="#" data-goto="${c}"><span>${ROM[c] || c + 1}</span>${esc(ch.title || `Part ${c + 1}`)}</a></li>`).join("")}</ol>` : ""}`;
+      if (!started) tocOpen = false;
+      const state = [started, cur, tocOpen].join("|");
+      if (state === tocState) return;
+      tocState = state;
+      ctoc.classList.toggle("folded", started);
+      ctoc.classList.toggle("open", started && tocOpen);
+      const bar = $(".ctoc-cur", ctoc);
+      bar.setAttribute("aria-expanded", String(tocOpen));
+      bar.innerHTML = named ? `<span>${ROMS(cur)}</span><b>${esc(s.chapters[cur].title || `Part ${cur + 1}`)}</b>${CHEV}` : `${I.search}<b>Search</b>${CHEV}`;
+      $$(".ctoc-list li", ctoc).forEach((li, c) => { if (started && c === cur) li.setAttribute("aria-current", "true"); else li.removeAttribute("aria-current"); });
+      if (started && tocOpen) setTimeout(() => $("[data-ssearch]", ctoc)?.focus({ preventScroll: true }), 0);
     }
-    stoc.addEventListener("click", (e) => { const a = e.target.closest("[data-goto]"); if (!a) return; e.preventDefault(); document.getElementById(`p-${a.dataset.goto}-0`)?.scrollIntoView({ behavior: "smooth", block: "start" }); });
+    // Search: sentences in this story first, then the writer's other stories
+    const snip = (text, at, len) => {
+      const a = Math.max(0, at - 38), b = Math.min(text.length, at + len + 70);
+      return `${a > 0 ? "…" : ""}${esc(text.slice(a, at))}<mark>${esc(text.slice(at, at + len))}</mark>${esc(text.slice(at + len, b))}${b < text.length ? "…" : ""}`;
+    };
+    function searchHits(q) {
+      const here = [], there = [];
+      s.chapters.forEach((ch, c) => ch.paragraphs.forEach((t, p) => sentences(t).forEach(([a, b]) => {
+        const seg = t.slice(a, b), i = seg.toLowerCase().indexOf(q);
+        if (i >= 0) here.push({ c, p, a, html: snip(seg, i, q.length) });
+      })));
+      for (const r of more) {
+        const ti = r.title.toLowerCase().indexOf(q);
+        let hit = null;
+        r.chapters.some((ch, c) => ch.paragraphs.some((t, p) => { const i = t.toLowerCase().indexOf(q); if (i >= 0) { const [a] = sentences(t).find(([x, y]) => i >= x && i < y) || [0]; hit = { c, p, a, html: snip(t, i, q.length) }; return true; } return false; }));
+        if (ti >= 0 || hit) there.push({ id: r.id, title: r.title, hit });
+      }
+      return { here, there };
+    }
+    function drawSearch() {
+      const box = $(".sres", ctoc), q = $("[data-ssearch]", ctoc).value.trim().toLowerCase();
+      if (q.length < 2) { box.hidden = true; box.innerHTML = ""; return; }
+      const { here, there } = searchHits(q);
+      box.hidden = false;
+      box.innerHTML = !here.length && !there.length ? `<p class="sr-none">No matches.</p>` : `<ol class="sr-list">${here.slice(0, 5).map((h) => `<li><button type="button" class="sr" data-hit="${h.c}:${h.p}:${h.a}"><span class="sr-n">${named ? ROMS(h.c) : ""}</span><span class="sr-t">${h.html}</span></button></li>`).join("")}${here.length > 5 ? `<li class="sr-more">${plural(here.length - 5, "more match", "more matches")}</li>` : ""}${there.slice(0, 3).map((r) => `<li><a class="sr" href="${r.hit ? href(`/story/${r.id}`, { at: `${r.hit.c}:${r.hit.p}:${r.hit.a}` }) : `#/story/${r.id}`}"><span class="sr-n">${I.book}</span><span class="sr-t"><b>${esc(r.title)}</b>${r.hit ? `<span>${r.hit.html}</span>` : ""}</span></a></li>`).join("")}</ol>`;
+    }
+    function goToSentence(c, p, a) {
+      const text = chapters[c]?.paragraphs[p];
+      if (text == null) return;
+      const si = sentences(text).findIndex(([x, y]) => a >= x && a < y), els = $$(`#p-${c}-${p} p[data-k] .s[data-si="${si}"]`, rd);
+      els[0]?.scrollIntoView({ behavior: "smooth", block: "center" });
+      els.forEach((el) => { el.classList.remove("landed"); void el.offsetWidth; el.classList.add("landed"); });
+    }
+    ctoc?.addEventListener("click", (e) => {
+      if (e.target.closest("[data-ctoc]")) { tocOpen = !tocOpen; tocState = ""; drawStoc(); return; }
+      const h = e.target.closest("[data-hit]");
+      if (h) { const [c, p, a] = h.dataset.hit.split(":").map(Number); tocOpen = false; tocState = ""; goToSentence(c, p, a); setTimeout(drawStoc, 600); return; }
+      const g = e.target.closest("[data-goto]");
+      if (!g) return;
+      e.preventDefault(); tocOpen = false; tocState = "";
+      document.getElementById(`p-${g.dataset.goto}-0`)?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      drawStoc();
+    });
+    ctoc?.addEventListener("input", (e) => { if (e.target.matches("[data-ssearch]")) drawSearch(); });
+    ctoc?.addEventListener("keydown", (e) => {
+      if (!e.target.matches("[data-ssearch]")) return;
+      if (e.key === "Enter") { e.preventDefault(); $(".sres .sr", ctoc)?.click(); }
+      if (e.key === "Escape" && e.target.value) { e.stopPropagation(); e.target.value = ""; drawSearch(); }
+    });
+    listen(document, "pointerdown", (e) => { if (tocOpen && !e.target.closest(".ctoc")) { tocOpen = false; tocState = ""; drawStoc(); } });
+    listen(window, "keydown", (e) => { if (tocOpen && e.key === "Escape") { tocOpen = false; tocState = ""; drawStoc(); } });
+    $(".sbanner img", app)?.addEventListener("load", () => { tocState = ""; drawStoc(); });
+    listen(window, "keydown", (e) => { if (tocOpen && e.key === "Escape") { tocOpen = false; drawStoc(); } });
     listen(window, "scroll", drawStoc, { passive: true });
 
     // --- reader state
@@ -531,7 +667,7 @@
     const canNote = !mine;
     const R = {
       hl: highlightsOf(s.id), comments: commentsOf(s), wide: matchMedia("(min-width: 1100px)").matches,
-      focus: null, intent: null, picks: [], side: false, rail: false, adding: false, newSwatch: "", newName: "", tool: "hl", pal: false, renaming: null, renameVal: "", undo: [], justSelected: false,
+      focus: null, peek: null, intent: null, picks: [], side: false, rail: false, adding: false, newSwatch: "", newName: "", tool: "hl", pal: false, renaming: null, renameVal: "", undo: [], justSelected: false,
       draft: { body: "", kind: null, replyTo: null, noteOpen: false, note: "", q: "", sent: false },
     };
     if (query.open) {
@@ -541,14 +677,23 @@
     // Connections: a few hand-picked topics, passages and conversations, each beside one sentence in the margin
     const links = (SEED.connections || []).filter((x) => x.story_id === s.id && chapters[x.chapter]?.paragraphs[x.paragraph] != null).map((x) => {
       const to = x.target_id ? allStories().find((r) => r.id === x.target_id) : null;
-      if (x.kind === "topic") return { ...x, href: href("/", { tag: x.tag }), n: allStories().filter((r) => r.id !== s.id && r.tags.includes(x.tag)).length };
+      if (x.kind === "topic") {
+        const act = activity(), score = (r) => (act.get(r.id)?.highlights || 0) + 2 * (act.get(r.id)?.comments || 0);
+        const pool = allStories().filter((r) => r.id !== s.id && r.tags.includes(x.tag));
+        return { ...x, href: href("/", { tag: x.tag }), n: pool.length, top: [...pool].sort((a, b) => score(b) - score(a)).slice(0, 3).map((r) => ({ id: r.id, title: r.title, who: byline(r).primary })) };
+      }
       if (!to) return null;
       if (x.kind === "thread") {
         const cm = SEED.comments.find((m) => m.id === x.comment_id);
         if (!cm) return null;
-        return { ...x, title: to.title, body: cm.body, who: cm.who_name || cm.who, n: 1 + SEED.comments.filter((m) => m.parent_id === cm.id).length, href: href(`/story/${to.id}`, { thread: cm.id }) };
+        const msg = (m) => ({ who: m.who_name || m.who, role: m.who_name ? m.who : null, body: m.body, when: ago(m.created_at), initials: initialsOf(m.who_name || m.who), hue: hueOf(m.who_name || m.who), example: !!m.example });
+        const replies = SEED.comments.filter((m) => m.parent_id === cm.id).sort((a, b) => a.created_at.localeCompare(b.created_at)).map(msg);
+        return { ...x, title: to.title, body: cm.body, who: cm.who_name || cm.who, root: msg(cm), replies, n: 1 + replies.length, href: href(`/story/${to.id}`, { thread: cm.id }) };
       }
-      return { ...x, title: to.title, href: href(`/story/${to.id}`, { at: `${x.target_chapter}:${x.target_paragraph}:${x.target_start}` }) };
+      const para = to.chapters[x.target_chapter]?.paragraphs[x.target_paragraph] || "", ss = sentences(para);
+      const qi = Math.max(0, ss.findIndex(([a, b]) => x.target_start >= a && x.target_start < b)), by = byline(to);
+      const ctx = ss.slice(Math.max(0, qi - 1), qi + 2).map(([a, b], i, all) => ({ text: para.slice(a, b).trim(), mark: a === ss[qi][0] }));
+      return { ...x, title: to.title, who: by.primary, whoMore: by.secondary || null, ctx, href: href(`/story/${to.id}`, { at: `${x.target_chapter}:${x.target_paragraph}:${x.target_start}` }) };
     }).filter(Boolean);
     const order = chapters.flatMap((ch, c) => ch.paragraphs.map((_, p) => ({ c, p })));
     const idxOf = (c, p) => order.findIndex((x) => x.c === c && x.p === p);
@@ -611,6 +756,7 @@
       R.intent = why;
       R.draft = { body: "", kind: null, replyTo: null, noteOpen: why === "note", note: "", q: "", sent: false };
       R.focus = { c, p, span: spanFor(c, p, span), segs: segs && segs.length > 1 ? segs : undefined };
+      R.peek = null;
       draw();
       if (why === "comment") setTimeout(() => $(".thread textarea[name=body]", app)?.focus({ preventScroll: true }), 0);
     }
@@ -675,7 +821,7 @@
     // Threads open in the margin itself wherever the margin pills show (wide screens).
     const marginThreads = () => { const r = $(".rtext .rail", rd); return !!r && getComputedStyle(r).display !== "none"; };
     function layout() {
-      const p = $(".rtext p", rd);
+      const p = $(".rtext p[data-k]", rd);
       if (!p) return { rail: false, side: false };
       const left = p.getBoundingClientRect().right + (R.wide ? 56 + 76 : 48);
       const room = window.innerWidth - left - 20;
@@ -706,6 +852,11 @@
       const inMargin = !!R.focus && marginThreads();
       const mh = $(".mthread-host", rd);
       if (mh) mh.innerHTML = inMargin ? `<section class="mthread" aria-label="Conversation">${thread(st, byPara)}</section>` : "";
+      if (R.peek != null && !R.focus && !marginThreads() && links[R.peek]) {
+        host.dataset.sig = "";
+        host.innerHTML = L.side ? `<aside class="annot side has-thread" style="left:${L.left}px;width:${L.width}px" aria-label="Preview">${peekHtml(links[R.peek])}</aside>` : "";
+        return;
+      }
       if (R.focus && !inMargin) {
         host.dataset.sig = "";
         host.innerHTML = L.side ? `<aside class="annot side has-thread" style="left:${L.left}px;width:${L.width}px" aria-label="Conversation">${thread(st, byPara)}</aside>` : "";
@@ -810,7 +961,40 @@
       out.filter((m) => most > 0 && act(m) >= most * 0.6).sort((a, b) => act(b) - act(a)).slice(0, 3).forEach((m) => { m.community = true; });
       return out;
     }
-    let lastSt = null, lastByPara = null;
+    // Narrow screens (no margin): what the margin would show sits in a quiet row of chips under its paragraph.
+    function inlineRow(c, p, text) {
+      const ms = lastMoments.filter((m) => m.c === c && m.p === p), ls = links.filter((x) => x.chapter === c && x.paragraph === p);
+      if (!ms.length && !ls.length) return "";
+      return `<div class="inl">${ms.map((m) => {
+        const cm = m.cm || 0, hl = m.hl || 0;
+        const label = [m.community ? "Community highlight" : "", hl ? `${hl} ${hl === 1 ? "highlight" : "highlights"}` : "", cm ? `${cm} ${cm === 1 ? "comment" : "comments"}` : ""].filter(Boolean).join(", ");
+        return `<button type="button" class="ichip moment${m.community ? " community" : ""}" data-moment="${c}:${p}:${m.start}:${m.end}" aria-label="${label}">${m.community ? `<span class="ic-badge" aria-hidden="true">${LAUREL}Community highlight${LAUREL}</span>` : ""}${hl ? `<span class="mo-hl">${I.fire}${hl}</span>` : ""}${cm ? `<span class="mo-cm">${I.bubble}${cm}</span>` : ""}</button>`;
+      }).join("")}${ls.map((x) => {
+        const li = links.indexOf(x), icon = x.kind === "topic" ? I.hash : x.kind === "thread" ? I.bubble : I.book;
+        const text = x.kind === "topic" ? x.tag : x.kind === "thread" ? `${x.who} · ${x.title}` : x.title;
+        return `<a class="ichip rel${R.peek === li ? " on" : ""}" data-li="${li}" href="${x.href}">${icon}<span>${esc(text)}</span></a>`;
+      }).join("")}</div>`;
+    }
+    function peekHtml(x) {
+      const close = `<button type="button" class="x" data-peekclose aria-label="Close">×</button>`;
+      const go = (label) => `<a class="pk-go" href="${x.href}">${label}<span aria-hidden="true">→</span></a>`;
+      if (x.kind === "topic") return `<section class="mpeek pk-topic" aria-label="${esc(x.tag)}">${close}
+        <ol class="pk-list">${x.top.map((r) => `<li><a href="#/story/${r.id}"><span class="pk-t">${esc(r.title)}</span><span class="pk-w">${esc(r.who)}</span></a></li>`).join("")}</ol>
+        ${go(`All ${plural(x.n, "story", "stories")}`)}</section>`;
+      if (x.kind === "thread") {
+        const row = (m) => `<li class="cm"><span class="av" style="background:hsl(${m.hue} 32% 86%);color:hsl(${m.hue} 35% 26%)" aria-hidden="true">${esc(m.initials)}</span>
+          <div class="cmb"><div class="bub"><div class="who"><b>${esc(m.who)}</b>${m.role ? `<span class="role">${esc(m.role)}</span>` : ""}</div><p>${esc(m.body)}</p></div>
+          <div class="cm-meta"><span class="when">${m.when}</span>${m.example ? '<span class="example">Example</span>' : ""}</div></div></li>`;
+        return `<section class="mpeek pk-thread" aria-label="Conversation">${close}
+          <div class="thread"><ol class="cms">${row(x.root).replace("</div></div></li>", `</div>${x.replies.length ? `<ul class="replies">${x.replies.map(row).join("")}</ul>` : ""}</div></li>`)}</ol></div>
+          ${go("Open conversation")}</section>`;
+      }
+      return `<section class="mpeek pk-story" aria-label="${esc(x.title)}">${close}
+        <p class="pk-by">${esc(x.who)}${x.whoMore ? ` · ${esc(x.whoMore)}` : ""}</p>
+        <blockquote class="pk-q">${x.ctx.map((c) => (c.mark ? `<b>${esc(c.text)}</b>` : esc(c.text))).join(" ")}</blockquote>
+        ${go("Read story")}</section>`;
+    }
+    let lastSt = null, lastByPara = null, lastMoments = [];
     function draw() {
       hovKey = null;
       const st = stats(), popular = popularOf(st), byPara = new Map();
@@ -819,6 +1003,7 @@
       syncColorStyles();
       const focus = R.focus;
       const heat = heatOf(st), anyHeat = heat.length > 0, moments = momentsOf(heat);
+      lastMoments = moments;
       rd.className = `reader tool-${R.tool}${focus ? " has-focus" : ""}`;
       rd.style.setProperty("--hl-hover", `color-mix(in srgb,${colorOf(activeColor()).swatch} 22%,#fff)`);
       const paras = chapters.map((ch, c) => `<section>${chapters.length > 1 || ch.title ? `<div class="row"><h2 class="chap">${chapters.length > 1 ? `<em>${ROM[c] || c + 1}</em>` : ""}${esc(ch.title)}${chapters.length > 1 ? `<button type="button" class="chap-link" data-copylink="${c}" aria-label="Copy link to this section">${LINK_ICON}<span class="chap-done" aria-hidden="true">Copied</span></button>` : ""}</h2><div class="rail"></div></div>` : ""}
@@ -826,16 +1011,16 @@
           const k = keyOf(c, p), count = byPara.get(k)?.length || 0, isFocus = focus?.c === c && focus?.p === p;
           const focSeg = focus?.segs?.find((x) => x.c === c && x.p === p) || (isFocus ? spanFor(c, p, focus.span, st) : null);
           const inner = marked(text, st.filter((x) => x.c === c && x.p === p), heat.filter((x) => x.c === c && x.p === p), myColored(c, p, text.length), [], focSeg);
-          return `<div class="row${isFocus ? " focus" : ""}${k === mainKey ? " pullrow" : ""}" id="p-${c}-${p}"><div class="cell"><p data-k="${k}"${k === mainKey ? ' class="pull"' : ""}>${inner}${count > 0 && !R.wide ? `<button class="ibub" aria-label="${count} comments" data-open="${k}">${I.bubble} ${count}</button>` : ""}</p></div>
+          return `<div class="row${isFocus ? " focus" : ""}${k === mainKey ? " pullrow" : ""}" id="p-${c}-${p}"><div class="cell"><p data-k="${k}"${k === mainKey ? ' class="pull"' : ""}>${inner}</p>${inlineRow(c, p, text)}</div>
             <div class="rail">${moments.filter((m) => m.c === c && m.p === p).map((m) => {
               const cm = m.cm || 0, hl = m.hl || 0;
               const label = [m.community ? "Community highlight" : "", hl ? `${hl} ${hl === 1 ? "highlight" : "highlights"}` : "", cm ? `${cm} ${cm === 1 ? "comment" : "comments"}` : ""].filter(Boolean).join(", ");
               return `<button class="mbub moment${m.community ? " community" : ""}" data-moment="${c}:${p}:${m.start}:${m.end}" aria-label="${label}">${m.community ? `<span class="mo-badge" aria-hidden="true">${LAUREL}<b>Community highlight</b>${LAUREL}</span>` : ""}${hl ? `<span class="mo-hl">${I.fire}${hl}</span>` : ""}${cm ? `<span class="mo-cm">${I.bubble}${cm}</span>` : ""}</button>`;
             }).join("")}${links.filter((x) => x.chapter === c && x.paragraph === p).map((x) => {
-              const [a, b] = sentenceAt(text, x.start_offset), at = `data-at="${c}:${p}:${a}:${b}"`;
-              if (x.kind === "topic") return `<a class="rel rel-topic" ${at} href="${x.href}">${I.hash}<span class="rel-t">${esc(x.tag)}</span><span class="rel-n">${plural(x.n, "story", "stories")}</span></a>`;
-              if (x.kind === "thread") return `<a class="rel rel-thread" ${at} href="${x.href}"><span class="rel-q">${esc(x.body)}</span><span class="rel-s">${I.bubble}<span class="rel-who">${esc(x.who)}</span><span class="rel-on">${esc(x.title)}</span></span></a>`;
-              return `<a class="rel rel-story" ${at} href="${x.href}"><span class="rel-q">${esc(x.quote)}</span><span class="rel-s">${I.book}<span class="rel-on">${esc(x.title)}</span></span></a>`;
+              const li = links.indexOf(x), [a, b] = sentenceAt(text, x.start_offset), at = `data-at="${c}:${p}:${a}:${b}" data-li="${li}"${R.peek === li ? ' aria-expanded="true"' : ""}`;
+              if (x.kind === "topic") return `<a class="rel rel-topic${R.peek === li ? " on" : ""}" ${at} href="${x.href}">${I.hash}<span class="rel-t">${esc(x.tag)}</span><span class="rel-n">${plural(x.n, "story", "stories")}</span></a>`;
+              if (x.kind === "thread") return `<a class="rel rel-thread${R.peek === li ? " on" : ""}" ${at} href="${x.href}"><span class="rel-q">${esc(x.body)}</span><span class="rel-s">${I.bubble}<span class="rel-who">${esc(x.who)}</span><span class="rel-on">${esc(x.title)}</span></span></a>`;
+              return `<a class="rel rel-story${R.peek === li ? " on" : ""}" ${at} href="${x.href}"><span class="rel-q">${esc(x.quote)}</span><span class="rel-s">${I.book}<span class="rel-on">${esc(x.title)}</span></span></a>`;
             }).join("")}</div></div>`;
         }).join("")}</section>`).join("");
       const top3 = [...st].filter((x) => x.n >= 2).sort((a, b) => b.n - a.n).slice(0, 3);
@@ -844,7 +1029,7 @@
       const wname = by.primary;
       const keepHost = $(".annot-host", rd);
       rd.innerHTML = `
-        <div class="rtext"><svg class="heatfield" aria-hidden="true"></svg><div class="mthread-host"></div><span class="hf-read" aria-hidden="true"></span><span class="hf-pos" aria-hidden="true"></span>${paras}</div>
+        <div class="rtext"><svg class="heatfield" aria-hidden="true"></svg><div class="mthread-host"></div><div class="mpeek-host">${R.peek != null && links[R.peek] && marginThreads() ? peekHtml(links[R.peek]) : ""}</div><span class="hf-read" aria-hidden="true"></span><span class="hf-pos" aria-hidden="true"></span>${paras}</div>
         <div class="annot-host"></div>
         <div class="sheet-host"></div>
         <div class="endmark" aria-hidden="true"><span></span></div>
@@ -864,6 +1049,7 @@
       // Show/hide highlights lives in the byline row, so it can appear without moving the story.
       panel(st, byPara);
       // Narrow screens: the thread opens in a bottom sheet instead of the side panel.
+      if (!focus && R.peek != null && !R.side && !marginThreads() && links[R.peek]) $(".sheet-host", rd).innerHTML = `<div class="scrim" data-peekclose></div><div class="sheet" role="dialog" aria-modal="false" aria-label="Preview"><div class="grab" data-peekclose><span></span></div><div class="sheet-body">${peekHtml(links[R.peek])}</div></div>`;
       if (focus && !R.side) $(".sheet-host", rd).innerHTML = `<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="false" aria-label="Conversation"><div class="grab" data-close><span></span></div><div class="sheet-body">${thread(st, byPara)}</div></div>`;
       document.body.classList.toggle("annot-dock", !R.rail);
       drawStoc();
@@ -896,7 +1082,7 @@
       }
       const max = Math.max(...field) || 1;
       // the rail sits just right of the text, before the comment counts (and inside the screen edge on phones)
-      const W = 12, C = W / 2, HALF = 5, gap = Math.max(C + 2, Math.min(24, document.documentElement.clientWidth - col.right - C - 4));
+      const W = 16, C = W / 2, HALF = 7, gap = Math.max(C + 2, Math.min(24, document.documentElement.clientWidth - col.right - C - 4));
       // width tapers smoothly to nothing (no cut-off), so the tips are fine points
       const hw = (i) => { const v = Math.max(0, field[i] / max - 0.02) / 0.98; return HALF * Math.pow(v * v * (3 - 2 * v), 0.7); };
       const pts = Array.from({ length: N }, (_, i) => [hw(i), Math.min(H, i * STEP)]);
@@ -932,7 +1118,7 @@
         b.style.transform = `translateY(${Math.round(mid - (r.top + r.height / 2))}px)`;
       });
       queueMicrotask(placeThread);
-      let lastBottom = -Infinity;
+      let lastBottom = columnBottom() + 10;
       items.map((b) => [b, b.getBoundingClientRect()]).sort((x, y) => x[1].top - y[1].top).forEach(([b, r]) => {
         const badge = b.querySelector(".mo-badge")?.offsetHeight || 0, push = lastBottom + 4 + (badge ? badge + 4 : 0) - r.top;
         if (push > 0) { b.style.transform = `translateY(${(parseFloat(b.style.transform.slice(11)) || 0) + push}px)`; lastBottom = r.bottom + push; } else lastBottom = r.bottom;
@@ -942,7 +1128,7 @@
       const t = $(".mthread", rd), box = $(".rtext", rd);
       $$(".rtext .rail .under-thread", rd).forEach((b) => b.classList.remove("under-thread"));
       $$(".rtext .rail .moment.on", rd).forEach((b) => b.classList.remove("on"));
-      if (!t || !box || !R.focus) return;
+      if (!t || !box || !R.focus) { placePeek(); return; }
       const bx = box.getBoundingClientRect(), f = R.focus, span = f.span || spanFor(f.c, f.p, null);
       const pills = $$(".rtext .rail .moment", rd), mine = pills.find((b) => { const [c, p, a] = b.dataset.moment.split(":").map(Number); return c === f.c && p === f.p && span && a === span.start; })
         || pills.find((b) => b.dataset.moment.startsWith(`${f.c}:${f.p}:`));
@@ -955,6 +1141,16 @@
       if (mine) mine.classList.add("on");
       const tr = t.getBoundingClientRect();
       $$(".rtext .rail .moment, .rtext .rail .rel", rd).forEach((b) => { if (b === mine) return; const r = b.getBoundingClientRect(); if (r.bottom > tr.top - 6 && r.top < tr.bottom + 6) b.classList.add("under-thread"); });
+      placePeek();
+    }
+    function placePeek() {
+      const pk = $(".mpeek", rd), box = $(".rtext", rd), rel = R.peek != null ? $(`.rtext .rail .rel[data-li="${R.peek}"]`, rd) : null;
+      if (!pk || !box || !rel) return;
+      const bx = box.getBoundingClientRect(), r = rel.getBoundingClientRect();
+      const width = Math.max(250, Math.min(320, innerWidth - r.left - 84));
+      Object.assign(pk.style, { left: `${r.left - bx.left}px`, top: `${r.bottom + 8 - bx.top}px`, width: `${width}px` });
+      const pr = pk.getBoundingClientRect();
+      $$(".rtext .rail .moment, .rtext .rail .rel", rd).forEach((b) => { if (b === rel) return; const q = b.getBoundingClientRect(); if (q.bottom > pr.top - 6 && q.top < pr.bottom + 6) b.classList.add("under-thread"); });
     }
     // Where you are: a small dot rides the rail at the reading line (40% down the screen), and the hairline above it
     // darkens a little to show how far you've read.
@@ -1013,10 +1209,10 @@
     // Clicking anywhere outside an open thread closes it. That click only closes: it doesn't also highlight a sentence.
     let dismissing = false;
     listen(document, "pointerdown", (e) => {
-      if (!R.focus || e.button > 0) return;
-      if (e.target.closest(".mthread, .thread, .sheet, .annot, [data-moment], [data-open], .proto-flag")) return;
+      if ((!R.focus && R.peek == null) || e.button > 0) return;
+      if (e.target.closest(".mthread, .mpeek, .thread, .sheet, .annot, [data-moment], [data-open], .rel, .ctoc, .proto-flag")) return;
       dismissing = true;
-      R.focus = null; draw();
+      R.focus = null; R.peek = null; draw();
     }, true);
     // the closing click ends when the button comes up (its click, if the browser still sends one, is swallowed first)
     listen(document, "pointerup", () => { if (dismissing) setTimeout(() => { dismissing = false; }, 0); }, true);
@@ -1117,6 +1313,9 @@
       if (swc) { R.newSwatch = swc.dataset.swatch; $$("[data-swatch]", rd).forEach((b) => b.setAttribute("aria-pressed", String(b === swc))); return; }
       if (t.closest("[data-canceladd]")) { R.adding = false; draw(); return; }
       if (t.closest("[data-close]")) { R.focus = null; draw(); return; }
+      if (t.closest("[data-peekclose]")) { R.peek = null; draw(); return; }
+      const rl = t.closest(".rel[data-li]");
+      if (rl && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); e.stopPropagation(); const i = Number(rl.dataset.li); R.peek = R.peek === i ? null : i; R.focus = null; draw(); return; }
       const mo = t.closest("[data-moment]");
       if (mo) { e.stopPropagation(); const [c, p, a, b] = mo.dataset.moment.split(":").map(Number); openThread(c, p, { start: a, end: b }); return; }
       const open = t.closest("[data-open]");
@@ -1166,6 +1365,7 @@
       if (R.renaming) { R.renaming = null; panel(lastSt, lastByPara); }
       else if (R.adding) { R.adding = false; panel(lastSt, lastByPara); }
       else if (R.pal) { R.pal = false; panel(lastSt, lastByPara); }
+      else if (R.peek != null) { R.peek = null; draw(); }
       else if (R.focus) { R.focus = null; draw(); }
       else if (R.tool === "cm") { R.tool = "hl"; draw(); }
     });

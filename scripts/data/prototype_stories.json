@@ -6,11 +6,12 @@
    "seed_author": {
     "key": "alex",
     "name": "Alex",
-    "description": "Product manager",
+    "description": "Ex-product in adtech",
     "affiliation": null,
     "bio": null,
     "example": false,
-    "photo": "img/alex.jpg"
+    "photo": "img/alex.jpg",
+    "school": "Cal '22"
    },
    "title": "How many rats are in NYC?",
    "dek": "How I think a strong PM answers outlandish interview questions.",
