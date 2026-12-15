@@ -10,6 +10,10 @@
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
   const ROM = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+  // An untitled first section before titled ones is an opening: no heading, not in the contents, and numbering
+  // starts at I with the first titled section.
+  const hasOpening = (chs) => chs.length > 1 && !chs[0].title.trim() && chs.slice(1).some((x) => x.title.trim());
+  const secNum = (chs, c) => { const o = hasOpening(chs) ? 1 : 0; return c < o ? "" : ROM[c - o] || c - o + 1; };
   const newId = (p) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const fmtDate = (iso, withYear = false) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", ...(withYear ? { year: "numeric" } : {}) });
   const wordCount = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
@@ -322,7 +326,7 @@
     else if (a === "collections" && b === "passages") Passages();
     else if (a === "collections" && b) CollectionPage(b);
     else if (a === "collections") CollectionsIndex();
-    else if (a === "writer" && b) WriterPage(decodeURIComponent(b));
+    else if (a === "writer" && b) WriterPage(decodeURIComponent(b), q);
     else NotFound();
     renderNav(active);
     if (!q.open && !q.section) window.scrollTo(0, 0);
@@ -468,6 +472,8 @@
   // ---------------------------------------------------------------------------------------------------------------
   // Story page and reader (src/components/reader/StoryPage.tsx, StoryReader.tsx)
   const SHARE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></svg>';
+  const CHECK_SM = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  const COLL_ICON = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="9" width="16" height="11" rx="2"/><path d="M6.5 6h11M9 3h6"/></svg>';
   const HL_ICON = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>';
   const CM_ICON = '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
   const SH = {
@@ -502,6 +508,8 @@
     const writerHref = s.seed_author_key ? `#/writer/${encodeURIComponent(s.seed_author_key)}` : null;
     const related = s.moment ? allStories().filter((r) => r.id !== s.id && r.moment === s.moment && highlightText(r)).map((r) => ({ id: r.id, title: r.title, who: byline(r).primary, quote: highlightText(r) })) : [];
     const more = s.seed_author_key ? allStories().filter((r) => r.id !== s.id && r.seed_author_key === s.seed_author_key) : [];
+    const wTopics = writerTopics([s, ...more], 4);
+    const offers = s.author_services || [];
     const inColls = collections().filter((c) => (c.published || c.mine) && c.entries.some((e) => e.id === s.id));
     const words = wordsIn(s.chapters);
     // The byline reads like a post's header: avatar, name, then what they do and when it went up.
@@ -515,9 +523,9 @@
         <div class="topbar">${mine ? backLink("#/me", "Profile") : backLink("#/", "Explore")}</div>
         ${mine ? `<div class="proto-owner"><span>Published ${fmtDate(s.created_at, true)} · ${esc({ description: "Description only", named: "Named", anonymous: "Anonymous" }[s.visibility])}</span><span class="fill"></span><a class="btn line sm" href="#/write?edit=${s.id}">Edit</a><button type="button" class="link" data-unpublish>Unpublish</button></div>` : ""}
         ${s.banner ? `<figure class="sbanner"><img src="${esc(s.banner)}" alt=""></figure>` : ""}
-        ${s.tags.length ? `<nav class="stags" aria-label="Topics">${s.tags.map((t) => `<a href="${href("/", { tag: t })}"><span aria-hidden="true">#</span>${esc(t)}</a>`).join("")}</nav>` : ""}
         <h1 class="st">${esc(s.title)}</h1>
         <p class="dek">${esc(s.dek)}</p>
+        ${s.tags.length || inColls.length ? `<div class="stagrow">${s.tags.length ? `<nav class="stags" aria-label="Topics">${s.tags.map((t) => `<a href="${href("/", { tag: t })}"><span aria-hidden="true">#</span>${esc(t)}</a>`).join("")}</nav>` : ""}${inColls.map((c) => { const i = c.entries.findIndex((e) => e.id === s.id); return `<a class="scoll" href="#/collections/${c.id}" aria-label="Collection: ${esc(c.title)}, story ${i + 1} of ${c.entries.length}">${COLL_ICON}<span class="scoll-t">${esc(c.title)}</span><span class="scoll-n">${i + 1}/${c.entries.length}</span></a>`; }).join("")}</div>` : ""}
         <div class="sact">
           <span class="sact-n" role="img" aria-label="${plural(act.highlights, "highlight")}">${HL_ICON}${act.highlights ? `<span>${act.highlights.toLocaleString()}</span>` : ""}</span>
           <span class="sact-n" role="img" aria-label="${plural(act.comments, "comment")}">${CM_ICON}${act.comments ? `<span>${act.comments.toLocaleString()}</span>` : ""}</span>
@@ -525,20 +533,22 @@
           <time class="sact-t" datetime="${s.created_at}">${postedAt(s.created_at)}</time>
         </div>
         <div class="postmeta">${writerHref ? `<a href="${writerHref}" class="byline sbyline">${bylineHtml}</a>` : `<div class="byline sbyline">${bylineHtml}</div>`}</div>
-        ${inColls.length ? `<p class="incoll">In the ${inColls.length === 1 ? "collection" : "collections"} ${inColls.map((c) => `<a href="#/collections/${c.id}">${esc(c.title)}</a>`).join(", ")}</p>` : ""}
-        ${s.chapters.length > 1 && s.chapters.some((c) => c.title.trim()) ? `<nav class="toc" aria-label="Contents"><ol>${s.chapters.map((ch, c) => `<li><a href="#" data-goto="${c}"><span>${ROM[c] || c + 1}</span>${esc(ch.title || `Part ${c + 1}`)}</a></li>`).join("")}</ol></nav>` : ""}
+        ${s.chapters.length > 1 && s.chapters.some((c) => c.title.trim()) ? `<nav class="toc" aria-label="Contents"><ol>${s.chapters.map((ch, c) => (hasOpening(s.chapters) && c === 0 ? "" : `<li><a href="#" data-goto="${c}"><span>${secNum(s.chapters, c)}</span>${esc(ch.title || `Part ${c + 1}`)}</a></li>`)).join("")}</ol></nav>` : ""}
       </header>
       <aside class="ctoc" aria-label="About this story"><div class="ctoc-in">
         <div class="wcard">
           ${writerHref ? `<a class="wc-who" href="${writerHref}">` : `<div class="wc-who">`}${personAv(by.primary, "sav", anon, by.photo)}<span class="wc-id"><b>${esc(by.primary)}${s.author_school ? `<span class="wc-school">${esc(s.author_school)}</span>` : ""}${by.example ? '<span class="example">Example</span>' : ""}</b>${by.secondary ? `<span class="wc-m">${esc(by.secondary)}</span>` : ""}</span>${writerHref ? "</a>" : "</div>"}
           ${s.author_bio ? `<p class="wc-bio">${esc(s.author_bio)}</p>` : ""}
-          ${writerHref && more.length ? `<a class="wc-more" href="${writerHref}">${plural(more.length + 1, "story", "stories")}<span aria-hidden="true">→</span></a>` : ""}
+          <dl class="wc-dl">
+            ${wTopics.length ? `<dt>Topics</dt><dd class="wc-topics">${wTopics.map((x) => `<a class="${x.cls}" href="${href("/", { tag: x.t })}" aria-label="${esc(x.t)}, ${plural(x.n, "story", "stories")}">${esc(x.t)}</a>`).join("")}</dd>` : ""}
+            ${offers.length ? `<dt>Offerings</dt><dd class="wc-services">${writerHref ? `<a href="${writerHref}?tab=offerings">${offers.map(esc).join(", ")}</a>` : offers.map(esc).join(", ")}</dd>` : ""}
+          </dl>
         </div>
         <button type="button" class="ctoc-cur" data-ctoc aria-expanded="false"></button>
         <div class="ctoc-panel">
           <label class="sbox">${I.search}<input type="search" name="q" placeholder="Search" aria-label="Search" autocomplete="off" data-ssearch></label>
           <div class="sres" hidden></div>
-          ${s.chapters.length > 1 && s.chapters.some((c) => c.title.trim()) ? `<ol class="ctoc-list">${s.chapters.map((ch, c) => `<li><a href="#" data-goto="${c}"><span>${ROM[c] || c + 1}</span>${esc(ch.title || `Part ${c + 1}`)}</a></li>`).join("")}</ol>` : ""}
+          ${s.chapters.length > 1 && s.chapters.some((c) => c.title.trim()) ? `<ol class="ctoc-list">${s.chapters.map((ch, c) => (hasOpening(s.chapters) && c === 0 ? "" : `<li><a href="#" data-goto="${c}"><span>${secNum(s.chapters, c)}</span>${esc(ch.title || `Part ${c + 1}`)}</a></li>`)).join("")}</ol>` : ""}
         </div>
       </div></aside>
       <div class="reader" id="rd"></div>
@@ -589,7 +599,7 @@
     // Before reading starts: the writer's card, search, then the contents, level with the top of the story.
     // Once you're in, it folds into one line pinned at the top of the margin (the current section); that line
     // drops down search and the contents.
-    const ctoc = $(".ctoc-in", app), ROMS = (c) => ROM[c] || c + 1, named = s.chapters.length > 1 && s.chapters.some((c) => c.title.trim());
+    const ctoc = $(".ctoc-in", app), ROMS = (c) => secNum(s.chapters, c), named = s.chapters.length > 1 && s.chapters.some((c) => c.title.trim());
     const CHEV = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
     let tocState = "", tocOpen = false, tocH = 0, tocMt = 0;
     // where the full column ends on the page (in viewport coordinates), folded or not
@@ -615,8 +625,8 @@
       ctoc.classList.toggle("open", started && tocOpen);
       const bar = $(".ctoc-cur", ctoc);
       bar.setAttribute("aria-expanded", String(tocOpen));
-      bar.innerHTML = named ? `<span>${ROMS(cur)}</span><b>${esc(s.chapters[cur].title || `Part ${cur + 1}`)}</b>${CHEV}` : `${I.search}<b>Search</b>${CHEV}`;
-      $$(".ctoc-list li", ctoc).forEach((li, c) => { if (started && c === cur) li.setAttribute("aria-current", "true"); else li.removeAttribute("aria-current"); });
+      bar.innerHTML = named && ROMS(cur) !== "" ? `<span>${ROMS(cur)}</span><b>${esc(s.chapters[cur].title || `Part ${cur + 1}`)}</b>${CHEV}` : `${I.search}<b>Search</b>${CHEV}`;
+      $$(".ctoc-list li", ctoc).forEach((li) => { if (started && Number(li.querySelector("[data-goto]")?.dataset.goto) === cur) li.setAttribute("aria-current", "true"); else li.removeAttribute("aria-current"); });
       if (started && tocOpen) setTimeout(() => $("[data-ssearch]", ctoc)?.focus({ preventScroll: true }), 0);
     }
     // Search: sentences in this story first, then the writer's other stories
@@ -693,7 +703,7 @@
       if (x.kind === "topic") {
         const act = activity(), score = (r) => (act.get(r.id)?.highlights || 0) + 2 * (act.get(r.id)?.comments || 0);
         const pool = allStories().filter((r) => r.id !== s.id && r.tags.includes(x.tag));
-        return { ...x, href: href("/", { tag: x.tag }), n: pool.length, top: [...pool].sort((a, b) => score(b) - score(a)).slice(0, 8).map((r) => ({ id: r.id, title: r.title, who: byline(r).primary, banner: r.banner || null, tone: toneOf(r.id), mins: readMinutes(r) })) };
+        return { ...x, href: href("/", { tag: x.tag }), n: pool.length, top: [...pool].sort((a, b) => score(b) - score(a)).slice(0, 8).map((r) => ({ id: r.id, title: r.title, who: byline(r).primary, role: byline(r).secondary || null, banner: r.banner || null, tone: toneOf(r.id), mins: readMinutes(r) })) };
       }
       if (!to) return null;
       if (x.kind === "thread") {
@@ -838,7 +848,9 @@
       if (!p) return { rail: false, side: false };
       const left = p.getBoundingClientRect().right + (R.wide ? 56 + 76 : 48);
       const room = window.innerWidth - left - 20;
-      return { rail: window.innerWidth - 16 - 52 >= left - 24, side: room >= 250, left: Math.round(left), width: Math.round(Math.min(room, 340)) };
+      // with the margin showing, the edge dock also has to clear the margin's widest item (else it sits at the bottom)
+      const need = marginThreads() ? p.getBoundingClientRect().right + 40 + 236 : left - 24;
+      return { rail: window.innerWidth - 16 - 52 >= need, side: room >= 250, left: Math.round(left), width: Math.round(Math.min(room, 340)) };
     }
     // a laurel branch for the Community highlight badge (the right one is mirrored in CSS)
     const LAUREL = '<svg class="laurel" viewBox="0 0 10 18" aria-hidden="true"><path d="M7.8 17.2C4.6 14.6 3.6 9.6 4.8 3" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="2.6" cy="6" rx="1.05" ry="2.3" transform="rotate(-28 2.6 6)"/><ellipse cx="2.6" cy="10.6" rx="1.05" ry="2.3" transform="rotate(-48 2.6 10.6)"/><ellipse cx="4" cy="14.6" rx="1.05" ry="2.3" transform="rotate(-66 4 14.6)"/><ellipse cx="4.9" cy="2.4" rx="1.05" ry="2.3" transform="rotate(8 4.9 2.4)"/></g></svg>';
@@ -985,14 +997,15 @@
       }).join("")}${ls.map((x) => {
         const li = links.indexOf(x), icon = x.kind === "topic" ? I.hash : x.kind === "thread" ? I.bubble : I.book;
         const text = x.kind === "topic" ? x.tag : x.kind === "thread" ? `${x.who} · ${x.title}` : x.title;
-        return `<a class="ichip rel${R.peek === li ? " on" : ""}" data-li="${li}" href="${x.href}">${icon}<span>${esc(text)}</span></a>`;
+        const [sa, sb] = sentenceAt(chapters[c].paragraphs[p], x.start_offset);
+        return `<a class="ichip rel${R.peek === li ? " on" : ""}" data-li="${li}" data-at="${c}:${p}:${sa}:${sb}" href="${x.href}">${icon}<span>${esc(text)}</span></a>`;
       }).join("")}</div>`;
     }
     function peekHtml(x) {
       const close = `<button type="button" class="x" data-peekclose aria-label="Close">×</button>`;
       const go = (label) => `<a class="pk-go" href="${x.href}">${label}<span aria-hidden="true">→</span></a>`;
       if (x.kind === "topic") return `<section class="mpeek pk-topic" aria-label="${esc(x.tag)}">${close}
-        <ol class="pk-swipe" data-swipe>${x.top.map((r) => `<li><a class="pk-card" href="#/story/${r.id}"><span class="pk-cv ${r.banner ? "has-img" : r.tone}"${r.banner ? ` style="background-image:url('${esc(r.banner)}')"` : ""}></span><span class="pk-t">${esc(r.title)}</span><span class="pk-w">${esc(r.who)}</span></a></li>`).join("")}</ol>
+        <ol class="pk-swipe" data-swipe>${x.top.map((r) => `<li><a class="pk-card" href="#/story/${r.id}"><span class="pk-cv ${r.banner ? "has-img" : r.tone}"${r.banner ? ` style="background-image:url('${esc(r.banner)}')"` : ""}></span><span class="pk-t">${esc(r.title)}</span><span class="pk-w"><b>${esc(r.who)}</b>${r.role ? ` · ${esc(r.role)}` : ""}</span></a></li>`).join("")}</ol>
         <div class="pk-foot">${go(`All ${plural(x.n, "story", "stories")}`)}<span class="pk-nav"><button type="button" data-swipe-by="-1" aria-label="Previous">${I.chevL}</button><button type="button" data-swipe-by="1" aria-label="Next">${I.chevR}</button></span></div></section>`;
       if (x.kind === "thread") {
         const row = (m) => `<li class="cm"><span class="av" style="background:hsl(${m.hue} 32% 86%);color:hsl(${m.hue} 35% 26%)" aria-hidden="true">${esc(m.initials)}</span>
@@ -1019,7 +1032,7 @@
       lastMoments = moments;
       rd.className = `reader tool-${R.tool}${focus ? " has-focus" : ""}`;
       rd.style.setProperty("--hl-hover", `color-mix(in srgb,${colorOf(activeColor()).swatch} 22%,#fff)`);
-      const paras = chapters.map((ch, c) => `<section>${chapters.length > 1 || ch.title ? `<div class="row"><h2 class="chap">${chapters.length > 1 ? `<em>${ROM[c] || c + 1}</em>` : ""}${esc(ch.title)}${chapters.length > 1 ? `<button type="button" class="chap-link" data-copylink="${c}" aria-label="Copy link to this section">${LINK_ICON}<span class="chap-done" aria-hidden="true">Copied</span></button>` : ""}</h2><div class="rail"></div></div>` : ""}
+      const paras = chapters.map((ch, c) => `<section${hasOpening(chapters) && c === 0 ? ' class="opening"' : ""}>${(chapters.length > 1 || ch.title) && !(hasOpening(chapters) && c === 0) ? `<div class="row"><h2 class="chap">${chapters.length > 1 ? `<em>${secNum(chapters, c)}</em>` : ""}${esc(ch.title)}${chapters.length > 1 ? `<button type="button" class="chap-link" data-copylink="${c}" aria-label="Copy link to this section">${LINK_ICON}<span class="chap-done" aria-hidden="true">Copied</span></button>` : ""}</h2><div class="rail"></div></div>` : ""}
         ${ch.paragraphs.map((text, p) => {
           const k = keyOf(c, p), count = byPara.get(k)?.length || 0, isFocus = focus?.c === c && focus?.p === p;
           // an open connection preview marks the sentence it belongs to, like a conversation does
@@ -1065,7 +1078,7 @@
       panel(st, byPara);
       // Narrow screens: the thread opens in a bottom sheet instead of the side panel.
       if (!focus && R.peek != null && !R.side && !marginThreads() && links[R.peek]) $(".sheet-host", rd).innerHTML = `<div class="scrim" data-peekclose></div><div class="sheet" role="dialog" aria-modal="false" aria-label="Preview"><div class="grab" data-peekclose><span></span></div><div class="sheet-body">${peekHtml(links[R.peek])}</div></div>`;
-      if (focus && !R.side) $(".sheet-host", rd).innerHTML = `<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="false" aria-label="Conversation"><div class="grab" data-close><span></span></div><div class="sheet-body">${thread(st, byPara)}</div></div>`;
+      if (focus && !R.side && !marginThreads()) $(".sheet-host", rd).innerHTML = `<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="false" aria-label="Conversation"><div class="grab" data-close><span></span></div><div class="sheet-body">${thread(st, byPara)}</div></div>`;
       document.body.classList.toggle("annot-dock", !R.rail);
       drawStoc();
       paintHeat();
@@ -1081,7 +1094,7 @@
       const sv = $(".heatfield", rd), box = $(".rtext", rd);
       if (!sv || !box) return;
       const spans = $$(".rtext .heat", rd), ps = $$(".rtext p[data-k]", rd);
-      if (!spans.length || !ps.length) { sv.style.display = "none"; placeRail(); placeThread(); return; }
+      if (!spans.length || !ps.length) { sv.style.display = "none"; railAt = null; $$(".hf-pos, .hf-read", rd).forEach((x) => { x.style.cssText = "opacity:0"; }); placeRail(); placeThread(); tieNear(); return; }
       const bx = box.getBoundingClientRect(), col = ps[0].getBoundingClientRect();
       const lh = parseFloat(getComputedStyle(ps[0]).lineHeight) || 30;
       // a short quiet lead-in above the first paragraph, so a hot opening grows out of the resting line instead of starting at full width
@@ -1154,7 +1167,7 @@
       const anchor = mine ? mine.getBoundingClientRect() : null;
       const x = anchor ? anchor.left : (pr ? pr.right + 56 : bx.right + 56);
       const top = anchor ? anchor.bottom + 8 : ($(".rtext .foc", rd)?.getBoundingClientRect().top ?? pr?.top ?? bx.top);
-      const width = Math.max(240, Math.min(340, innerWidth - x - 84));
+      const width = Math.max(240, Math.min(340, innerWidth - x - (R.rail ? 84 : 40)));
       Object.assign(t.style, { left: `${x - bx.left}px`, top: `${top - bx.top}px`, width: `${width}px` });
       if (mine) mine.classList.add("on");
       const tr = t.getBoundingClientRect();
@@ -1165,7 +1178,7 @@
       const pk = $(".mpeek", rd), box = $(".rtext", rd), rel = R.peek != null ? $(`.rtext .rail .rel[data-li="${R.peek}"]`, rd) : null;
       if (!pk || !box || !rel) return;
       const bx = box.getBoundingClientRect(), r = rel.getBoundingClientRect();
-      const width = Math.max(250, Math.min(R.peek != null && links[R.peek]?.kind === "topic" ? 384 : 320, innerWidth - r.left - 84));
+      const width = Math.max(224, Math.min(R.peek != null && links[R.peek]?.kind === "topic" ? 384 : 320, innerWidth - r.left - (R.rail ? 100 : 40)));
       Object.assign(pk.style, { left: `${r.left - bx.left}px`, top: `${r.bottom + 8 - bx.top}px`, width: `${width}px` });
       const pr = pk.getBoundingClientRect();
       $$(".rtext .rail .moment, .rtext .rail .rel", rd).forEach((b) => { if (b === rel) return; const q = b.getBoundingClientRect(); if (q.bottom > pr.top - 6 && q.top < pr.bottom + 6) b.classList.add("under-thread"); });
@@ -1180,6 +1193,33 @@
       const on = y > 0 && y < railAt.H;
       dot.style.cssText = `left:${railAt.x}px;top:${railAt.y0 + y}px;opacity:${on ? 1 : 0}`;
       line.style.cssText = `left:${railAt.x}px;top:${railAt.y0}px;height:${y}px`;
+      tieNear();
+    }
+    // As a discussed passage (or one with a connection) passes the reading line, a faint dotted underline ties it to
+    // its item in the margin (or its chip under the paragraph), which gets the same underline.
+    let tied = "";
+    function tieNear() {
+      const readY = innerHeight * 0.4, quiet = R.focus || R.peek != null;
+      let best = null;
+      if (!quiet) $$(".rtext [data-moment], .rtext .rel[data-at]", rd).forEach((el) => {
+        if (!el.offsetParent || (el.dataset.moment && !el.querySelector(".mo-cm"))) return;
+        const [c, p, a, b] = (el.dataset.moment || el.dataset.at).split(":").map(Number), para = $(`#p-${c}-${p} p[data-k]`, rd), text = chapters[c]?.paragraphs[p];
+        if (!para || text == null) return;
+        const sis = sentences(text).map(([x], i) => (x >= a && x < b ? i : -1)).filter((i) => i >= 0);
+        const spans = sis.flatMap((si) => $$(`.s[data-si="${si}"]`, para)), rects = spans.flatMap((x) => [...x.getClientRects()]);
+        if (!rects.length) return;
+        const top = Math.min(...rects.map((r) => r.top)), bot = Math.max(...rects.map((r) => r.bottom));
+        if (readY < top - 24 || readY > bot + 24) return;
+        const d = Math.abs((top + bot) / 2 - readY);
+        if (!best || d < best.d) best = { d, el, spans, key: `${c}:${p}:${sis.join(",")}` };
+      });
+      const key = best ? best.key + (best.el.dataset.moment || best.el.dataset.at) : "";
+      if (key === tied && (!best || best.el.classList.contains("tie"))) return; // a redraw drops the classes
+      tied = key;
+      const keep = new Set(best ? [...best.spans, best.el] : []);
+      // the old one fades out the way the new one fades in
+      $$(".rtext .tie", rd).forEach((x) => { if (keep.has(x)) return; x.classList.remove("tie"); x.classList.add("untie"); setTimeout(() => x.classList.remove("untie"), 500); });
+      keep.forEach((x) => { x.classList.remove("untie"); x.classList.add("tie"); });
     }
     { let raf = 0; listen(window, "scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(trackScroll); }, { passive: true }); }
     { let raf = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(paintHeat); }); ro.observe(rd); cleanups.push(() => ro.disconnect()); }
@@ -1929,22 +1969,74 @@
       ${!list.length ? '<p class="note">Nothing yet.</p>' : ""}</div></main>`;
   }
 
-  // A writer's page (src/components/WriterPage.tsx), laid out like a social profile: who they are, a few counts, their stories.
-  function WriterPage(key) {
+  // A writer's page: who they are and what they write about (topics shaded by how often), then tabs for their
+  // stories, the pictures on them, and what they offer. No follower-style counts.
+  const shadeOf = (n, max) => `wt-${Math.max(1, Math.round((n / (max || 1)) * 3))}`;
+  function writerTopics(stories, limit) {
+    const tally = new Map();
+    stories.forEach((r) => r.tags.forEach((t) => tally.set(t, (tally.get(t) || 0) + 1)));
+    const list = [...tally].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, limit);
+    return list.map(([t, n]) => ({ t, n, cls: shadeOf(n, list[0]?.[1]) }));
+  }
+  function WriterPage(key, q = {}) {
     const stories = allStories().filter((s) => s.seed_author_key === key);
     if (!stories.length) return NotFound();
     const head = stories[0], act = activity();
     const name = head.author_name || head.author_description;
     const meta = [head.author_name ? head.author_description : null, head.author_affiliation].filter(Boolean).join(" · ");
-    const sum = (k) => stories.reduce((n, s) => n + (act.get(s.id)?.[k] || 0), 0);
-    const stat = (n, one, many) => (n ? `<span><b>${n.toLocaleString()}</b> ${n === 1 ? one : many}</span>` : "");
+    const topics = writerTopics(stories, 6);
+    const visuals = stories.filter((s) => s.banner);
+    const offerings = head.author_offerings || [];
+    const tabs = [["stories", "Stories"], visuals.length ? ["visuals", "Visuals"] : null, offerings.length ? ["offerings", "Offerings"] : null].filter(Boolean);
+    const tab = tabs.some(([k]) => k === q.tab) ? q.tab : "stories";
+    const reqKey = (i) => `${key}:${i}`;
+    S.requests = S.requests || [];
+    const body = tab === "visuals"
+      ? `<div class="wp-vis">${visuals.map((s) => `<a href="#/story/${s.id}"><img src="${esc(s.banner)}" alt="" loading="lazy"><span>${esc(s.title)}</span></a>`).join("")}</div>`
+      : tab === "offerings"
+      ? `<div class="wp-offers">${offerings.map((o, i) => {
+          const asked = S.requests.includes(reqKey(i));
+          const mentor = /mentor/i.test(o.name), done = mentor ? "Applied" : "Requested";
+          const themes = (o.reviews || []).map((t) => (typeof t === "string" ? { theme: t } : t));
+          return `<article class="svc">
+            <header class="svc-head">
+              <div><h3>${esc(o.name)}</h3><p class="svc-line"><span class="svc-field">${esc(o.area)}</span><span>${esc(o.format)}</span></p></div>
+              <p class="svc-price">${esc(o.price || "")}</p>
+            </header>
+            <p class="svc-for">For ${esc(/^[A-Z][a-z]/.test(o.for) ? o.for.charAt(0).toLowerCase() + o.for.slice(1) : o.for)}</p>
+            ${(() => {
+              const panes = [
+                (o.best || []).length ? ["Best for", `<ul class="svc-best">${o.best.map((b) => `<li>${CHECK_SM}<span>${esc(b)}</span></li>`).join("")}</ul>`] : null,
+                themes.length ? ["Reviews", `<ul class="svc-themes">${themes.map((t) => `<li${t.good === false ? "" : ' class="good"'}>${esc(t.theme)}</li>`).join("")}</ul>`] : null,
+              ].filter(Boolean);
+              return panes.length ? `<div class="svc-sw">
+                <div class="svc-tabs" role="tablist">${panes.map(([l], k) => `<button type="button" role="tab" data-svc-go="${k}" aria-selected="${k === 0}">${l}</button>`).join("")}</div>
+                <div class="svc-strip" data-svc-strip>${panes.map(([l, h]) => `<section class="svc-pane" role="tabpanel" aria-label="${l}">${h}</section>`).join("")}</div>
+              </div>` : "";
+            })()}
+            <footer class="svc-foot"><span>${esc(o.availability || "")}</span><button type="button" class="btn sm${asked ? " line" : ""} wo-req" data-request="${i}" data-done="${done}"${asked ? " disabled" : ""}>${asked ? `${CHECK_SM}${done}` : mentor ? "Apply" : "Book"}</button></footer>
+          </article>`;
+        }).join("")}</div>`
+      : `<div class="card-grid">${stories.map((s) => storyCard(s, act.get(s.id), { by: false })).join("")}</div>`;
     app.innerHTML = `<main class="wide wprof"><div class="topbar">${backLink("#/", "Explore")}</div>
       <header class="wp-head">${personAv(name, "wpav", false, head.author_name ? head.author_photo : null)}
-        <h1>${esc(name)}${head.example ? '<span class="example">Example</span>' : ""}</h1>
+        <h1>${esc(name)}${head.author_school ? `<span class="wc-school">${esc(head.author_school)}</span>` : ""}${head.example ? '<span class="example">Example</span>' : ""}</h1>
         ${meta ? `<p class="wp-meta">${esc(meta)}</p>` : ""}${head.author_bio ? `<p class="wp-bio">${esc(head.author_bio)}</p>` : ""}
-        <p class="wp-stats">${stat(stories.length, "story", "stories")}${stat(sum("highlights"), "highlight", "highlights")}${stat(sum("comments"), "comment", "comments")}</p>
+        ${topics.length ? `<nav class="wp-topics" aria-label="Topics">${topics.map((x) => `<a class="${x.cls}" href="${href("/", { tag: x.t })}" aria-label="${esc(x.t)}, ${plural(x.n, "story", "stories")}">${esc(x.t)}</a>`).join("")}</nav>` : ""}
       </header>
-      <div class="card-grid">${stories.map((s) => storyCard(s, act.get(s.id), { by: false })).join("")}</div></main>`;
+      ${tabs.length > 1 ? `<nav class="ptabs wp-tabs">${tabs.map(([k, label]) => `<a href="${href(`/writer/${encodeURIComponent(key)}`, { tab: k === "stories" ? undefined : k })}"${k === tab ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>` : ""}
+      ${body}</main>`;
+    $$(".svc-sw", app).forEach((sw) => {
+      const strip = $("[data-svc-strip]", sw), tabsEls = $$("[data-svc-go]", sw);
+      const mark = () => { const k = Math.round(strip.scrollLeft / Math.max(1, strip.clientWidth)); tabsEls.forEach((t, n) => t.setAttribute("aria-selected", String(n === k))); };
+      strip.addEventListener("scroll", () => requestAnimationFrame(mark), { passive: true });
+      tabsEls.forEach((t) => t.addEventListener("click", () => strip.scrollTo({ left: Number(t.dataset.svcGo) * strip.clientWidth, behavior: "smooth" })));
+    });
+    $$("[data-request]", app).forEach((b) => b.addEventListener("click", () => {
+      const k = reqKey(Number(b.dataset.request));
+      if (!S.requests.includes(k)) { S.requests.push(k); save(); }
+      b.disabled = true; b.classList.add("line"); b.innerHTML = `${CHECK_SM}${b.dataset.done}`;
+    }));
   }
 
   function NotFound() {

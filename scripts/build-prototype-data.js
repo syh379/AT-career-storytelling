@@ -108,17 +108,22 @@ function run(file) {
 // Prototype only: first names for seeded readers, by description (scripts/data/prototype_people.json).
 const READER_NAMES = JSON.parse(read("scripts/data/prototype_people.json")).names;
 const nameOf = (a) => READER_NAMES[a.description] || null;
+// Prototype only: seeded writers get a first name and a first-person bio, and their stories show as named.
+const WRITERS = JSON.parse(read("scripts/data/prototype_people.json")).writers || {};
 
 function add(table, r) {
   if (table === "stories") {
     if (stories.has(r.id)) return; // on conflict (id) do nothing
-    const a = r.seed_author || {};
+    const a0 = r.seed_author || {}, w = WRITERS[a0.key];
+    const a = w ? { ...a0, name: a0.name || w.name, bio: w.bio || a0.bio } : a0;
+    if (w && (r.visibility || "description") === "description") r = { ...r, visibility: "named" };
     stories.set(r.id, {
       id: r.id, title: r.title, dek: r.dek || "", tags: r.tags || [], chapters: r.chapters, highlight: r.highlight || null,
       visibility: r.visibility || "description", moment: r.moment || null, is_seed: true,
       created_at: r.created_at || new Date(NOW - 36e5 * 24 * 40 - order++ * 6e4).toISOString(),
       seed_author_key: a.key || null, author_description: a.description || "", author_affiliation: a.affiliation || null,
       author_bio: a.bio || null, author_name: a.name || null, author_photo: a.photo || null, author_school: a.school || null, example: !!a.example,
+      author_offerings: (w && w.offerings) || [], author_services: ((w && w.offerings) || []).map((o) => o.name),
       look: r.look || null, accent: r.accent || null, banner: r.banner || null,
     });
   } else if (table === "comments") {

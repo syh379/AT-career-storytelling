@@ -160,6 +160,86 @@
     }
    ],
    "banner": "img/rats-band.jpg"
+  },
+  {
+   "id": "4ed07116-f9aa-4ed1-a4f4-733bb2495316",
+   "seed_author": {
+    "key": "alex",
+    "name": "Alex",
+    "description": "Ex-product in adtech",
+    "affiliation": null,
+    "bio": null,
+    "example": false,
+    "photo": "img/alex.jpg",
+    "school": "Cal '22"
+   },
+   "title": "Getting into product out of school",
+   "dek": "Using my degree as proof of what I didn't want.",
+   "tags": [
+    "Product",
+    "Recruiting"
+   ],
+   "visibility": "named",
+   "moment": null,
+   "highlight": {
+    "chapter": 4,
+    "paragraph": 4
+   },
+   "hoursAgo": 20,
+   "chapters": [
+    {
+     "title": "",
+     "paragraphs": [
+      "I got into product management full-time straight out of school after studying econ and data science. My full-time position was made easy by the internship I received after my junior year. At the time, I had originally set my mind on a data scientist role (and had a prior internship for it), but I couldn't reconcile the lack of \"people-centered work\" and facetime in that line of work. So after doing some research online, I went into these product interviews with a very specific narrative: that my prior analytics background, combined with my on-campus involvement helping communities and teaching, would hopefully allow hiring managers to see my potential as an analytical product manager."
+     ]
+    },
+    {
+     "title": "Loving People and Loving to Build",
+     "paragraphs": [
+      "I swung towards product junior year of college, after a data analytics internship. I was heavy into data science and statistics, with a side of econ, and I was loving the theory and building things, but I couldn't see myself building forever. When I say building, I mean coding 24/7, managing tickets, creating decks, etc. It wasn't me. This was before AI, so a lot has changed, but in college I had this moment where I was like, man, I love people, and I love to build, but I don't want to sacrifice either. It definitely helped that product \"made a lot of money\" relative to the other careers I was considering, so that played a role as well (I'd say like 40%).",
+      "If I'm going to be honest, my internship was a lot of menial tasks that felt really useless. It was at one of Microsoft's subsidiaries, and my task as an intern was to run some analysis on a model they'd created and put the outputs of that model into decks for different clients. As a numbers guy, it was cool, right? Seeing the model produce metrics that would allow us to upsell or optimize their business. But the application of that \"coolness\" was super boring. It was just copy-pasting, doing basic data analysis, etc. This was back in 2020. I had to work from home and couldn't do much away from my screen. I could have conflated external factors (COVID) with my unhappiness with the work, but then again, if I really liked it, I would've gone the extra mile.",
+      "My classes at the time were extremely statistics and data science heavy. From a technical point of view, I was deep in there on scikit-learn, testing models, optimizing accuracy while balancing algorithm complexity. A lot of my projects were very deep in nature but super shallow in impact. Lots of loops, lots of technical bugs, fixing things. While I was good enough to do well in my classes, I found it very unrewarding.",
+      "I think both experiences underline the lack of impact I wanted to make. At the internship, I wanted to question the methodology behind the numbers I was crunching. I wanted to know what it means for companies to \"have a baseline,\" or even be in the headspace of being upsold by us. I got none of that. In class, I wanted to take my learnings and apply them to an actual topic, maybe to inspire or direct change.",
+      "Oh, and by the way, I was never (and I still am not) a gifted coder. I did really poorly in data structures and much better in econ and data analysis. So I knew I wasn't cut out for the \"holy grail\" of jobs at the time, which was SWE because of how much money you made (often relative to the amount of work you'd need to do every week)."
+     ]
+    },
+    {
+     "title": "The Honest Reasons (and the Wrong Prep)",
+     "paragraphs": [
+      "To be honest, when I first learned product management was a career path, I think I was a junior, and the most attractive part about product at the time was just the salary. I was kind of torn between that and going into data, being pretty heavily data-focused, considering my background and degree in data science. I had originally thought I was cut out for CS and software engineering, and I was rudely awakened many times, through my classes and through my peers, that I just wasn't. It just wasn't in the cards dealt to me to go into something extremely technical.",
+      "Part of it was a cop-out answer. I'd heard that product managers who are really technical in nature are somehow more ideal, or that any product manager who's a bit interdisciplinary has some sort of competitive advantage over others. That was almost a false sense of security I had going into product: that somehow I could say that and make a difference. And part of that is true. When it came to interviewing, the technical side of me resonated, but I'd say only because the people screening me were already technical in their roles. I suppose that's just hiring managers and HR doing their job, matching to some strength in my resume.",
+      "The other cop-out part of me was like, okay, if I can't do product, I'm not really cut out for data science, and being a data analyst is a bit one-dimensional, I thought. Managing data without actually building any pipelines or any models from it is a bit boring. I'm glad I had that, in hindsight, because AI has really streamlined a lot of what data analysis does, and data science and data engineering are now much more important with the rise of AI. I also remember thinking, well, if I can't make this work, then maybe I'll go into consulting. But I had no real interest in consulting. It was really filling a void: people-focused, maybe the least technical out of everything. Everyone always says all roads lead to consulting, or that consulting will open up roads for you to do really anything you want. So I clung on to that and mass applied.",
+      "At the time, I remember wasting a bunch of time on brain-teaser interview questions, because they were trending. There were lists of like 100 questions for Google's APM (associate product manager) program, like, how many planes take off at SFO every day? They're really trying to measure how your brain works. As an undergrad, I'd try to optimize towards these crazy-ass questions, because I figured surely they'd pull something out of their back pocket and I'd need to walk through it. I realize now that I was preparing and optimizing for the wrong thing. It was almost as if I found comfort in having a script for how I'd answer questions.",
+      "For example, one interview question I got was: if you were a drink, what would you be? I remember being really frozen on the spot, because I was like, wait, I didn't prepare a script for this. You're supposed to ask me something along a more technical line, like how many rats are there in New York City, and how would you measure that?"
+     ]
+    },
+    {
+     "title": "What Actually Got Me Hired",
+     "paragraphs": [
+      "In hindsight, it's not about optimizing towards a prompt. Four years of product has taught me that it's really about how you organize your thoughts, ask questions as needed, and enunciate your thoughts, so that someone can walk clearly through how you're approaching a problem, how you plan to execute on it, and how well you understand the prompt itself. I think that is the epitome of product management. And if you personally don't have any motivation to really solve that, or if that becomes really tiring, it's not a bad thing. I'd just say product is probably not in your wheelhouse.",
+      "Many of my interviews were extended vibe checks. No insane case studies, brain twisters, or anything of that nature. The hardest part, as I remember it, was explaining how I could make an impact without prior product management experience. Without really studying up on product management principles (like what Agile frameworks are, sprint planning, roadmap prioritization, etc.), I spoke from my heart (lol). I explained that, at the end of the day, my biggest priority was making an impact. I really didn't see myself as a purely technical guy, but rather an analytical thinker whose prior analytical experience could help cut down on the friction with engineers, build better relationships, and potentially enable a more seamless building workflow.",
+      "I described myself as someone very capable of being this medium, this vessel, but I continuously went back to the idea of connecting many ideas, thoughts and directions into one digestible solution and one tangible way to make an impact. This headspace really resonated with the hiring managers as well as the team of VPs.",
+      "Being the vessel of the customer meant having the customer in mind, whoever that may be. The customer could be a student, a friend, an enterprise agency, someone on the legal team. It could be anyone. How can I serve them and bring their requests to the forefront of my mind, and everyone else's, and balance that with what needs to be done versus what should be done?",
+      "Of course, talking a big talk only went so far. On my resume, I did not shy away from my interdisciplinary interests. I was part of The Music Connection at Berkeley, teaching music to band students in grades 3–6 in the Rockridge/Oakland area. I was also part of the Undergraduate Data Science Education Program, which may be called something different now. I created course materials in the form of Jupyter notebooks (labs, textbook chapters, etc.) in an effort to expand data science tools across domains, such as environmental economics, that did not typically integrate with \"tech\" at the time. These two experiences, along with my real-world experience as a data analytics intern after sophomore year, left a lasting impression on the team.",
+      "My full-time offer came about slightly differently. I was a returning intern, in an intern class of about 10. During my internship, I made it a clear priority to take the work very seriously and integrate myself with daily work as much as possible. I separate daily work from intern work, because as an intern you're given something digestible, like an appetizer or an hors d'oeuvre before the main course. I knew what I was getting was a significantly discounted and glorified version of daily life if I were to return. So I wanted to learn more about the system, the impact I was making, and the direction we were going in. I think that set me up to stand out when I did get the offer.",
+      "Hiring an intern and hiring a full-time entry-level person are two different ballgames. But through the years, sitting in on interviews, doing interviews, and reflecting back on being interviewed and accepted, what I think really lacks for entry level is conveying that you're coachable. Oftentimes the wrong thing we hear is that you want to fake it till you make it, so people understand you're already qualified for the work. While that's true to some extent, there needs to be some portion of your narrative that communicates depth: that you're attached to the work you're doing, there's impact behind it, and you're ready to iterate and learn how you can improve.",
+      "I had a list of accolades and projects and what I thought were very tangible deliverables. I showed people, I talked about them, and I definitely put them on my resume. But I also didn't get a callback. When I finally did get a callback, I'd done some soul searching and realized there was a whole story to me I wasn't communicating: that I felt empty, and I wanted to be the voice on behalf of the end user to make improvements to the data parts. And luckily, I'd had the experience and education in data to keep those decisions as clean, clear and seamless as possible. So I was almost using my degree not as proof that I was already prepared to do the job, but as proof of what I'd learned I didn't want: working desk jobs, staring at code, going through bugs. What I did want was to be more client-facing, to identify why things are working and why they're not, and make changes, and hopefully more informed changes from my experience."
+     ]
+    },
+    {
+     "title": "Parting Advice for Job Seekers",
+     "paragraphs": [
+      "When someone asks me how I got into product, I'd first ask what leads them to product in the first place. Is it the people? Is it the title? Is it a personal connection? I don't ask to weed out interests, like they do for degrees in college, but to understand what motivates you to show up to work and make a difference. There's a significant gap between what people feel obligated to talk about and what they actually end up talking about a lot. You can tell by their tone of voice, their expressions, etc.",
+      "Find a narrative that shows product proficiency (like being client-focused) that is deeply personal to your story, and stick with it.",
+      "What I mean is this. Product managers, by design, are required to wear lots of hats. They're required to context-switch in the 10 seconds between Zoom calls and lead a discussion. So on the job, each set of contexts will require different skills, tools, protocols, features, etc. But beneath all of those surface-level tools is a standard each PM holds themselves to, informed by how previous projects have gone. In the frame of interviews, the same kind of idea applies. You will read posts about the 200 skills PMs need to have and the 500 ways you should be able to show them. Don't list them all. Find the glue that's been relevant in your life and make it your narrative.",
+      "I hate to speak in metaphors, but it's like being a handyman or handywoman. You have your tools of choice: a hammer of X brand, a power drill with N bits, a ruler of Y feet. You'll be using those in different permutations on the job, depending on what people need. A good PM will focus on getting the best tools possible and using them well, then find any toolbelt that loosely connects them. A great PM will instead focus on the toolbelt itself, only after internalizing and truly understanding the method to the madness of how everything connects.",
+      "So my advice is really this: are you focused on your toolbelt, or on the tools? Showing off all of your cool tools (skills, AI proficiencies, etc.) will only go as far as how well you know yourself, and why those tools matter in the grand scheme of things.",
+      "Leverage the open web as much as you can. There's no shortage of generalized career advice, and I'm sure something may stick. But in the quiet moments, I'd personally tell you to go through your story, write it all out as you see it, and find the narrative. If that narrative doesn't match what you're reading online, or what you heard from me, challenge yourself to identify where it didn't match. Run this a couple of times, but not as a script.",
+      "And at the end of the day, if your thinking doesn't converge to a storyline, that's ok. It's not a bad thing. Embrace your thinking and look at other roles you may be interested in. It could be a product analyst, or a seller at a small company or startup devoted to improving things (without executing them), right? Keep your options open, but only to the extent that it actually matches your roots: your experiences, who you are, and where you want to be."
+     ]
+    }
+   ],
+   "banner": "img/brain-dump.jpg"
   }
  ]
 }

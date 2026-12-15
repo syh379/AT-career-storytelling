@@ -45,5 +45,476 @@
   "Staff engineer and campus mentor": "Helen",
   "Third-year undergrad": "Carlos",
   "UX researcher": "Ines"
- }
+ },
+ "_writers_note": "Prototype only: each seeded writer's first name and a short bio in their own words, by seed author key. Their stories show as named, with the role line under the name.",
+ "writers": {
+  "aisha": {
+   "name": "Aisha",
+   "bio": "First in my family to go to college. I work part time at the campus library."
+  },
+  "ana": {
+   "name": "Ana",
+   "bio": "I started in consulting and left after two years. I write about finding the right question.",
+   "offerings": [
+    {
+     "name": "Career chats",
+     "area": "Consulting to product",
+     "focus": [
+      "Leaving consulting",
+      "Translating case skills",
+      "First PM roles"
+     ],
+     "for": "Consultants thinking about product",
+     "format": "30 min · Video call",
+     "how": "One conversation about where you are and what you're weighing. No prep needed.",
+     "best": [
+      "You're two to four years into consulting",
+      "You're curious about product but unsure"
+     ],
+     "price": "Free",
+     "availability": "One chat a week",
+     "reviews": [
+      "Clearer thinking",
+      "Honest about tradeoffs",
+      "Easy to talk to"
+     ]
+    }
+   ]
+  },
+  "ben": {
+   "name": "Ben",
+   "bio": "I'm two years into a postdoc and keeping a list of reasons on both sides."
+  },
+  "dev": {
+   "name": "Dev",
+   "bio": "I build tools for teachers, after two years at a large tech company."
+  },
+  "diego": {
+   "name": "Diego",
+   "bio": "I came to product from customer support, and I still answer tickets on Fridays.",
+   "offerings": [
+    {
+     "name": "Mock interviews",
+     "area": "Product management (B2B)",
+     "focus": [
+      "Customer problems",
+      "Prioritization",
+      "Behavioral"
+     ],
+     "for": "Support, sales and ops folks moving into product",
+     "format": "45 min · Video call",
+     "how": "A B2B product case grounded in a real customer request, then notes on how you'd show it in a real loop.",
+     "best": [
+      "You've worked with customers in support, sales or ops",
+      "You want B2B examples, not consumer apps"
+     ],
+     "price": "$30",
+     "availability": "Fridays · 4 spots a month",
+     "reviews": [
+      "B2B examples",
+      "Clearer structure",
+      "Felt prepared"
+     ]
+    }
+   ]
+  },
+  "grace": {
+   "name": "Grace",
+   "bio": "I spent six years on a cardiac floor, then learned research methods at night.",
+   "offerings": [
+    {
+     "name": "Portfolio review",
+     "area": "UX research",
+     "focus": [
+      "Case studies without screenshots",
+      "Career-switcher framing",
+      "Research methods"
+     ],
+     "for": "People moving into research from other fields",
+     "format": "45 min · Video call",
+     "how": "Share your portfolio a few days before. We go through it case by case and pick the one story to lead with.",
+     "best": [
+      "You're switching in from healthcare, teaching or another field",
+      "Your best work can't be shown as screenshots"
+     ],
+     "price": "Pay what you can",
+     "availability": "Tuesday evenings ET",
+     "reviews": [
+      "Stronger case studies",
+      "Career switch advice",
+      "Kind and specific"
+     ]
+    }
+   ]
+  },
+  "hana": {
+   "name": "Hana",
+   "bio": "I took three years off to care for my dad, then came back to engineering."
+  },
+  "jess": {
+   "name": "Jess",
+   "bio": "I left a design agency for an in-house role. I write about craft and feedback."
+  },
+  "kim": {
+   "name": "Kim",
+   "bio": "I've changed majors once, and I'm thinking about it again."
+  },
+  "lena": {
+   "name": "Lena",
+   "bio": "I study how people decide what to learn, and I teach a section of intro programming.",
+   "offerings": [
+    {
+     "name": "Grad school applications",
+     "area": "Human-computer interaction PhD",
+     "focus": [
+      "Statements of purpose",
+      "Research fit",
+      "Reaching out to faculty"
+     ],
+     "for": "Applicants to HCI and design PhDs",
+     "format": "Written notes and a 30 min call",
+     "how": "Send your draft statement. I mark it up and we talk through how to describe your research interests.",
+     "best": [
+      "You're coming from design, CS or psychology",
+      "You have a draft statement"
+     ],
+     "price": "Free",
+     "availability": "October to December",
+     "reviews": [
+      "Clearer story",
+      "Honest about fit",
+      "Thoughtful edits"
+     ]
+    },
+    {
+     "name": "Mentorship",
+     "area": "The first year of a PhD",
+     "focus": [
+      "Advisor meetings",
+      "Changing topics",
+      "Teaching"
+     ],
+     "for": "First- and second-year PhD students",
+     "format": "30 min · Monthly",
+     "how": "A monthly check-in for a semester, about whatever is hardest right now.",
+     "best": [
+      "You're in your first two years",
+      "Something about your PhD feels stuck"
+     ],
+     "price": "Free",
+     "availability": "2 spots a semester",
+     "reviews": [
+      "Felt heard",
+      "Practical next steps",
+      "Perspective"
+     ]
+    }
+   ]
+  },
+  "leo": {
+   "name": "Leo",
+   "bio": "I studied philosophy and sold textbooks in college. Now I sell to engineers."
+  },
+  "marcus": {
+   "name": "Marcus",
+   "bio": "I was a backend engineer for three years before moving closer to customers."
+  },
+  "maya": {
+   "name": "Maya",
+   "bio": "I chose a lab over an offer, and I still think about it. I write about research life and the people in it.",
+   "offerings": [
+    {
+     "name": "Grad school applications",
+     "area": "Machine learning PhD",
+     "focus": [
+      "Statements of purpose",
+      "Choosing advisors",
+      "Research fit"
+     ],
+     "for": "Seniors and master's students applying to ML PhDs",
+     "format": "Written notes and a 30 min call",
+     "how": "Send your statement and a list of labs. I mark up the draft, then we talk through which labs fit.",
+     "best": [
+      "You have some research experience",
+      "You're applying this cycle",
+      "You're not sure which labs fit"
+     ],
+     "price": "Free",
+     "availability": "September to December · 5 applicants",
+     "reviews": [
+      "Stronger statement",
+      "Lab fit",
+      "Clearer thinking"
+     ]
+    }
+   ]
+  },
+  "mei": {
+   "name": "Mei",
+   "bio": "Fifteen years in infrastructure. I mentor students through a campus program.",
+   "offerings": [
+    {
+     "name": "Mentorship",
+     "area": "Infrastructure and backend engineering",
+     "focus": [
+      "First internships",
+      "Campus recruiting",
+      "Picking a team"
+     ],
+     "for": "CS students and first-year engineers",
+     "format": "30 min · Every two weeks",
+     "how": "Through the end of the semester. We set one goal at the start and check in on it each time.",
+     "best": [
+      "You're new to systems work",
+      "You want a steady sounding board",
+      "You like setting goals"
+     ],
+     "price": "Free",
+     "availability": "Through the campus program · 4 spots",
+     "reviews": [
+      "Patient",
+      "Clearer goals",
+      "Technical depth"
+     ]
+    },
+    {
+     "name": "Resume review",
+     "area": "Software engineering (systems)",
+     "focus": [
+      "Project sections",
+      "Internship bullets",
+      "What to cut"
+     ],
+     "for": "Students applying to SWE internships",
+     "format": "Written notes in a week",
+     "how": "Send a PDF. I mark it up the way I read resumes for our internship program.",
+     "best": [
+      "You have projects but no internship yet",
+      "You're applying to infrastructure teams"
+     ],
+     "price": "Free",
+     "availability": "Back to you within a week",
+     "reviews": [
+      "Project framing",
+      "Thorough notes",
+      "Encouraging"
+     ]
+    }
+   ]
+  },
+  "nadia": {
+   "name": "Nadia",
+   "bio": "Four years at a strategy firm. Now I run operations for a 60-person company.",
+   "offerings": [
+    {
+     "name": "Case interview prep",
+     "area": "Strategy consulting",
+     "focus": [
+      "Market sizing",
+      "Profitability",
+      "Structuring",
+      "Fit questions"
+     ],
+     "for": "Undergrads and MBAs recruiting for consulting",
+     "format": "60 min · Video call",
+     "how": "A full interviewer-led case, then a round of the fit questions people tend to underprepare.",
+     "best": [
+      "You're recruiting this season",
+      "You can do the math but lose the structure",
+      "You want a tough interviewer"
+     ],
+     "price": "$45",
+     "availability": "Sunday afternoons ET · 3 spots a week in the fall",
+     "reviews": [
+      "Better structure",
+      "Faster math",
+      "Tough but fair",
+      "Felt prepared",
+      {
+       "theme": "Fast-paced",
+       "good": false
+      }
+     ]
+    }
+   ]
+  },
+  "omar": {
+   "name": "Omar",
+   "bio": "I came here on an F-1 visa, and I write about the paperwork nobody explains.",
+   "offerings": [
+    {
+     "name": "Application review",
+     "area": "Internships on a student visa",
+     "focus": [
+      "CPT and OPT timing",
+      "Offer letters",
+      "Questions to ask HR"
+     ],
+     "for": "International students on F-1 visas",
+     "format": "Written notes in a week",
+     "how": "Send your offer or application and your visa dates. I point out what to ask before you sign. I'm not a lawyer, so this is a student's view.",
+     "best": [
+      "You're on an F-1 visa",
+      "You have an offer or are about to apply",
+      "You're unsure about CPT or OPT dates"
+     ],
+     "price": "Free",
+     "availability": "Back to you within a week",
+     "reviews": [
+      "Visa clarity",
+      "Fewer surprises",
+      "Calm guidance"
+     ]
+    }
+   ]
+  },
+  "priya": {
+   "name": "Priya",
+   "bio": "I switched from biology to data after a research internship, and I write about learning in public."
+  },
+  "ravi": {
+   "name": "Ravi",
+   "bio": "Twelve years in and two kids later, I'm still figuring out what ambition means now.",
+   "offerings": [
+    {
+     "name": "Resume review",
+     "area": "New-grad software engineering",
+     "focus": [
+      "What managers skim for",
+      "Projects vs. coursework",
+      "One-page edits"
+     ],
+     "for": "Seniors and new grads",
+     "format": "Written notes in a week",
+     "how": "Send a PDF and a role you'd apply to. I tell you what I'd notice in the first 30 seconds.",
+     "best": [
+      "You're applying to large tech companies",
+      "You're not sure what to cut"
+     ],
+     "price": "$20",
+     "availability": "Back to you within a week",
+     "reviews": [
+      "Tighter resume",
+      "Knows what recruiters scan",
+      {
+       "theme": "Very direct",
+       "good": false
+      }
+     ]
+    },
+    {
+     "name": "Mock interviews",
+     "area": "Software engineering",
+     "focus": [
+      "Coding",
+      "System design basics",
+      "Behavioral"
+     ],
+     "for": "New-grad and early-career engineers",
+     "format": "60 min · Video call",
+     "how": "One coding problem or a design prompt, plus behavioral questions, then feedback in the hiring-committee format.",
+     "best": [
+      "You've done the practice problems but stall when someone's watching",
+      "You want honest hiring-committee notes"
+     ],
+     "price": "$50",
+     "availability": "Saturdays · 2 spots a month",
+     "reviews": [
+      "Realistic pressure",
+      "Felt prepared",
+      "System design clarity",
+      "Honest feedback"
+     ]
+    }
+   ]
+  },
+  "teller": {
+   "name": "Theo",
+   "bio": "I'm building a home for career stories with a team from undergrad."
+  },
+  "tomas": {
+   "name": "Tomás",
+   "bio": "I turned down a consulting offer to build something with a friend."
+  },
+  "alex": {
+   "offerings": [
+    {
+     "name": "Mock interviews",
+     "area": "Product management",
+     "focus": [
+      "Product sense",
+      "Metrics and analytics",
+      "Estimation",
+      "Behavioral"
+     ],
+     "for": "APM and new-grad PM roles",
+     "format": "45 min · Video call",
+     "how": "Pick one or two areas ahead of time. We run it like the real thing, then spend the last 15 minutes on how you structured your thinking.",
+     "best": [
+      "You've read about PM interviews but never done one out loud",
+      "You freeze on open-ended prompts",
+      "You come from data or engineering"
+     ],
+     "price": "$40",
+     "availability": "Weekday evenings PT · 3 spots a month",
+     "reviews": [
+      "Felt prepared",
+      "Clearer structure",
+      "Honest feedback",
+      "Less nervous"
+     ]
+    },
+    {
+     "name": "Resume review",
+     "area": "Product and data roles",
+     "focus": [
+      "Data to product pivots",
+      "Impact bullets",
+      "Internship-only resumes"
+     ],
+     "for": "Students and new grads",
+     "format": "Written notes in 3 days",
+     "how": "Send a PDF and the roles you're aiming for. You get line-by-line notes and the one story your resume should be telling.",
+     "best": [
+      "You're pivoting from data or analytics",
+      "Your bullets list tasks, not outcomes",
+      "You have one internship and want it to count"
+     ],
+     "price": "$25",
+     "availability": "Back to you within 3 days",
+     "reviews": [
+      "Sharper bullets",
+      "Fast turnaround",
+      "Clearer story"
+     ]
+    },
+    {
+     "name": "Mentorship",
+     "area": "Breaking into product",
+     "focus": [
+      "Data vs. product",
+      "Return offers",
+      "Finding your narrative"
+     ],
+     "for": "Juniors and seniors",
+     "format": "30 min · Monthly",
+     "how": "A standing monthly call for a semester. Bring whatever's on your mind that month.",
+     "best": [
+      "You're torn between two paths",
+      "You want a return offer",
+      "You'll show up with questions"
+     ],
+     "price": "Free",
+     "availability": "2 mentees a semester",
+     "reviews": [
+      "Clearer thinking",
+      "Good listener",
+      "Practical next steps",
+      "Career direction"
+     ]
+    }
+   ]
+  }
+ },
+ "_offerings_note": "Prototype only: what a writer offers (writers[key].offerings), shown on their card (names) and their page's Offerings tab. name: the kind of help; area: the field it's for (an ML interview and a finance one differ); focus: what a session covers; for: who it suits; format: length and how; how: one or two sentences on how it works. Most writers offer nothing. best: the qualities of who it helps most; price; availability. reviews: themes that come up in reviews, most common first; a theme is good (green) unless given as {theme, good:false}."
 }
