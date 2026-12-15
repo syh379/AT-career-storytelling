@@ -202,22 +202,6 @@ button.an-blabel{cursor:text}
 .heatfield{position:absolute;z-index:3;pointer-events:none;overflow:visible;transition:opacity .3s}
 .heatfield .hf-line{fill:hsl(var(--heat) / .13)}
 .heatfield .hf-wave{fill:hsl(var(--heat) / .72);transition:fill .15s}
-/* tracing the rail */
-.heatfield .hf-hit{fill:transparent;pointer-events:all}
-.heatfield.on-spot .hf-hit{cursor:pointer}
-.heatfield.on-spot .hf-wave{fill:hsl(var(--heat) / .9)}
-.nomarks .heatfield .hf-hit{pointer-events:none}
-.rtext .s.traced{text-decoration:underline;text-decoration-color:hsl(var(--heat) / .85);text-decoration-thickness:2px;text-underline-offset:5px;text-decoration-skip-ink:none}
-.hf-tip{position:absolute;z-index:6;transform:translate(16px,-50%);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
-  padding:5px 11px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:500 12px/1.3 var(--sans),sans-serif;cursor:pointer;
-  box-shadow:0 4px 14px rgb(0 0 0 / .14);animation:hftip .14s ease-out}
-.hf-tip[hidden]{display:none}
-.hf-tip.left{transform:translate(calc(-100% - 16px),-50%)}
-.hf-tip b{font-weight:700;color:hsl(var(--heat))}
-.hf-tip .hf-dot{opacity:.5}
-@keyframes hftip{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.hf-tip{animation:none}}
-.nomarks .heatfield{opacity:0}
 /* the key on the Heatmap button: the same waveform, small */
 .key-heat{margin-right:8px;flex:none}
 .key-heat .kh-line{stroke:hsl(var(--heat,29 96% 50%) / .3);stroke-width:1}
@@ -229,3 +213,145 @@ button.an-blabel{cursor:text}
 .heatbtn[aria-pressed="false"] .key-heat .kh-wave{opacity:.3}
 /* photo avatars: same size and shape as the initials, filled with the picture */
 .photo{background-size:cover;background-position:center;background-color:var(--ground);color:transparent}
+
+/* Conversation panel: comments and one box, social-style */
+.thread{position:relative;font-family:var(--sans),sans-serif}
+.thread>.x{position:absolute;top:-6px;right:-8px;width:30px;height:30px;display:grid;place-items:center;padding:0;border-radius:50%;font-size:20px}
+.thread .cms{margin:0;padding:0 28px 0 0}
+.thread .cms>.cm:first-child{padding-top:0}
+.thread .cm{grid-template-columns:32px minmax(0,1fr);gap:10px;padding-top:16px}
+.thread .cm .av{width:32px;height:32px;font-size:12px}
+.thread .cmh{gap:6px;font-size:14px}
+.thread .cmh .when{font-size:13px;color:var(--faint)}
+.thread .cmh .example{margin-left:2px}
+.thread .cmb p{margin:2px 0 4px;font-size:15px;line-height:1.5;color:var(--ink)}
+.thread .cm-reply{padding:0;border:0;background:none;font:600 13px var(--sans),sans-serif;color:var(--mute);cursor:pointer}
+.thread .cm-reply:hover{color:var(--ink)}
+.thread .replies{margin:8px 0 0;padding:0;border:0}
+.thread .replies .cm{grid-template-columns:24px minmax(0,1fr);gap:8px;padding-top:10px}
+.thread .replies .cm .av{width:24px;height:24px;font-size:10px}
+.compose{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.compose-to{display:flex;align-items:center;gap:6px;margin:0 0 8px 4px;font-size:13px;color:var(--mute)}
+.compose-to .x{width:22px;height:22px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;font-size:16px;color:var(--mute);cursor:pointer}
+.compose-to .x:hover{background:var(--ground);color:var(--ink)}
+.compose-row{display:flex;align-items:flex-end;gap:6px;padding:5px 5px 5px 14px;border-radius:20px;box-shadow:inset 0 0 0 1px var(--line);background:var(--bg);transition:box-shadow .15s}
+.compose-row:focus-within{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.compose-row textarea{flex:1;min-height:30px;max-height:160px;padding:6px 0;border:0;outline:0;background:none;resize:none;font:15px/1.4 var(--sans),sans-serif;color:var(--ink)}
+.compose-go{flex:none;width:30px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--bg);cursor:pointer;transition:opacity .15s}
+.compose-go:disabled{opacity:.18;cursor:default}
+html:root .thread .compose-row textarea{box-shadow:none;border-radius:0}
+/* name on its own line, then a small meta line (time, Example) */
+.thread .cmh{display:block;line-height:1.35}
+.thread .cmh b{display:block}
+.thread .cmh .when,.thread .cmh .example{font-size:12px}
+.thread .cmh .example{margin-left:6px}
+.compose-to span{min-width:0}
+html:root .thread .cm.mine{background:none;padding-left:0;padding-right:0;box-shadow:none}
+/* the comment box stays pinned to the bottom of the panel while the conversation scrolls */
+.annot.side .compose{position:sticky;bottom:-16px;z-index:1;margin-bottom:-16px;padding-bottom:16px;background:inherit}
+.annot.side .thread{background:inherit}
+
+/* Conversation as chat bubbles */
+.thread .cm{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;padding-top:12px}
+.thread .cm .av{width:28px;height:28px;font-size:11px;margin-top:2px}
+.thread .bub{display:inline-block;max-width:100%;padding:8px 12px 9px;border-radius:4px 18px 18px 18px;background:light-dark(#ececef,#26262b)}
+.thread .bub .who{display:block;margin-bottom:1px;font:600 12px/1.3 var(--sans),sans-serif;color:var(--mute)}
+html:root .thread .bub p{margin:0;font-size:15px;line-height:1.42;color:var(--ink)}
+.thread .cm-meta{display:flex;align-items:center;gap:8px;margin:4px 0 0 6px;font-size:12px;color:var(--faint)}
+.thread .cm-meta .when{font-size:12px}
+.thread .cm-meta .example{margin:0}
+.thread .cm-reply{font-size:12px}
+.thread .replies{margin:2px 0 0}
+.thread .replies .cm{grid-template-columns:22px minmax(0,1fr);gap:6px;padding-top:8px}
+.thread .replies .cm .av{width:22px;height:22px;font-size:9px}
+.thread .replies .bub{border-radius:4px 16px 16px 16px;padding:7px 11px 8px}
+html:root .thread .replies .bub p{font-size:14px}
+/* yours: no avatar or name, a dark bubble on the right */
+html:root .thread .cm.mine{grid-template-columns:minmax(0,1fr);justify-items:end;text-align:left}
+.thread .cm.mine .cmb{display:flex;flex-direction:column;align-items:flex-end;max-width:88%}
+.thread .cm.mine .bub{border-radius:18px 4px 18px 18px;background:var(--ink)}
+html:root .thread .cm.mine .bub p{color:var(--bg)}
+.thread .cm.mine .cm-meta{margin:4px 6px 0 0}
+.thread .cms>.cm:first-child{padding-top:0}
+/* name, then what they do, quieter */
+.thread .bub .who{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;margin-bottom:2px;font:12px/1.3 var(--sans),sans-serif}
+.thread .bub .who b{font-weight:700;color:var(--ink)}
+.thread .bub .who .role{color:var(--faint)}
+.rtext .rail .mbub{transition:opacity .15s}
+/* a marker for each heated moment: highlights (orange) and, where there's a conversation, comments */
+.rtext .rail .moment{display:flex;width:max-content;align-items:center;gap:9px;margin-top:0}
+.rtext .rail .moment+.moment{margin-top:6px}
+.moment>span{display:inline-flex;align-items:center;gap:4px}
+.moment .mo-hl{color:hsl(22 85% 30%)}
+.moment .mo-hl svg{color:hsl(var(--heat))}
+.reader .rtext .rail .moment:hover .mo-hl,.reader .rtext .row:hover .rail .moment .mo-hl{color:inherit}
+.reader .rtext .rail .moment.top{background:hsl(var(--heat) / .72);color:hsl(22 70% 13%)}
+.reader .rtext .rail .moment.top .mo-hl,.reader .rtext .rail .moment.top .mo-hl svg{color:inherit}
+.reader .rtext .rail .moment.top:hover,.reader .rtext .row:hover .rail .moment.top{background:hsl(var(--heat) / .88)}
+/* reading position on the heatmap rail */
+.hf-read,.hf-pos{position:absolute;z-index:3;pointer-events:none}
+.hf-read{width:1px;margin-left:-.5px;background:color-mix(in srgb,var(--ink) 30%,transparent)}
+.hf-pos{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--bg);transition:opacity .2s}
+/* the tracker in the heatmap's own colors: a burnt-orange dot, and the read part of the line warmed slightly */
+.hf-read{background:hsl(var(--heat) / .38)}
+.hf-pos{width:6px;height:6px;margin:-3px 0 0 -3px;background:hsl(24 80% 42%);box-shadow:0 0 0 1.5px var(--bg)}
+
+/* A thread in the margin: it hangs off its passage's pill, flat on the page, with a thin line down its left */
+.mthread-host{position:static}
+.mthread{position:absolute;z-index:4;padding:2px 0 6px 14px;margin-left:10px;border-left:1.5px solid hsl(var(--heat) / .45);background:var(--bg);animation:mthin .18s ease-out}
+@keyframes mthin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.mthread{animation:none}}
+.mthread .thread>.x{top:-4px;right:-6px}
+.mthread .compose{margin-top:14px;padding-top:0;border-top:0}
+.reader .rtext .rail .moment.on{box-shadow:inset 0 0 0 1.5px hsl(var(--heat) / .9)}
+.reader .rtext .rail .moment.under-thread{opacity:0;pointer-events:none}
+.moment .mo-label{font-weight:600;letter-spacing:.01em}
+/* Community highlight: a small orange badge sitting just above its moment's pill */
+.reader .rtext .rail .moment{position:relative}
+.moment .mo-badge{position:absolute;left:0;bottom:calc(100% + 4px);padding:2px 8px;border-radius:999px;white-space:nowrap;
+  background:hsl(var(--heat) / .72);color:hsl(22 70% 13%);font:600 10.5px/1.4 var(--sans),sans-serif;letter-spacing:.01em}
+.reader .rtext .rail .moment.community{box-shadow:inset 0 0 0 1px hsl(var(--heat) / .55)}
+.thread:not(:has(.cms)){padding-top:30px}
+.thread:not(:has(.cms)) .compose{margin-top:0}
+/* the badge reads as an award: bold label between two laurel branches, no pill */
+.moment .mo-badge{display:inline-flex;align-items:center;gap:3px;padding:0;background:none;color:hsl(22 75% 30%);font:700 10.5px/1 var(--sans),sans-serif;letter-spacing:.02em}
+.moment .mo-badge b{font-weight:700}
+.moment .mo-badge .laurel{width:9px;height:17px;flex:none;color:hsl(var(--heat) / .9)}
+.moment .mo-badge .laurel:last-child{transform:scaleX(-1)}
+.moment .mo-badge .laurel{width:8px;height:14px;color:hsl(var(--heat) / .75)}
+.moment .mo-badge{gap:4px;font-size:12.5px;bottom:calc(100% + 5px)}
+.moment .mo-badge .laurel{width:10px;height:18px}
+
+/* Connections in the margin: quiet, text-first, a thin rule on the left; darker on hover */
+.reader .rtext .rail .rel{display:block;width:max-content;max-width:min(232px,100%);margin-top:10px;padding:1px 0 1px 11px;border-left:1.5px solid color-mix(in srgb,var(--ink) 14%,transparent);color:var(--muted);text-decoration:none;transition:border-color .15s,color .15s,opacity .15s}
+.reader .rtext .rail .rel:hover{border-left-color:color-mix(in srgb,var(--ink) 45%,transparent);color:var(--ink)}
+.reader .rtext .rail .rel .rel-q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font:italic 14px/1.4 var(--serif,Newsreader),serif;color:color-mix(in srgb,var(--ink) 72%,transparent)}
+.reader .rtext .rail .rel-thread .rel-q{font-style:normal}
+.reader .rtext .rail .rel:hover .rel-q{color:var(--ink)}
+.reader .rtext .rail .rel .rel-s{display:flex;align-items:center;gap:5px;margin-top:4px;font:12px/1.3 var(--sans),sans-serif;min-width:0}
+.reader .rtext .rail .rel .rel-s svg{flex:none}
+.reader .rtext .rail .rel .rel-who{flex:none;font-weight:600}
+.reader .rtext .rail .rel .rel-on{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.reader .rtext .rail .rel-topic{display:flex;align-items:center;gap:6px;font:12.5px/1.3 var(--sans),sans-serif}
+.reader .rtext .rail .rel-topic .rel-t{font-weight:600;color:color-mix(in srgb,var(--ink) 80%,transparent)}
+.reader .rtext .rail .rel-topic .rel-n{color:var(--faint,var(--muted))}
+.reader .rtext .rail .rel.under-thread{opacity:0;pointer-events:none}
+/* arriving from a connection: the sentence it pointed to glows warm, then fades */
+.rtext .s.landed{animation:landed 2.6s ease-out}
+@keyframes landed{0%,35%{background:hsl(var(--heat) / .28)}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.rtext .s.landed{animation:none}}
+.reader .rtext .rail .rel{border-top:0;border-right:0;border-bottom:0;border-radius:0;background:none}
+.thread .cm.lead>.cmb>.bub{animation:leadring 2.8s ease-out}
+@keyframes leadring{0%,40%{box-shadow:0 0 0 2px hsl(var(--heat) / .65)}100%{box-shadow:0 0 0 2px transparent}}
+
+/* Banners: a story's image is its card cover and runs above its title */
+.cover.has-img{position:relative;background-color:#333;background-position:center;background-size:cover;background-repeat:no-repeat;color:#fff}
+.cover.has-img .cover-k{opacity:.9}
+.cover.has-img .cover-t{text-shadow:0 1px 12px rgb(0 0 0 / .35)}
+.sbanner{margin:6px 0 28px;border-radius:14px;overflow:hidden;aspect-ratio:21/9;background:var(--line)}
+.sbanner img{display:block;width:100%;height:100%;object-fit:cover}
+.lv .sbanner{margin:0 0 20px;border-radius:10px}
+.prev-banner{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;border:1px solid var(--line);font:500 12.5px/1 var(--sans),sans-serif;color:var(--muted);background:none;cursor:pointer}
+.prev-banner:hover{color:var(--ink);border-color:color-mix(in srgb,var(--ink) 30%,transparent)}
+.prev-banner.on{color:var(--ink)}
+.prev-banner span{font-size:15px;line-height:1;opacity:.6}

@@ -105,6 +105,10 @@ function run(file) {
   }
 }
 
+// Prototype only: first names for seeded readers, by description (scripts/data/prototype_people.json).
+const READER_NAMES = JSON.parse(read("scripts/data/prototype_people.json")).names;
+const nameOf = (a) => READER_NAMES[a.description] || null;
+
 function add(table, r) {
   if (table === "stories") {
     if (stories.has(r.id)) return; // on conflict (id) do nothing
@@ -115,7 +119,7 @@ function add(table, r) {
       created_at: r.created_at || new Date(NOW - 36e5 * 24 * 40 - order++ * 6e4).toISOString(),
       seed_author_key: a.key || null, author_description: a.description || "", author_affiliation: a.affiliation || null,
       author_bio: a.bio || null, author_name: a.name || null, author_photo: a.photo || null, example: !!a.example,
-      look: r.look || null, accent: r.accent || null,
+      look: r.look || null, accent: r.accent || null, banner: r.banner || null,
     });
   } else if (table === "comments") {
     const prev = comments.get(r.id) || {};
@@ -125,13 +129,13 @@ function add(table, r) {
       created_at: r.created_at || prev.created_at || new Date(NOW - 864e5 * 30).toISOString(),
       chapter: r.chapter ?? prev.chapter ?? null, paragraph: r.paragraph ?? prev.paragraph ?? null,
       start_offset: r.start_offset ?? null, end_offset: r.end_offset ?? null, quote: r.quote ?? null, kind: r.kind ?? null,
-      who: a.description || "A reader", example: !!a.example,
+      who: a.description || "A reader", who_name: nameOf(a), example: !!a.example,
     });
   } else if (table === "highlights") {
     highlights.push({ story_id: r.story_id, chapter: r.chapter, paragraph: r.paragraph, start_offset: r.start_offset ?? null, end_offset: r.end_offset ?? null });
   } else if (table === "notes") {
     const a = r.seed_author || {};
-    notes.push({ id: r.id, story_id: r.story_id, chapter: r.chapter, paragraph: r.paragraph, body: r.body, question: r.question || null, created_at: r.created_at, who: a.description || "A reader" });
+    notes.push({ id: r.id, story_id: r.story_id, chapter: r.chapter, paragraph: r.paragraph, body: r.body, question: r.question || null, created_at: r.created_at, who: a.description || "A reader", who_name: nameOf(a) });
   }
 }
 
@@ -146,6 +150,16 @@ for (const p of JSON.parse(read("scripts/data/prototype_stories.json")).stories)
     if (!at) throw new Error(`reader_highlights: not in ${p.id}: ${r.text.slice(0, 50)}`);
     for (let k = 0; k < r.n; k++) add("highlights", { story_id: p.id, chapter: at.c, paragraph: at.pp, start_offset: at.i, end_offset: at.i + r.text.length });
   }
+  // demo comments: each anchored to a sentence, with replies; shown with the Example tag like the other seeded comments
+  (p.reader_comments || []).forEach((r, n) => {
+    const at = p.chapters.flatMap((ch, c) => ch.paragraphs.map((t, pp) => ({ c, pp, i: t.indexOf(r.text) }))).find((x) => x.i >= 0);
+    if (!at) throw new Error(`reader_comments: not in ${p.id}: ${r.text.slice(0, 50)}`);
+    const id = `${p.id.slice(0, 8)}-c${n}`, when = (h) => new Date(NOW - h * 36e5).toISOString();
+    add("comments", { id, story_id: p.id, chapter: at.c, paragraph: at.pp, start_offset: at.i, end_offset: at.i + r.text.length, quote: r.text, kind: r.kind || null,
+      body: r.body, created_at: when(r.hoursAgo), seed_author: { description: r.who, example: true } });
+    (r.replies || []).forEach((x, m) => add("comments", { id: `${id}-r${m}`, story_id: p.id, parent_id: id, chapter: at.c, paragraph: at.pp,
+      body: x.body, created_at: when(x.hoursAgo), seed_author: { description: x.who, example: true } }));
+  });
 }
 
 // Highlights are stored one row per reader; the app counts readers per range, so group identical ranges.
@@ -164,8 +178,29 @@ const collections = ex.collections.map((c) => ({
   entries: ex.items.filter((e) => e.collection_id === c.id && stories.has(e.story_id)).sort((a, b) => a.position - b.position).map((e) => ({ id: e.story_id, why: e.why })),
 }));
 
+// Connections: hand-picked topics, passages and conversations shown in the reader's margin (scripts/data/prototype_connections.json).
+const findIn = (st, text) => st.chapters.flatMap((ch, c) => ch.paragraphs.map((t, pp) => ({ c, pp, i: t.indexOf(text) }))).find((x) => x.i >= 0);
+const connections = JSON.parse(read("scripts/data/prototype_connections.json")).connections.map((x) => {
+  const me = stories.get(x.story);
+  if (!me) throw new Error(`connections: no story ${x.story}`);
+  const at = findIn(me, x.at);
+  if (!at) throw new Error(`connections: not in ${x.story}: ${x.at}`);
+  const base = { story_id: me.id, chapter: at.c, paragraph: at.pp, start_offset: at.i };
+  if (x.topic) return { ...base, kind: "topic", tag: x.topic };
+  const to = [...stories.values()].find((s) => s.title.startsWith(x.to));
+  if (!to) throw new Error(`connections: no story titled ${x.to}`);
+  if (x.thread) {
+    const cm = [...comments.values()].find((m) => m.story_id === to.id && !m.parent_id && m.body.startsWith(x.thread));
+    if (!cm) throw new Error(`connections: no comment on ${x.to}: ${x.thread}`);
+    return { ...base, kind: "thread", target_id: to.id, comment_id: cm.id };
+  }
+  const q = findIn(to, x.quote);
+  if (!q) throw new Error(`connections: not in ${x.to}: ${x.quote}`);
+  return { ...base, kind: "story", target_id: to.id, target_chapter: q.c, target_paragraph: q.pp, target_start: q.i, quote: x.quote };
+});
+
 const data = {
-  builtFrom: "supabase/seed.sql, seed_examples.sql, seed_activity.sql, src/app/dev/collections/examples.json, scripts/data/prototype_stories.json",
+  builtFrom: "supabase/seed.sql, seed_examples.sql, seed_activity.sql, src/app/dev/collections/examples.json, scripts/data/prototype_stories.json, scripts/data/prototype_connections.json",
   now: new Date(NOW).toISOString(),
   themes: ["Recruiting", "Values", "PhD", "Research", "Career switch", "Entrepreneurship", "Mentors", "Product", "Consulting", "Family"],
   stories: [...stories.values()].sort((a, b) => b.created_at.localeCompare(a.created_at)),
@@ -173,8 +208,9 @@ const data = {
   highlights: [...hlCount.values()],
   notes,
   collections,
+  connections,
 };
 const out = path.join(root, "prototype", "data.js");
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, "// Generated by scripts/build-prototype-data.js from the Supabase seed files. Do not edit by hand.\nwindow.SEED = " + JSON.stringify(data) + ";\n");
-console.log(`prototype/data.js: ${data.stories.length} stories, ${data.comments.length} comments, ${data.highlights.length} highlight ranges (${highlights.length} rows), ${notes.length} notes, ${collections.length} collections`);
+console.log(`prototype/data.js: ${data.stories.length} stories, ${data.comments.length} comments, ${data.highlights.length} highlight ranges (${highlights.length} rows), ${notes.length} notes, ${collections.length} collections, ${connections.length} connections`);

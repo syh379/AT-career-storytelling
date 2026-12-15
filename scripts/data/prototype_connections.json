@@ -1,0 +1,14 @@
+{
+  "_note": "Prototype only. Hand-picked connections shown in the reader's margin beside one sentence: a topic, a passage of another story, or a conversation on another story. 'at' is text inside the sentence they sit beside; 'to' starts the other story's title; 'quote' is text in that story; 'thread' starts the body of a comment on it. Kept few on purpose: at most one per section.",
+  "connections": [
+    { "story": "4470c9b9-52de-4a75-9363-64d814a85fe6", "at": "Brain-teaser questions, like how many rats are there in New York City", "topic": "Recruiting" },
+    { "story": "4470c9b9-52de-4a75-9363-64d814a85fe6", "at": "I would argue that a distinguished product person won't immediately go", "to": "Why I picked product", "quote": "In product, finding the right question is the job." },
+    { "story": "4470c9b9-52de-4a75-9363-64d814a85fe6", "at": "In these situations, I'd take a pause and say", "to": "Six years as a nurse", "thread": "How long is long enough?" },
+    { "story": "4470c9b9-52de-4a75-9363-64d814a85fe6", "at": "A customer comes down with a question.", "to": "What a forward deployed engineer", "quote": "The job is to find out what they were actually trying to do." },
+
+    { "story": "dcceb985-9254-428f-a380-a50171d4b5c4", "at": "Everywhere I went on campus, it was the same conversation.", "topic": "Recruiting" },
+    { "story": "dcceb985-9254-428f-a380-a50171d4b5c4", "at": "What kind of work actually aligns with my values?", "to": "The offer everyone wanted", "quote": "A year in, I realised I'd never asked what I wanted the work to be for." },
+    { "story": "dcceb985-9254-428f-a380-a50171d4b5c4", "at": "One was entrepreneurship, which never clicked for me", "to": "Nothing about the startup year", "thread": "Staying resilient when things don't go your way" },
+    { "story": "dcceb985-9254-428f-a380-a50171d4b5c4", "at": "maybe I don't want to just be a software engineer", "to": "What a forward deployed engineer", "quote": "If you liked it because someone was waiting on the result, you will probably like this." }
+  ]
+}

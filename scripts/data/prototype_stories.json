@@ -1,5 +1,5 @@
 {
- "_note": "Stories seeded into the prototype only (prototype/data.js), never into Supabase. Merged by scripts/build-prototype-data.js. hoursAgo sets created_at relative to the build's fixed now. reader_highlights: anonymous demo counts (n readers highlighted that exact sentence).",
+ "_note": "Stories seeded into the prototype only (prototype/data.js), never into Supabase. Merged by scripts/build-prototype-data.js. hoursAgo sets created_at relative to the build's fixed now. reader_highlights: anonymous demo counts (n readers highlighted that exact sentence). reader_comments: demo comments (marked Example), anchored to a sentence, with replies.",
  "stories": [
   {
    "id": "4470c9b9-52de-4a75-9363-64d814a85fe6",
@@ -24,7 +24,7 @@
     "chapter": 1,
     "paragraph": 3
    },
-   "hoursAgo": 1,
+   "hoursAgo": 54,
    "chapters": [
     {
      "title": "Crazy question, right?",
@@ -101,7 +101,64 @@
      "text": "Brain-teaser questions, like how many rats are there in New York City, are really trying to pull at one thing: if there are a lot of rats in New York City, where does your mind go?",
      "n": 3
     }
-   ]
+   ],
+   "reader_comments": [
+    {
+     "text": "So I guess the first point I'm trying to make is that good product people don't solutions-engineer.",
+     "who": "Product manager, fintech",
+     "kind": "same",
+     "hoursAgo": 41,
+     "body": "I got dinged for exactly this in my first PM loop. I had a sensor network designed before I'd asked what the count was for.",
+     "replies": [
+      {
+       "who": "Third-year undergrad",
+       "hoursAgo": 33,
+       "body": "How did you catch yourself the next time?"
+      },
+      {
+       "who": "Product manager, fintech",
+       "hoursAgo": 31,
+       "body": "I write the goal at the top of the whiteboard before anything else. Sounds silly, works."
+      }
+     ]
+    },
+    {
+     "text": "Take a second, pause, think about where you need to be, and ask questions.",
+     "who": "New-grad APM",
+     "kind": "question",
+     "hoursAgo": 22,
+     "body": "How long is too long on clarifying questions in a 45-minute interview?",
+     "replies": [
+      {
+       "who": "Engineering manager",
+       "hoursAgo": 19,
+       "body": "In loops I've sat on, two or three sharp questions beat ten. The ones that change your plan are the ones that count."
+      }
+     ]
+    },
+    {
+     "text": "But when you have to approach a problem, no matter how outlandish, you digest it, and then, the same way you're digesting it, you frame it in a way that's digestible for other people.",
+     "who": "UX researcher",
+     "kind": "different",
+     "hoursAgo": 27,
+     "body": "Framing it for others is a skill, but so is knowing when to stop talking and let the interviewer steer."
+    },
+    {
+     "text": "What there is, is a singular thought process that you have.",
+     "who": "Career switcher, ex-consultant",
+     "kind": "same",
+     "hoursAgo": 12,
+     "body": "Case interviews drilled this into me. Good to hear it carries over to product."
+    },
+    {
+     "text": "That misses the fundamental point of serving the customer.",
+     "who": "Engineering lead",
+     "kind": "same",
+     "hoursAgo": 6,
+     "body": "Watched this happen on a dashboard rewrite. We shipped the solution, then found out nobody had agreed on the problem."
+    }
+   ],
+   "banner": "img/rats-band.jpg"
   }
  ]
 }

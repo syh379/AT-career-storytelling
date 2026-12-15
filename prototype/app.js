@@ -51,6 +51,9 @@
     search: svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"'),
     chevL: svg('<path d="m15 6-6 6 6 6"/>', 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'),
     chevR: svg('<path d="m9 6 6 6-6 6"/>', 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'),
+    fire: '<svg width="13" height="14" viewBox="0 0 16 18" aria-hidden="true"><path d="M8.2 1.2c.4 2.3-.7 3.7-1.9 5C5 7.6 3.5 9.2 3.5 11.6 3.5 14.6 5.6 16.8 8.3 16.8s4.7-2 4.7-4.9c0-2.3-1.1-3.6-2.1-4.9-.3 1.3-.9 2.2-1.9 2.6.6-2.9-.2-6.1-.8-8.4Z" fill="currentColor"/></svg>',
+    book: '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.2c1.8-.6 3.7-.5 5.5.6 1.8-1.1 3.7-1.2 5.5-.6v9.4c-1.8-.6-3.7-.5-5.5.6-1.8-1.1-3.7-1.2-5.5-.6z M8 3.8v9.4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+    hash: '<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5 4.8 13.5M11.2 2.5 10 13.5M2.8 6h11M2.2 10.2h11" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
     bubble: '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
     hl: '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13h4M10.5 2.5l3 3-7 7H3.5v-3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>',
     bookmark: (on) => `<svg class="ic" viewBox="0 0 24 24" fill="${on ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>`,
@@ -130,7 +133,7 @@
     return rows.map((r) => {
       const parent = r.parent_id ? byId.get(r.parent_id) : null;
       const [c, p] = anchor(parent || r);
-      return { id: r.id, parent_id: r.parent_id, c, p, body: r.body, when: ago(r.created_at), at: r.created_at, who: r.who, initials: initialsOf(r.who), hue: hueOf(r.who),
+      return { id: r.id, parent_id: r.parent_id, c, p, body: r.body, when: ago(r.created_at), at: r.created_at, who: r.who_name || r.who, role: r.who_name ? r.who : null, initials: initialsOf(r.who_name || r.who), hue: hueOf(r.who_name || r.who),
         mine: !!r.mine, example: !!r.example, kind: r.parent_id ? null : r.kind, quote: r.quote, start: r.start_offset, end: r.end_offset };
     }).sort((a, b) => (a.mine === b.mine ? a.at.localeCompare(b.at) : a.mine ? 1 : -1));
   }
@@ -409,7 +412,7 @@
     : `<span class="av av-${size}" style="background:hsl(${hueOf(name)} 32% 86%);color:hsl(${hueOf(name)} 35% 26%)" aria-hidden="true">${esc((name.trim()[0] || "?").toUpperCase())}</span>`;
   function storyCard(s, st, { by = true } = {}) {
     const b = byline(s);
-    return `<a href="#/story/${s.id}" class="card scard"><div class="cover ${toneOf(s.id)}"><span class="cover-k">${esc(s.tags[0] || "")}${b.example ? '<span class="cover-ex">Example</span>' : ""}</span><span class="cover-t">${esc(s.title)}</span></div>
+    return `<a href="#/story/${s.id}" class="card scard"><div class="cover ${s.banner ? "has-img" : toneOf(s.id)}"${s.banner ? ` style="background-image:linear-gradient(to top,rgb(0 0 0 / .66),rgb(0 0 0 / .12) 55%,rgb(0 0 0 / .28)),url('${esc(s.banner)}')"` : ""}><span class="cover-k">${esc(s.tags[0] || "")}${b.example ? '<span class="cover-ex">Example</span>' : ""}</span><span class="cover-t">${esc(s.title)}</span></div>
       ${by ? `<div class="card-by">${avatar(b.primary, "sm", b.photo)}<span class="card-who"><b>${esc(b.primary)}</b>${b.secondary ? `<span>${esc(b.secondary)}</span>` : ""}</span></div>` : ""}
       ${s.dek ? `<p class="card-d">${esc(s.dek)}</p>` : ""}
       <div class="card-stats"><span>${readMinutes(s)} min</span>${st?.highlights ? `<span>${plural(st.highlights, "highlight")}</span>` : ""}${st?.comments ? `<span>${plural(st.comments, "comment")}</span>` : ""}</div></a>`;
@@ -482,10 +485,11 @@
       <header class="shead">
         <div class="topbar"><a href="${mine ? "#/me" : "#/"}">${mine ? "← Profile" : "← Explore"}</a></div>
         ${mine ? `<div class="proto-owner"><span>Published ${fmtDate(s.created_at, true)} · ${esc({ description: "Description only", named: "Named", anonymous: "Anonymous" }[s.visibility])}</span><span class="fill"></span><a class="btn line sm" href="#/write?edit=${s.id}">Edit</a><button type="button" class="link" data-unpublish>Unpublish</button></div>` : ""}
+        ${s.banner ? `<figure class="sbanner"><img src="${esc(s.banner)}" alt=""></figure>` : ""}
         <h1 class="st">${esc(s.title)}</h1>
         <p class="dek">${esc(s.dek)}</p>
         ${s.tags.length ? `<nav class="stags" aria-label="Topics">${s.tags.map((t) => `<a href="${href("/", { tag: t })}"><span aria-hidden="true">#</span>${esc(t)}</a>`).join("")}</nav>` : ""}
-        <div class="postmeta">${writerHref ? `<a href="${writerHref}" class="byline sbyline">${bylineHtml}</a>` : `<div class="byline sbyline">${bylineHtml}</div>`}<button type="button" class="heatbtn marksbtn idle" data-marks tabindex="-1" aria-pressed="true"><svg class="key-heat" viewBox="0 0 28 12" width="28" height="12" aria-hidden="true"><path class="kh-line" d="M0 6h28"/><path class="kh-wave" d="M0 6C3 6 5 2.5 8 2.5S11 5.4 14 5.4 17 1.5 20 1.5 25 6 28 6C25 6 23 10.5 20 10.5S17 6.6 14 6.6 11 9.5 8 9.5 3 6 0 6Z"/></svg>Heatmap</button></div>
+        <div class="postmeta">${writerHref ? `<a href="${writerHref}" class="byline sbyline">${bylineHtml}</a>` : `<div class="byline sbyline">${bylineHtml}</div>`}</div>
         ${inColls.length ? `<p class="incoll">In the ${inColls.length === 1 ? "collection" : "collections"} ${inColls.map((c) => `<a href="#/collections/${c.id}">${esc(c.title)}</a>`).join(", ")}</p>` : ""}
         ${s.chapters.length > 1 && s.chapters.some((c) => c.title.trim()) ? `<nav class="toc" aria-label="Contents"><ol>${s.chapters.map((ch, c) => `<li><a href="#" data-goto="${c}"><span>${ROM[c] || c + 1}</span>${esc(ch.title || `Part ${c + 1}`)}</a></li>`).join("")}</ol></nav>` : ""}
       </header>
@@ -499,7 +503,6 @@
       save(); go("#/me");
     });
     // Save is off for now; SaveMenu below is kept for when it comes back.
-    $(".shead [data-marks]", app)?.addEventListener("click", () => { S.marks = !S.marks; save(); draw(); });
     // Contents before the story: each section jumps to its heading.
     $(".toc", app)?.addEventListener("click", (e) => { const a = e.target.closest("[data-goto]"); if (!a) return; e.preventDefault(); document.getElementById(`p-${a.dataset.goto}-0`)?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" }); });
 
@@ -535,6 +538,18 @@
       const [c, p] = query.open.split(":").map(Number);
       if (chapters[c]?.paragraphs[p] != null) R.focus = { c, p, span: null };
     }
+    // Connections: a few hand-picked topics, passages and conversations, each beside one sentence in the margin
+    const links = (SEED.connections || []).filter((x) => x.story_id === s.id && chapters[x.chapter]?.paragraphs[x.paragraph] != null).map((x) => {
+      const to = x.target_id ? allStories().find((r) => r.id === x.target_id) : null;
+      if (x.kind === "topic") return { ...x, href: href("/", { tag: x.tag }), n: allStories().filter((r) => r.id !== s.id && r.tags.includes(x.tag)).length };
+      if (!to) return null;
+      if (x.kind === "thread") {
+        const cm = SEED.comments.find((m) => m.id === x.comment_id);
+        if (!cm) return null;
+        return { ...x, title: to.title, body: cm.body, who: cm.who_name || cm.who, n: 1 + SEED.comments.filter((m) => m.parent_id === cm.id).length, href: href(`/story/${to.id}`, { thread: cm.id }) };
+      }
+      return { ...x, title: to.title, href: href(`/story/${to.id}`, { at: `${x.target_chapter}:${x.target_paragraph}:${x.target_start}` }) };
+    }).filter(Boolean);
     const order = chapters.flatMap((ch, c) => ch.paragraphs.map((_, p) => ({ c, p })));
     const idxOf = (c, p) => order.findIndex((x) => x.c === c && x.p === p);
     const lenOf = (c, p) => chapters[c].paragraphs[p].length;
@@ -628,38 +643,37 @@
     function countKinds(list) { const k = { same: 0, question: 0, different: 0, total: 0 }; list.forEach((c) => { if (c.kind) { k[c.kind]++; k.total++; } }); return k; }
     const kindSummary = (k) => Object.keys(KIND_LABEL).filter((x) => k[x] > 0).sort((a, b) => k[b] - k[a]).map((x) => `${k[x]} ${KIND_LABEL[x][k[x] === 1 ? 0 : 1]}`).join(" · ");
 
+    // The conversation beside the story: just the comments and one box to add to them. The passage itself
+    // is already marked in the text, so it isn't repeated here.
     function thread(st, byPara) {
-      const { c, p } = R.focus, k = keyOf(c, p), span = spanFor(c, p, R.focus.span, st), cnt = rangeCount(st, R.hl, c, p, span);
-      const segs = R.focus.segs || [{ c, p, ...span }], quote = segText(segs);
-      const mineAll = cnt.mine || segs.some((x) => rangeCount(st, R.hl, x.c, x.p, x).mine);
-      const list = byPara.get(k) || [], top = list.filter((x) => !x.parent_id), kids = (id) => list.filter((x) => x.parent_id === id), kinds = countKinds(top);
-      const relatedCount = k === mainKey ? related.length : 0, d = R.draft;
-      const row = (x, depth) => `<li class="cm${x.mine ? " mine" : ""}"><span class="av" style="background:hsl(${x.hue} 32% 86%);color:hsl(${x.hue} 35% 26%)" aria-hidden="true">${esc(x.initials)}</span>
-        <div class="cmb"><div class="cmh"><b>${esc(x.who)}</b>${x.example ? '<span class="example">Example</span>' : ""}<span class="when">${x.when}</span></div>
-        ${x.kind ? `<span class="kchip k-${x.kind}">${KIND_LABEL[x.kind][0]}</span>` : ""}${x.quote && x.quote !== quote ? `<q class="cq">${esc(x.quote)}</q>` : ""}<p>${esc(x.body)}</p>
-        ${depth === 0 ? `<button class="link sm" data-reply="${x.id}">Reply</button>` : ""}${kids(x.id).length ? `<ul class="replies">${kids(x.id).map((y) => row(y, 1)).join("")}</ul>` : ""}</div></li>`;
+      const { c, p } = R.focus, k = keyOf(c, p), d = R.draft;
+      const span0 = R.focus.span || spanFor(c, p, null, st), text = chapters[c].paragraphs[p];
+      const from = R.focus.whole || !span0 ? null : sentenceAt(text, span0.start)[0], to = from == null ? null : Math.max(span0.end, from + 1), byId = cmById();
+      const list = (byPara.get(k) || []).filter((x) => { if (from == null) return true; const a = anchorOf(rootOf(x, byId), st)?.[0]; return a >= from && a < to; });
+      const lead = R.focus.lead, top = list.filter((x) => !x.parent_id).sort((a, b) => (b.id === lead) - (a.id === lead)), kids = (id) => list.filter((x) => x.parent_id === id);
+      // chat bubbles: name and words inside the bubble; time, Example and Reply underneath. Your own sit on the right.
+      const row = (x, depth) => `<li class="cm${x.mine ? " mine" : ""}${x.id === lead ? " lead" : ""}">${x.mine ? "" : `<span class="av" style="background:hsl(${x.hue} 32% 86%);color:hsl(${x.hue} 35% 26%)" aria-hidden="true">${esc(x.initials)}</span>`}
+        <div class="cmb"><div class="bub">${x.mine ? "" : `<div class="who"><b>${esc(x.who)}</b>${x.role ? `<span class="role">${esc(x.role)}</span>` : ""}</div>`}<p>${esc(x.body)}</p></div>
+        <div class="cm-meta"><span class="when">${x.when}</span>${x.example ? '<span class="example">Example</span>' : ""}${depth === 0 ? `<button type="button" class="cm-reply" data-reply="${x.id}">Reply</button>` : ""}</div>
+        ${kids(x.id).length ? `<ul class="replies">${kids(x.id).map((y) => row(y, 1)).join("")}</ul>` : ""}</div></li>`;
       const replyTo = d.replyTo ? list.find((x) => x.id === d.replyTo) : null;
-      return `<div class="thread" role="region" aria-label="Conversation on this passage">
-        <div class="th-head"><span class="lbl">${ROM[c] || c + 1}. ${esc(chapters[c].title)}</span><button class="x" data-close aria-label="Close">×</button></div>
-        <blockquote class="th-quote">${esc(quote.length > 280 ? quote.slice(0, 277).trimEnd() + "..." : quote)}</blockquote>
-        <div class="th-hl"><button class="hlbtn2${mineAll ? " on" : ""}" aria-pressed="${mineAll}" data-thl="${mineAll ? 0 : 1}">${I.hl}${mineAll ? "Highlighted" : "Highlight"}</button>${cnt.n > 0 || mineAll ? `<span class="cnt">${countLine(cnt.n, mineAll)}</span>` : ""}</div>
-        ${kinds.total > 0 ? `<p class="th-kinds">${kindSummary(kinds)}</p>` : ""}
+      return `<div class="thread" role="region" aria-label="Conversation">
+        <button class="x" data-close aria-label="Close">×</button>
         ${top.length ? `<ul class="cms">${top.map((x) => row(x, 0)).join("")}</ul>` : ""}
-        <form class="reply" data-post>
-          ${replyTo ? `<div class="note">Replying to <b>${esc(replyTo.who)}</b> <button type="button" class="link sm" data-reply="">Cancel</button></div>`
-            : `<div class="kinds-pick" role="group" aria-label="Kind of response (optional)">${Object.keys(KIND_LABEL).map((kk) => `<button type="button" data-kind="${kk}" aria-pressed="${d.kind === kk}">${kk === "same" ? "Same here" : kk === "question" ? "Question" : "Different view"}</button>`).join("")}</div>`}
-          <textarea name="body" rows="2" placeholder="${replyTo ? "Write a reply" : "Respond to this passage"}" aria-label="Comment">${esc(d.body)}</textarea>
-          <div class="reply-go"><button class="btn sm"${d.body.trim() ? "" : " disabled"}>${replyTo ? "Reply" : "Post"}</button></div>
+        <form class="compose" data-post>
+          ${replyTo ? `<div class="compose-to"><span>Replying to <b>${esc(replyTo.who)}</b></span><button type="button" class="x sm" data-reply="" aria-label="Cancel reply">×</button></div>` : ""}
+          <div class="compose-row"><textarea name="body" rows="1" placeholder="${replyTo ? "Add a reply" : "Add a comment"}" aria-label="${replyTo ? "Reply" : "Comment"}">${esc(d.body)}</textarea>
+            <button class="compose-go" aria-label="${replyTo ? "Reply" : "Post"}"${d.body.trim() ? "" : " disabled"}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div>
         </form>
-        ${canNote ? `<div class="th-note">${d.sent ? '<p class="note"><b>Sent.</b> Only the writer can read it.</p>' : `<button class="link" aria-expanded="${d.noteOpen}" data-noteopen>This shaped my thinking <span class="note">· private to the writer</span></button>
-          ${d.noteOpen ? `<form data-note><textarea name="note" rows="2" placeholder="What it changed for you (optional)" aria-label="Private note">${esc(d.note)}</textarea><input name="q" value="${esc(d.q)}" placeholder="A question for the writer (optional, no referral requests)" aria-label="Question for the writer"><button class="btn sm">Send privately</button></form>` : ""}`}</div>` : ""}
-        ${relatedCount > 0 ? `<a class="link th-rel" href="#" data-torelated>${relatedCount} ${relatedCount === 1 ? "story" : "stories"} from others who faced this moment ↓</a>` : ""}
+        ${canNote && d.noteOpen ? `<div class="th-note">${d.sent ? '<p class="note"><b>Sent.</b> Only the writer can read it.</p>' : `<form data-note><textarea name="note" rows="2" placeholder="What it changed for you (optional)" aria-label="Private note">${esc(d.note)}</textarea><input name="q" value="${esc(d.q)}" placeholder="A question for the writer (optional, no referral requests)" aria-label="Question for the writer"><button class="btn sm">Send privately</button></form>`}</div>` : ""}
       </div>`;
     }
 
     // --- the annotation panel: a centered panel in the right margin when there is room, else a dock at the bottom
     // Where things go. The tools float as a slim dock on the right edge when it clears the text and comment bubbles;
     // otherwise they sit in a dock at the bottom. A thread needs more room: beside the text, or in a bottom sheet.
+    // Threads open in the margin itself wherever the margin pills show (wide screens).
+    const marginThreads = () => { const r = $(".rtext .rail", rd); return !!r && getComputedStyle(r).display !== "none"; };
     function layout() {
       const p = $(".rtext p", rd);
       if (!p) return { rail: false, side: false };
@@ -667,6 +681,8 @@
       const room = window.innerWidth - left - 20;
       return { rail: window.innerWidth - 16 - 52 >= left - 24, side: room >= 250, left: Math.round(left), width: Math.round(Math.min(room, 340)) };
     }
+    // a laurel branch for the Community highlight badge (the right one is mirrored in CSS)
+    const LAUREL = '<svg class="laurel" viewBox="0 0 10 18" aria-hidden="true"><path d="M7.8 17.2C4.6 14.6 3.6 9.6 4.8 3" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="2.6" cy="6" rx="1.05" ry="2.3" transform="rotate(-28 2.6 6)"/><ellipse cx="2.6" cy="10.6" rx="1.05" ry="2.3" transform="rotate(-48 2.6 10.6)"/><ellipse cx="4" cy="14.6" rx="1.05" ry="2.3" transform="rotate(-66 4 14.6)"/><ellipse cx="4.9" cy="2.4" rx="1.05" ry="2.3" transform="rotate(8 4.9 2.4)"/></g></svg>';
     const PLUS_ICON = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>';
     const CHECK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
     const LINK_ICON = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>';
@@ -687,11 +703,15 @@
     function panel(st, byPara) {
       const L = layout(), host = $(".annot-host", rd);
       R.side = L.side; R.rail = L.rail;
-      if (R.focus) {
+      const inMargin = !!R.focus && marginThreads();
+      const mh = $(".mthread-host", rd);
+      if (mh) mh.innerHTML = inMargin ? `<section class="mthread" aria-label="Conversation">${thread(st, byPara)}</section>` : "";
+      if (R.focus && !inMargin) {
         host.dataset.sig = "";
         host.innerHTML = L.side ? `<aside class="annot side has-thread" style="left:${L.left}px;width:${L.width}px" aria-label="Conversation">${thread(st, byPara)}</aside>` : "";
         return;
       }
+      if (host.querySelector(".has-thread")) { host.innerHTML = ""; host.dataset.sig = ""; }
       const mode = L.rail ? "rail" : "dock", cur = colorOf(activeColor());
       const sig = [mode, colors().map((c) => c.key + c.swatch + c.name).join(","), cur.key, R.tool, R.pal, R.adding, R.renaming].join("|");
       if (host.dataset.sig !== sig) {
@@ -729,21 +749,68 @@
     }
 
     // Community heat: how strongly readers gravitate to each sentence, in four steps relative to the story's hottest line.
+    // Where each conversation sits: on its own sentence when it has one; a comment on the whole paragraph (or the
+    // story) sits on the paragraph's most-highlighted sentence, else its first. Every comment and reply in a
+    // conversation warms that sentence, so conversations and the heatmap's swells line up.
+    // Which sentence a conversation belongs to: its own when it has one; a comment on a whole paragraph (or the
+    // story) belongs to that paragraph's most-highlighted sentence, else its first. Replies follow their comment.
+    // Pills, heat and threads all use this, so a pill's count is exactly what its conversation shows.
+    const cmById = () => new Map(R.comments.map((m) => [m.id, m]));
+    const rootOf = (m, byId) => { let r = m; for (let i = 0; r.parent_id && byId.has(r.parent_id) && i < 50; i++) r = byId.get(r.parent_id); return r; };
+    function anchorOf(root, st) {
+      const text = chapters[root.c]?.paragraphs[root.p];
+      if (text == null) return null;
+      if (root.start != null) return sentenceAt(text, root.start);
+      const best = st.filter((x) => x.c === root.c && x.p === root.p).sort((a, b) => b.n - a.n)[0];
+      return best ? sentenceAt(text, best.start) : sentences(text)[0] || null;
+    }
+    let chipAt = new Map(), talkAt = [];
     function heatOf(st) {
       const items = st.map((x) => ({ c: x.c, p: x.p, start: x.start, end: x.end, score: x.n - (x.mine ? 1 : 0), hl: x.n, cm: 0 }));
-      R.comments.filter((m) => !m.parent_id && m.start != null).forEach((m) => {
-        const text = chapters[m.c]?.paragraphs[m.p];
-        if (text == null) return;
-        const [a, b] = sentenceAt(text, m.start);
-        let it = items.find((x) => x.c === m.c && x.p === m.p && x.start === a);
-        if (!it) { it = { c: m.c, p: m.p, start: a, end: b, score: 0, hl: 0, cm: 0 }; items.push(it); }
+      const byId = cmById();
+      R.comments.forEach((m) => {
+        const root = rootOf(m, byId), at = anchorOf(root, st);
+        if (!at) return;
+        const [a, b] = at;
+        let it = items.find((x) => x.c === root.c && x.p === root.p && x.start === a);
+        if (!it) { it = { c: root.c, p: root.p, start: a, end: b, score: 0, hl: 0, cm: 0 }; items.push(it); }
         it.cm++;
-        if (!m.mine) it.score += 2;
+        if (!m.mine) it.score += m === root ? 2 : 1;
       });
+      // each paragraph's chip goes beside its most-discussed sentence
+      talkAt = items.filter((x) => x.cm > 0);
+      chipAt = new Map();
+      items.filter((x) => x.cm > 0).forEach((x) => { const k = keyOf(x.c, x.p), cur = chipAt.get(k); if (!cur || x.cm > cur.cm) chipAt.set(k, x); });
       const max = Math.max(0, ...items.map((x) => x.score));
       return items.filter((x) => x.score >= 2).map((x) => ({ ...x, level: Math.max(1, Math.ceil((x.score / max) * 4)) }));
     }
-    let lastSt = null, lastByPara = null, lastHeat = [], heatSpots = [];
+    function momentsOf(heat) {
+      const siOf = (x) => sentences(chapters[x.c].paragraphs[x.p]).findIndex(([a]) => a === x.start);
+      const talk = talkAt.map((x) => ({ ...(heat.find((h) => h.c === x.c && h.p === x.p && h.start === x.start) || x), cm: x.cm, talk: true }));
+      const big = heat.filter((x) => x.level >= 3).sort((a, b) => b.score - a.score);
+      const out = [];
+      for (const x of [...talk, ...big]) {
+        const si = siOf(x);
+        if (out.some((m) => m.c === x.c && m.p === x.p && m.si === si)) continue;
+        out.push({ ...x, si });
+      }
+      out.sort((a, b) => a.c - b.c || a.p - b.p || a.si - b.si);
+      const merged = [];
+      for (const m of out) {
+        const prev = merged[merged.length - 1];
+        if (prev && prev.c === m.c && prev.p === m.p && m.si - prev.sis[prev.sis.length - 1] <= 1) {
+          prev.sis.push(m.si); prev.end = m.end;
+          prev.hl = Math.max(prev.hl || 0, m.hl || 0); prev.cm = (prev.cm || 0) + (m.cm || 0); prev.talk = prev.talk || m.talk;
+        } else merged.push({ ...m, sis: [m.si] });
+      }
+      out.length = 0; out.push(...merged);
+      // "Community highlight": the most interacted moments (highlights, and comments counted double),
+      // those within reach of the busiest, at most three
+      const act = (m) => (m.hl || 0) + 2 * (m.cm || 0), most = Math.max(0, ...out.map(act));
+      out.filter((m) => most > 0 && act(m) >= most * 0.6).sort((a, b) => act(b) - act(a)).slice(0, 3).forEach((m) => { m.community = true; });
+      return out;
+    }
+    let lastSt = null, lastByPara = null;
     function draw() {
       hovKey = null;
       const st = stats(), popular = popularOf(st), byPara = new Map();
@@ -751,9 +818,8 @@
       lastSt = st; lastByPara = byPara;
       syncColorStyles();
       const focus = R.focus;
-      const heat = heatOf(st), anyHeat = heat.length > 0;
-      lastHeat = heat;
-      rd.className = `reader tool-${R.tool}${S.marks ? "" : " nomarks"}${focus ? " has-focus" : ""}`;
+      const heat = heatOf(st), anyHeat = heat.length > 0, moments = momentsOf(heat);
+      rd.className = `reader tool-${R.tool}${focus ? " has-focus" : ""}`;
       rd.style.setProperty("--hl-hover", `color-mix(in srgb,${colorOf(activeColor()).swatch} 22%,#fff)`);
       const paras = chapters.map((ch, c) => `<section>${chapters.length > 1 || ch.title ? `<div class="row"><h2 class="chap">${chapters.length > 1 ? `<em>${ROM[c] || c + 1}</em>` : ""}${esc(ch.title)}${chapters.length > 1 ? `<button type="button" class="chap-link" data-copylink="${c}" aria-label="Copy link to this section">${LINK_ICON}<span class="chap-done" aria-hidden="true">Copied</span></button>` : ""}</h2><div class="rail"></div></div>` : ""}
         ${ch.paragraphs.map((text, p) => {
@@ -761,7 +827,16 @@
           const focSeg = focus?.segs?.find((x) => x.c === c && x.p === p) || (isFocus ? spanFor(c, p, focus.span, st) : null);
           const inner = marked(text, st.filter((x) => x.c === c && x.p === p), heat.filter((x) => x.c === c && x.p === p), myColored(c, p, text.length), [], focSeg);
           return `<div class="row${isFocus ? " focus" : ""}${k === mainKey ? " pullrow" : ""}" id="p-${c}-${p}"><div class="cell"><p data-k="${k}"${k === mainKey ? ' class="pull"' : ""}>${inner}${count > 0 && !R.wide ? `<button class="ibub" aria-label="${count} comments" data-open="${k}">${I.bubble} ${count}</button>` : ""}</p></div>
-            <div class="rail">${count > 0 ? `<button class="mbub" data-open="${k}" aria-label="${count} comments on this paragraph">${I.bubble} ${count}</button>` : ""}</div></div>`;
+            <div class="rail">${moments.filter((m) => m.c === c && m.p === p).map((m) => {
+              const cm = m.cm || 0, hl = m.hl || 0;
+              const label = [m.community ? "Community highlight" : "", hl ? `${hl} ${hl === 1 ? "highlight" : "highlights"}` : "", cm ? `${cm} ${cm === 1 ? "comment" : "comments"}` : ""].filter(Boolean).join(", ");
+              return `<button class="mbub moment${m.community ? " community" : ""}" data-moment="${c}:${p}:${m.start}:${m.end}" aria-label="${label}">${m.community ? `<span class="mo-badge" aria-hidden="true">${LAUREL}<b>Community highlight</b>${LAUREL}</span>` : ""}${hl ? `<span class="mo-hl">${I.fire}${hl}</span>` : ""}${cm ? `<span class="mo-cm">${I.bubble}${cm}</span>` : ""}</button>`;
+            }).join("")}${links.filter((x) => x.chapter === c && x.paragraph === p).map((x) => {
+              const [a, b] = sentenceAt(text, x.start_offset), at = `data-at="${c}:${p}:${a}:${b}"`;
+              if (x.kind === "topic") return `<a class="rel rel-topic" ${at} href="${x.href}">${I.hash}<span class="rel-t">${esc(x.tag)}</span><span class="rel-n">${plural(x.n, "story", "stories")}</span></a>`;
+              if (x.kind === "thread") return `<a class="rel rel-thread" ${at} href="${x.href}"><span class="rel-q">${esc(x.body)}</span><span class="rel-s">${I.bubble}<span class="rel-who">${esc(x.who)}</span><span class="rel-on">${esc(x.title)}</span></span></a>`;
+              return `<a class="rel rel-story" ${at} href="${x.href}"><span class="rel-q">${esc(x.quote)}</span><span class="rel-s">${I.book}<span class="rel-on">${esc(x.title)}</span></span></a>`;
+            }).join("")}</div></div>`;
         }).join("")}</section>`).join("");
       const top3 = [...st].filter((x) => x.n >= 2).sort((a, b) => b.n - a.n).slice(0, 3);
       const kinds = countKinds(R.comments.filter((x) => !x.parent_id));
@@ -769,7 +844,7 @@
       const wname = by.primary;
       const keepHost = $(".annot-host", rd);
       rd.innerHTML = `
-        <div class="rtext"><svg class="heatfield" aria-hidden="true"></svg><button type="button" class="hf-tip" data-heatopen hidden></button>${paras}</div>
+        <div class="rtext"><svg class="heatfield" aria-hidden="true"></svg><div class="mthread-host"></div><span class="hf-read" aria-hidden="true"></span><span class="hf-pos" aria-hidden="true"></span>${paras}</div>
         <div class="annot-host"></div>
         <div class="sheet-host"></div>
         <div class="endmark" aria-hidden="true"><span></span></div>
@@ -787,8 +862,6 @@
       $$(".rellist [data-more-hidden]", rd).forEach((el) => { el.style.display = "none"; });
       if (keepHost) $(".annot-host", rd).replaceWith(keepHost);
       // Show/hide highlights lives in the byline row, so it can appear without moving the story.
-      const mb = $(".shead .marksbtn", app);
-      if (mb) { mb.classList.toggle("idle", !anyHeat); mb.tabIndex = anyHeat ? 0 : -1; mb.setAttribute("aria-pressed", String(!!S.marks)); }
       panel(st, byPara);
       // Narrow screens: the thread opens in a bottom sheet instead of the side panel.
       if (focus && !R.side) $(".sheet-host", rd).innerHTML = `<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="false" aria-label="Conversation"><div class="grab" data-close><span></span></div><div class="sheet-body">${thread(st, byPara)}</div></div>`;
@@ -807,7 +880,7 @@
       const sv = $(".heatfield", rd), box = $(".rtext", rd);
       if (!sv || !box) return;
       const spans = $$(".rtext .heat", rd), ps = $$(".rtext p[data-k]", rd);
-      if (!spans.length || !ps.length) { sv.style.display = "none"; return; }
+      if (!spans.length || !ps.length) { sv.style.display = "none"; placeRail(); placeThread(); return; }
       const bx = box.getBoundingClientRect(), col = ps[0].getBoundingClientRect();
       const y0 = col.top - bx.top, y1 = ps[ps.length - 1].getBoundingClientRect().bottom - bx.top, H = Math.ceil(y1 - y0);
       const lh = parseFloat(getComputedStyle(ps[0]).lineHeight) || 30;
@@ -839,72 +912,62 @@
       sv.style.display = "";
       sv.setAttribute("viewBox", `0 0 ${W} ${H}`);
       Object.assign(sv.style, { left: `${col.right - bx.left + gap - C}px`, top: `${y0}px`, width: `${W}px`, height: `${H}px` });
-      sv.innerHTML = `<rect class="hf-line" x="${C - 0.5}" y="0" width="1" height="${H}"/><path class="hf-wave" d="M${C} 0${down}L${C + pts[N - 1][0]} ${pts[N - 1][1]}${up}Z"/><rect class="hf-hit" x="-10" y="0" width="${W + 20}" height="${H}"/>`;
-      // where each spot's sentence sits, for tracing the rail
-      heatSpots = lastHeat.map((h) => {
-        const para = $(`#p-${h.c}-${h.p} p[data-k]`, rd), si = sentences(chapters[h.c].paragraphs[h.p]).findIndex(([a]) => a === h.start);
-        const els = para && si >= 0 ? $$(`.s[data-si="${si}"]`, para) : [];
-        const rects = els.flatMap((el) => [...el.getClientRects()]);
-        if (!rects.length) return null;
-        const top = Math.min(...rects.map((r) => r.top)) - bx.top, bottom = Math.max(...rects.map((r) => r.bottom)) - bx.top;
-        return { ...h, els, top, bottom, mid: (top + bottom) / 2 };
-      }).filter(Boolean);
-      railX = col.right - bx.left + gap;
-      if (traced) trace(heatSpots.find((x) => x.c === traced.c && x.p === traced.p && x.start === traced.start) || null);
+      railAt = { x: col.right - bx.left + gap, y0, H };
+      trackScroll();
+      sv.innerHTML = `<rect class="hf-line" x="${C - 0.5}" y="0" width="1" height="${H}"/><path class="hf-wave" d="M${C} 0${down}L${C + pts[N - 1][0]} ${pts[N - 1][1]}${up}Z"/>`;
+      placeRail();
     }
-
-    // Tracing the rail: the sentence a swell belongs to gets an orange underline, and a small label gives its counts.
-    // Click (or tap the label) to open that sentence's conversation.
-    let traced = null, railX = 0, untraceT = 0;
-    function spotAt(y) {
-      const lh = parseFloat(getComputedStyle($(".rtext p[data-k]", rd) || rd).lineHeight) || 30;
-      let best = null, bestD = Infinity;
-      for (const sp of heatSpots) {
-        if (y < sp.top - lh * 0.75 || y > sp.bottom + lh * 0.75) continue;
-        const d = y < sp.top ? sp.top - y : y > sp.bottom ? y - sp.bottom : 0, score = d - sp.score * 0.01;
-        if (score < bestD) { bestD = score; best = sp; }
-      }
-      return best;
+    // Everything in the margin centres on its sentence (a moment's pill beside its swell, a connection beside its line),
+    // then items that would touch nudge apart, in reading order.
+    function placeRail() {
+      const items = $$(".rtext .rail .moment, .rtext .rail .rel", rd);
+      items.forEach((b) => b.style.transform = "");
+      items.forEach((b) => {
+        const spec = (b.dataset.moment || b.dataset.at).split(":").map(Number), at = { c: spec[0], p: spec[1], start: spec[2] };
+        const me = spec[3], para = $(`#p-${at.c}-${at.p} p[data-k]`, rd);
+        const sis = sentences(chapters[at.c].paragraphs[at.p]).map(([a], i) => (a >= at.start && a < me ? i : -1)).filter((i) => i >= 0);
+        const rects = sis.flatMap((si) => $$(`.s[data-si="${si}"]`, para).flatMap((el) => [...el.getClientRects()]));
+        if (!rects.length) return;
+        const mid = (Math.min(...rects.map((r) => r.top)) + Math.max(...rects.map((r) => r.bottom))) / 2, r = b.getBoundingClientRect();
+        b.style.transform = `translateY(${Math.round(mid - (r.top + r.height / 2))}px)`;
+      });
+      queueMicrotask(placeThread);
+      let lastBottom = -Infinity;
+      items.map((b) => [b, b.getBoundingClientRect()]).sort((x, y) => x[1].top - y[1].top).forEach(([b, r]) => {
+        const badge = b.querySelector(".mo-badge")?.offsetHeight || 0, push = lastBottom + 4 + (badge ? badge + 4 : 0) - r.top;
+        if (push > 0) { b.style.transform = `translateY(${(parseFloat(b.style.transform.slice(11)) || 0) + push}px)`; lastBottom = r.bottom + push; } else lastBottom = r.bottom;
+      });
     }
-    function trace(sp) {
-      clearTimeout(untraceT);
-      // the open conversation already says all this
-      const f = R.focus, fs = f && (f.span || spanFor(f.c, f.p, null));
-      if (sp && f && f.c === sp.c && f.p === sp.p && fs && fs.start < sp.end && fs.end > sp.start) sp = null;
-      $$(".rtext .traced", rd).forEach((x) => x.classList.remove("traced"));
-      const tip = $(".hf-tip", rd), sv = $(".heatfield", rd);
-      traced = sp;
-      sv?.classList.toggle("on-spot", !!sp);
-      if (!sp || !tip) { if (tip) tip.hidden = true; return; }
-      sp.els.forEach((x) => x.classList.add("traced"));
-      const parts = [sp.hl ? `<b>${sp.hl}</b> ${sp.hl === 1 ? "highlight" : "highlights"}` : "", sp.cm ? `<b>${sp.cm}</b> ${sp.cm === 1 ? "comment" : "comments"}` : ""].filter(Boolean);
-      tip.innerHTML = parts.join('<span class="hf-dot" aria-hidden="true">·</span>');
-      tip.setAttribute("aria-label", `${parts.join(", ").replace(/<\/?b>/g, "")}. Open conversation`);
-      tip.hidden = false;
-      // beside the rail; on narrow screens, where there's no room to its right, just left of it
-      const room = document.documentElement.clientWidth - ($(".rtext", rd).getBoundingClientRect().left + railX);
-      tip.classList.toggle("left", room < tip.offsetWidth + 24);
-      tip.style.left = `${railX}px`;
-      tip.style.top = `${sp.mid}px`;
+    function placeThread() {
+      const t = $(".mthread", rd), box = $(".rtext", rd);
+      $$(".rtext .rail .under-thread", rd).forEach((b) => b.classList.remove("under-thread"));
+      $$(".rtext .rail .moment.on", rd).forEach((b) => b.classList.remove("on"));
+      if (!t || !box || !R.focus) return;
+      const bx = box.getBoundingClientRect(), f = R.focus, span = f.span || spanFor(f.c, f.p, null);
+      const pills = $$(".rtext .rail .moment", rd), mine = pills.find((b) => { const [c, p, a] = b.dataset.moment.split(":").map(Number); return c === f.c && p === f.p && span && a === span.start; })
+        || pills.find((b) => b.dataset.moment.startsWith(`${f.c}:${f.p}:`));
+      const para = $(`#p-${f.c}-${f.p} p[data-k]`, rd), pr = para?.getBoundingClientRect();
+      const anchor = mine ? mine.getBoundingClientRect() : null;
+      const x = anchor ? anchor.left : (pr ? pr.right + 56 : bx.right + 56);
+      const top = anchor ? anchor.bottom + 8 : ($(".rtext .foc", rd)?.getBoundingClientRect().top ?? pr?.top ?? bx.top);
+      const width = Math.max(240, Math.min(340, innerWidth - x - 84));
+      Object.assign(t.style, { left: `${x - bx.left}px`, top: `${top - bx.top}px`, width: `${width}px` });
+      if (mine) mine.classList.add("on");
+      const tr = t.getBoundingClientRect();
+      $$(".rtext .rail .moment, .rtext .rail .rel", rd).forEach((b) => { if (b === mine) return; const r = b.getBoundingClientRect(); if (r.bottom > tr.top - 6 && r.top < tr.bottom + 6) b.classList.add("under-thread"); });
     }
-    const untrace = () => { clearTimeout(untraceT); untraceT = setTimeout(() => trace(null), 220); };
-    const openSpot = (sp) => { trace(null); threadOn([{ c: sp.c, p: sp.p, start: sp.start, end: sp.end }]); };
-    rd.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "touch") return;
-      if (e.target.closest(".hf-tip")) { clearTimeout(untraceT); return; }
-      if (!e.target.closest(".hf-hit")) { if (traced) untrace(); return; }
-      const sp = spotAt(e.clientY - $(".rtext", rd).getBoundingClientRect().top);
-      if (sp) { if (sp !== traced) trace(sp); else clearTimeout(untraceT); } else if (traced) untrace();
-    });
-    rd.addEventListener("click", (e) => {
-      if (e.target.closest("[data-heatopen]")) { if (traced) openSpot(traced); return; }
-      const hit = e.target.closest(".hf-hit");
-      if (!hit) { if (traced && !e.target.closest(".hf-tip")) trace(null); return; }
-      const sp = spotAt(e.clientY - $(".rtext", rd).getBoundingClientRect().top);
-      // a tap shows the counts first; a click (or a second tap on the same swell) opens the conversation
-      if (!sp) { trace(null); return; }
-      if (hover.matches && sp !== traced) trace(sp); else openSpot(sp);
-    });
+    // Where you are: a small dot rides the rail at the reading line (40% down the screen), and the hairline above it
+    // darkens a little to show how far you've read.
+    let railAt = null;
+    function trackScroll() {
+      const box = $(".rtext", rd), dot = $(".hf-pos", rd), line = $(".hf-read", rd);
+      if (!railAt || !box || !dot) return;
+      const y = Math.max(0, Math.min(railAt.H, innerHeight * 0.4 - box.getBoundingClientRect().top - railAt.y0));
+      const on = y > 0 && y < railAt.H;
+      dot.style.cssText = `left:${railAt.x}px;top:${railAt.y0 + y}px;opacity:${on ? 1 : 0}`;
+      line.style.cssText = `left:${railAt.x}px;top:${railAt.y0}px;height:${y}px`;
+    }
+    { let raf = 0; listen(window, "scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(trackScroll); }, { passive: true }); }
     { let raf = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(paintHeat); }); ro.observe(rd); cleanups.push(() => ro.disconnect()); }
     document.fonts?.ready.then(() => paintHeat());
 
@@ -947,7 +1010,18 @@
     let tipEl = null;
     const dropTip = () => { tipEl?.remove(); tipEl = null; };
 
-    rd.addEventListener("mouseup", (e) => { if (!hover.matches && e.target.closest(".rtext")) pickSelection(); });
+    // Clicking anywhere outside an open thread closes it. That click only closes: it doesn't also highlight a sentence.
+    let dismissing = false;
+    listen(document, "pointerdown", (e) => {
+      if (!R.focus || e.button > 0) return;
+      if (e.target.closest(".mthread, .thread, .sheet, .annot, [data-moment], [data-open], .proto-flag")) return;
+      dismissing = true;
+      R.focus = null; draw();
+    }, true);
+    // the closing click ends when the button comes up (its click, if the browser still sends one, is swallowed first)
+    listen(document, "pointerup", () => { if (dismissing) setTimeout(() => { dismissing = false; }, 0); }, true);
+    listen(document, "click", (e) => { if (dismissing) { dismissing = false; e.stopPropagation(); e.preventDefault(); window.getSelection()?.removeAllRanges(); } }, true);
+    rd.addEventListener("mouseup", (e) => { if (!dismissing && !hover.matches && e.target.closest(".rtext")) pickSelection(); });
     rd.addEventListener("mousemove", (e) => {
       const el = e.target.closest(".rtext [data-n]");
       if (!el || hover.matches) { dropTip(); return; }
@@ -968,7 +1042,7 @@
     rd.addEventListener("mousedown", (e) => { if (e.target.closest(".annot") && !e.target.closest("input, textarea")) e.preventDefault(); });
     rd.addEventListener("input", (e) => {
       const t = e.target;
-      if (t.name === "body") { R.draft.body = t.value; const b = t.form.querySelector(".reply-go .btn"); if (b) b.disabled = !t.value.trim(); }
+      if (t.name === "body") { R.draft.body = t.value; const b = t.form.querySelector(".compose-go"); if (b) b.disabled = !t.value.trim(); t.style.height = "auto"; t.style.height = `${Math.min(t.scrollHeight, 160)}px`; }
       else if (t.name === "note") R.draft.note = t.value;
       else if (t.name === "q") R.draft.q = t.value;
       else if (t.name === "rname") R.renameVal = t.value;
@@ -997,7 +1071,7 @@
         const st = stats(), span = spanFor(c, p, R.focus.span, st), segs = R.focus.segs || [{ c, p, ...span }];
         const reply = R.draft.replyTo;
         S.comments.push({ id: newId("c"), story_id: s.id, parent_id: reply || null, body, created_at: new Date().toISOString(), chapter: c, paragraph: p,
-          start_offset: reply ? null : span.start, end_offset: reply ? null : span.end, quote: reply ? null : segText(segs), kind: reply ? null : R.draft.kind });
+          start_offset: reply ? null : span.start, end_offset: reply ? null : span.end, quote: reply ? null : segText(segs), kind: null });
         save();
         R.comments = commentsOf(s); R.draft = { ...R.draft, body: "", kind: null, replyTo: null };
         draw();
@@ -1006,6 +1080,9 @@
         S.notes.push({ id: newId("n"), story_id: s.id, chapter: c, paragraph: p, body: `"${segText(segs)}"\n\n${R.draft.note}`, question: R.draft.q || null, created_at: new Date().toISOString() });
         save(); R.draft.sent = true; draw();
       }
+    });
+    rd.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.target.matches(".compose textarea")) { e.preventDefault(); e.target.form.requestSubmit(); }
     });
     rd.addEventListener("click", (e) => {
       const t = e.target;
@@ -1040,10 +1117,11 @@
       if (swc) { R.newSwatch = swc.dataset.swatch; $$("[data-swatch]", rd).forEach((b) => b.setAttribute("aria-pressed", String(b === swc))); return; }
       if (t.closest("[data-canceladd]")) { R.adding = false; draw(); return; }
       if (t.closest("[data-close]")) { R.focus = null; draw(); return; }
+      const mo = t.closest("[data-moment]");
+      if (mo) { e.stopPropagation(); const [c, p, a, b] = mo.dataset.moment.split(":").map(Number); openThread(c, p, { start: a, end: b }); return; }
       const open = t.closest("[data-open]");
-      if (open) { e.stopPropagation(); const [c, p] = open.dataset.open.split(":").map(Number); openThread(c, p, null); return; }
+      if (open) { e.stopPropagation(); const [c, p] = open.dataset.open.split(":").map(Number), at = chipAt.get(open.dataset.open); openThread(c, p, at ? { start: at.start, end: at.end } : null); R.focus.whole = true; draw(); return; }
       if (t.closest("[data-legend]")) { S.legend = true; save(); draw(); return; }
-      if (t.closest("[data-marks]")) { S.marks = !S.marks; save(); draw(); return; }
       if (t.closest("[data-allrel]")) { $$(".rellist [data-more-hidden]", rd).forEach((el) => { el.style.display = ""; }); t.remove(); return; }
       if (t.closest("[data-torelated]")) { e.preventDefault(); R.focus = null; draw(); $("#related", rd)?.scrollIntoView({ behavior: "smooth" }); return; }
       const gt = t.closest("[data-goto]");
@@ -1104,7 +1182,19 @@
     listen(document, "selectionchange", () => { if (!hover.matches) return; clearTimeout(selT); selT = setTimeout(pickSelection, 450); });
 
     draw();
+    if (query.thread) {
+      const root = R.comments.find((m) => m.id === query.thread), at = root && anchorOf(root, stats());
+      if (at) { openThread(root.c, root.p, { start: at[0], end: at[1] }); R.focus.lead = root.id; draw(); }
+    }
     if (R.focus) setTimeout(() => document.getElementById(`p-${R.focus.c}-${R.focus.p}`)?.scrollIntoView({ block: "center" }), 0);
+    if (query.at && !R.focus) {
+      const [c, p, a] = query.at.split(":").map(Number), text = chapters[c]?.paragraphs[p];
+      if (text != null) setTimeout(() => {
+        const si = sentences(text).findIndex(([x, y]) => a >= x && a < y), els = $$(`#p-${c}-${p} p[data-k] .s[data-si="${si}"]`, rd);
+        els[0]?.scrollIntoView({ block: "center" });
+        els.forEach((el) => el.classList.add("landed"));
+      }, 0);
+    }
     // arriving from a section link: go to that section and mark its heading for a moment
     const sec = Number(query.section) - 1;
     if (!R.focus && chapters[sec]) setTimeout(() => {
@@ -1217,13 +1307,13 @@
     const title = first ? first[0].toUpperCase() + first.slice(1).replace(/[,;:]$/, "") : "";
     return { title, chapters, note: spoken ? "Filler removed. Sections and title suggested." : "Sections and title suggested." };
   }
-  const freshDraft = (from = null) => ({ mode: "choose", from, takes: "", spoken: false, title: "", dek: "", body: "", tags: [], look: "classic", accent: "gold", vis: "description", note: "", before: null, editing: null });
+  const freshDraft = (from = null) => ({ mode: "choose", from, takes: "", spoken: false, title: "", dek: "", body: "", tags: [], look: "classic", accent: "gold", banner: "", vis: "description", note: "", before: null, editing: null });
 
   function Write(q) {
     // ?edit=<id>: one of your own stories. ?from=<id>: your version of a moment from someone else's story.
     if (q.edit) {
       const m = S.stories.find((x) => x.id === q.edit);
-      if (m && S.draft?.editing !== m.id) S.draft = { ...freshDraft(), mode: "edit", editing: m.id, title: m.title, dek: m.dek, body: chaptersToBody(m.chapters), tags: [...m.tags], look: m.look || "classic", accent: m.accent || "gold", vis: m.visibility };
+      if (m && S.draft?.editing !== m.id) S.draft = { ...freshDraft(), mode: "edit", editing: m.id, title: m.title, dek: m.dek, body: chaptersToBody(m.chapters), tags: [...m.tags], look: m.look || "classic", accent: m.accent || "gold", banner: m.banner || "", vis: m.visibility };
     } else if (!S.draft || S.draft.editing || (q.from && S.draft.from !== q.from && S.draft.mode === "choose")) S.draft = freshDraft(q.from || null);
     const D = S.draft;
     const fromStory = D.from ? storyById(D.from) : null;
@@ -1283,8 +1373,20 @@
     let view = "edit";
     function previewHtml() {
       const ch = bodyToChapters(D.body).filter((c) => c.paragraphs.length);
-      return `<article class="lv look-${D.look} accent-${D.accent}"><h1 class="st">${esc(D.title || "Untitled")}</h1>${D.dek ? `<p class="dek">${esc(D.dek)}</p>` : ""}
+      return `<article class="lv look-${D.look} accent-${D.accent}">${D.banner ? `<figure class="sbanner"><img src="${D.banner}" alt=""></figure>` : ""}<h1 class="st">${esc(D.title || "Untitled")}</h1>${D.dek ? `<p class="dek">${esc(D.dek)}</p>` : ""}
         <div class="lv-body">${ch.map((c, i) => `<section>${ch.length > 1 ? `<h2 class="chap"><em>${ROM[i] || i + 1}</em>${esc(c.title)}</h2>` : ""}${c.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}</section>`).join("")}</div></article>`;
+    }
+    function setBanner(file) {
+      if (!file) return;
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => {
+        const w = Math.min(1600, img.naturalWidth), h = Math.round(img.naturalHeight * (w / img.naturalWidth));
+        const cv = Object.assign(document.createElement("canvas"), { width: w, height: h });
+        cv.getContext("2d").drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        D.banner = cv.toDataURL("image/jpeg", 0.82); persist(); draw();
+      };
+      img.src = url;
     }
     function drawStudio() {
       const words = wordCount(D.body.replace(/^#{1,3}\s.*$/gm, ""));
@@ -1315,6 +1417,7 @@
           <div class="studio-prev" aria-label="Preview">
             <div class="prev-hd">
               <span class="prev-looks" role="radiogroup" aria-label="Look">${LOOKS.map(([k, n, b]) => `<button type="button" role="radio" aria-checked="${D.look === k}" data-look="${k}">${n}</button>`).join("")}</span>
+              ${D.banner ? `<button type="button" class="prev-banner on" data-banner-off>Banner<span aria-hidden="true">×</span></button>` : `<label class="prev-banner">Banner<input type="file" accept="image/*" data-banner hidden></label>`}
               <span class="prev-sw" role="radiogroup" aria-label="Accent color">${ACCENTS.map(([k, n, c]) => `<button type="button" role="radio" aria-checked="${D.accent === k}" aria-label="${n}" data-accent="${k}"><i style="background:${c}"></i></button>`).join("")}</span></div>
             <div class="prev-paper">${previewHtml()}</div>
           </div>
@@ -1338,6 +1441,7 @@
     const showErr = (sel, msg) => { const el = $(sel, app); if (el) { el.hidden = !msg; el.textContent = msg; } };
 
     app.addEventListener("input", onInput);
+    app.addEventListener("change", (e) => { if (e.target.matches?.("[data-banner]")) setBanner(e.target.files?.[0]); });
     cleanups.push(() => app.removeEventListener("input", onInput));
     function onInput(e) {
       const t = e.target;
@@ -1388,6 +1492,7 @@
         if (D.body.trim() && !confirm("Start over? This draft will be cleared.")) return;
         S.draft = freshDraft(D.from); save(); route(); return;
       }
+      if (t.closest("[data-banner-off]")) { D.banner = ""; persist(); draw(); return; }
       const v = t.closest("[data-view]");
       if (v) { view = v.dataset.view; draw(); return; }
       const lk = t.closest("[data-look]");
@@ -1424,7 +1529,7 @@
       const chapters = bodyToChapters(D.body).filter((c) => c.paragraphs.length);
       if (!D.title.trim()) { showErr(".pubdlg .err", "Give it a title first."); return; }
       if (!chapters.length) { showErr(".pubdlg .err", "Write the story first."); return; }
-      const fields = { title: D.title.trim(), dek: D.dek.trim(), tags: D.tags, chapters, visibility: D.vis, look: D.look, accent: D.accent };
+      const fields = { title: D.title.trim(), dek: D.dek.trim(), tags: D.tags, chapters, visibility: D.vis, look: D.look, accent: D.accent, banner: D.banner || null };
       let id = D.editing;
       if (id) { const m = S.stories.find((x) => x.id === id); Object.assign(m, fields); }
       else {
