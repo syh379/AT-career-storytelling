@@ -693,7 +693,7 @@
       if (x.kind === "topic") {
         const act = activity(), score = (r) => (act.get(r.id)?.highlights || 0) + 2 * (act.get(r.id)?.comments || 0);
         const pool = allStories().filter((r) => r.id !== s.id && r.tags.includes(x.tag));
-        return { ...x, href: href("/", { tag: x.tag }), n: pool.length, top: [...pool].sort((a, b) => score(b) - score(a)).slice(0, 3).map((r) => ({ id: r.id, title: r.title, who: byline(r).primary })) };
+        return { ...x, href: href("/", { tag: x.tag }), n: pool.length, top: [...pool].sort((a, b) => score(b) - score(a)).slice(0, 8).map((r) => ({ id: r.id, title: r.title, who: byline(r).primary, banner: r.banner || null, tone: toneOf(r.id), mins: readMinutes(r) })) };
       }
       if (!to) return null;
       if (x.kind === "thread") {
@@ -992,8 +992,8 @@
       const close = `<button type="button" class="x" data-peekclose aria-label="Close">×</button>`;
       const go = (label) => `<a class="pk-go" href="${x.href}">${label}<span aria-hidden="true">→</span></a>`;
       if (x.kind === "topic") return `<section class="mpeek pk-topic" aria-label="${esc(x.tag)}">${close}
-        <ol class="pk-list">${x.top.map((r) => `<li><a href="#/story/${r.id}"><span class="pk-t">${esc(r.title)}</span><span class="pk-w">${esc(r.who)}</span></a></li>`).join("")}</ol>
-        ${go(`All ${plural(x.n, "story", "stories")}`)}</section>`;
+        <ol class="pk-swipe" data-swipe>${x.top.map((r) => `<li><a class="pk-card" href="#/story/${r.id}"><span class="pk-cv ${r.banner ? "has-img" : r.tone}"${r.banner ? ` style="background-image:url('${esc(r.banner)}')"` : ""}></span><span class="pk-t">${esc(r.title)}</span><span class="pk-w">${esc(r.who)}</span></a></li>`).join("")}</ol>
+        <div class="pk-foot">${go(`All ${plural(x.n, "story", "stories")}`)}<span class="pk-nav"><button type="button" data-swipe-by="-1" aria-label="Previous">${I.chevL}</button><button type="button" data-swipe-by="1" aria-label="Next">${I.chevR}</button></span></div></section>`;
       if (x.kind === "thread") {
         const row = (m) => `<li class="cm"><span class="av" style="background:hsl(${m.hue} 32% 86%);color:hsl(${m.hue} 35% 26%)" aria-hidden="true">${esc(m.initials)}</span>
           <div class="cmb"><div class="bub"><div class="who"><b>${esc(m.who)}</b>${m.role ? `<span class="role">${esc(m.role)}</span>` : ""}</div><p>${esc(m.body)}</p></div>
@@ -1083,8 +1083,10 @@
       const spans = $$(".rtext .heat", rd), ps = $$(".rtext p[data-k]", rd);
       if (!spans.length || !ps.length) { sv.style.display = "none"; placeRail(); placeThread(); return; }
       const bx = box.getBoundingClientRect(), col = ps[0].getBoundingClientRect();
-      const y0 = col.top - bx.top, y1 = ps[ps.length - 1].getBoundingClientRect().bottom - bx.top, H = Math.ceil(y1 - y0);
       const lh = parseFloat(getComputedStyle(ps[0]).lineHeight) || 30;
+      // a short quiet lead-in above the first paragraph, so a hot opening grows out of the resting line instead of starting at full width
+      const LEAD = Math.round(lh * 2);
+      const y0 = col.top - bx.top - LEAD, y1 = ps[ps.length - 1].getBoundingClientRect().bottom - bx.top, H = Math.ceil(y1 - y0);
       const STEP = 3, N = Math.ceil(H / STEP) + 1, field = new Float64Array(N);
       const k = 1 / (lh * 0.9 * Math.SQRT2);
       for (const el of spans) {
@@ -1113,6 +1115,7 @@
       sv.style.display = "";
       sv.setAttribute("viewBox", `0 0 ${W} ${H}`);
       Object.assign(sv.style, { left: `${col.right - bx.left + gap - C}px`, top: `${y0}px`, width: `${W}px`, height: `${H}px` });
+      sv.style.maskImage = sv.style.webkitMaskImage = `linear-gradient(to bottom, transparent, #000 ${Math.round(LEAD * 0.7)}px)`;
       railAt = { x: col.right - bx.left + gap, y0, H };
       trackScroll();
       sv.innerHTML = `<rect class="hf-line" x="${C - 0.5}" y="0" width="1" height="${H}"/><path class="hf-wave" d="M${C} 0${down}L${C + pts[N - 1][0]} ${pts[N - 1][1]}${up}Z"/>`;
@@ -1162,7 +1165,7 @@
       const pk = $(".mpeek", rd), box = $(".rtext", rd), rel = R.peek != null ? $(`.rtext .rail .rel[data-li="${R.peek}"]`, rd) : null;
       if (!pk || !box || !rel) return;
       const bx = box.getBoundingClientRect(), r = rel.getBoundingClientRect();
-      const width = Math.max(250, Math.min(320, innerWidth - r.left - 84));
+      const width = Math.max(250, Math.min(R.peek != null && links[R.peek]?.kind === "topic" ? 384 : 320, innerWidth - r.left - 84));
       Object.assign(pk.style, { left: `${r.left - bx.left}px`, top: `${r.bottom + 8 - bx.top}px`, width: `${width}px` });
       const pr = pk.getBoundingClientRect();
       $$(".rtext .rail .moment, .rtext .rail .rel", rd).forEach((b) => { if (b === rel) return; const q = b.getBoundingClientRect(); if (q.bottom > pr.top - 6 && q.top < pr.bottom + 6) b.classList.add("under-thread"); });
@@ -1329,6 +1332,8 @@
       if (t.closest("[data-canceladd]")) { R.adding = false; draw(); return; }
       if (t.closest("[data-close]")) { R.focus = null; draw(); return; }
       if (t.closest("[data-peekclose]")) { R.peek = null; draw(); return; }
+      const sb = t.closest("[data-swipe-by]");
+      if (sb) { const row = sb.closest(".mpeek")?.querySelector("[data-swipe]"), card = row?.querySelector("li"); if (row && card) row.scrollBy({ left: Number(sb.dataset.swipeBy) * (card.offsetWidth + (parseFloat(getComputedStyle(row).columnGap) || 0)), behavior: "smooth" }); return; }
       const rl = t.closest(".rel[data-li]");
       if (rl && !(e.metaKey || e.ctrlKey || e.shiftKey)) { e.preventDefault(); e.stopPropagation(); const i = Number(rl.dataset.li); R.peek = R.peek === i ? null : i; R.focus = null; draw(); return; }
       const mo = t.closest("[data-moment]");

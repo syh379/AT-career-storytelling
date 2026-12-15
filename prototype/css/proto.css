@@ -538,3 +538,35 @@ html:root .storypage .shead .stags a{padding:3px 10px 3px 8px;font-size:12px}
 .storypage .shead .sact-n{opacity:.6}
 .storypage .shead .sact .share-btn{color:var(--ink)}
 .storypage .shead .sact .share-btn:hover{background:var(--ground,rgb(0 0 0 / .06))}
+
+/* Topic preview: small story cards to swipe through sideways */
+.mpeek.pk-topic{padding-right:11px}
+.mpeek.pk-topic>.x{top:-8px;right:-10px}
+.mpeek .pk-swipe{display:flex;gap:10px;margin:2px -11px 0 0;padding:2px 11px 6px 0;list-style:none;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:0;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.mpeek .pk-swipe::-webkit-scrollbar{display:none}
+.mpeek .pk-swipe li{flex:0 0 152px;scroll-snap-align:start}
+.mpeek .pk-card{display:flex;flex-direction:column;height:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);color:var(--ink);text-decoration:none;transition:border-color .15s,transform .15s}
+.mpeek .pk-card:hover{border-color:color-mix(in srgb,var(--ink) 28%,transparent);transform:translateY(-1px)}
+.mpeek .pk-cv{display:block;height:58px;background-size:cover;background-position:center}
+.mpeek .pk-card .pk-t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:9px 10px 0;font:14px/1.28 var(--serif),Georgia,serif}
+.mpeek .pk-card .pk-w{display:block;margin:auto 10px 10px;padding-top:6px;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpeek .pk-all{align-items:center;justify-content:center;gap:6px;min-height:150px;background:var(--ground,rgb(0 0 0 / .03));font:600 13px/1.2 var(--sans),sans-serif;text-align:center}
+.mpeek .pk-foot{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.mpeek .pk-foot .pk-go{margin-top:0}
+.mpeek .pk-nav{display:flex;gap:4px}
+.mpeek .pk-nav button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--bg);color:var(--ink);cursor:pointer}
+.mpeek .pk-nav button:hover{background:var(--ground,rgb(0 0 0 / .05))}
+.mpeek .pk-nav svg{width:15px;height:15px}
+.annot.side .mpeek .pk-swipe,.sheet .mpeek .pk-swipe{margin-right:-30px;padding-right:30px}
+@media (hover:none){.mpeek .pk-nav{display:none}}
+.mpeek.pk-topic{padding-top:28px}
+.mpeek.pk-topic>.x{top:-4px;right:-8px}
+.mpeek .pk-swipe li{flex-basis:128px}
+/* more air between and inside the topic cards */
+.mpeek .pk-swipe{gap:16px;padding-bottom:8px}
+.mpeek .pk-card .pk-t{margin:11px 12px 0;line-height:1.34}
+.mpeek .pk-card .pk-w{margin:auto 12px 12px;padding-top:8px}
+.mpeek .pk-foot{margin-top:12px}
+/* wider topic cards (the topic preview itself gets a little more room too) */
+.mpeek .pk-swipe li{flex-basis:160px}
+.mpeek .pk-cv{height:66px}
