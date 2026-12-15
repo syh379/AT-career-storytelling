@@ -494,3 +494,47 @@ html:root .thread .cm.mine .bub p{color:var(--bg)}
 .share-btn{display:inline-flex;gap:6px;width:auto;height:28px;padding:0 11px 0 9px;border:1px solid var(--line);border-radius:999px;font:500 12.5px/1 var(--sans),sans-serif}
 .share-btn svg{width:14px;height:14px}
 .share-menu{left:0;right:auto}
+
+/* Back: a round chevron and the destination's name, set as a title (not a text link) */
+html:root :is(a,button).backnav.backnav{display:inline-flex;align-items:center;gap:10px;padding:0;border:0;background:none;color:var(--ink);font:600 19px/1.2 var(--serif),Georgia,serif;letter-spacing:-.005em;text-decoration:none;cursor:pointer}
+html:root .backnav .back-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);transition:background .15s,border-color .15s,transform .15s}
+html:root .backnav:hover .back-ic{background:var(--ground,rgb(0 0 0 / .05));border-color:color-mix(in srgb,var(--ink) 25%,transparent);transform:translateX(-2px)}
+html:root :is(a,button).backnav.backnav:hover{text-decoration:none;color:var(--ink)}
+html:root .backnav.cback{margin-bottom:22px}
+html:root .backnav.c-back{margin:0 0 14px}
+.sby b:has(.wc-school){display:inline-flex;align-items:center;gap:7px}
+/* search sits above the writer's card (unfolded column) */
+@media (min-width:1180px){
+  .ctoc-in:not(.folded){display:flex;flex-direction:column}
+  .ctoc-in:not(.folded) .ctoc-panel{order:-1}
+  .ctoc-in:not(.folded) .sbox{margin-top:0}
+  .ctoc-in:not(.folded) .wcard{margin-top:14px}
+}
+/* one line under the title: date, topics, share (no reading time on the story; cards keep it) */
+.storypage .shead .sdate{flex-wrap:wrap;gap:8px 12px;margin:14px 0 0}
+html:root .storypage .shead .sdate .stags{margin:0;gap:6px}
+html:root .storypage .shead .sdate .stags a{padding:3px 10px 3px 8px;font-size:12px}
+.storypage .shead .sdate time{white-space:nowrap}
+.share-menu.flip{left:auto;right:0}
+.storypage .shead .sdate+.postmeta{margin-top:18px}
+
+/* Interactions under the title: highlights, comments, share, then when it went up. Topics sit above the title. */
+html:root .storypage .shead .stags{margin:0 0 12px;gap:6px}
+html:root .storypage .shead .stags a{padding:3px 10px 3px 8px;font-size:12px}
+.storypage .shead .sact{display:flex;align-items:center;gap:4px;margin:16px 0 0;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:500 13.5px/1 var(--sans),sans-serif;color:var(--mute)}
+.storypage .shead .sact-n{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px 0 8px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;cursor:pointer;transition:background .15s,color .15s}
+.storypage .shead .sact-n:hover{background:var(--ground,rgb(0 0 0 / .05));color:var(--ink)}
+.storypage .shead .sact .share-btn{width:34px;height:34px;padding:0;border:0;border-radius:50%}
+.storypage .shead .sact .share-btn svg{width:18px;height:18px}
+.storypage .shead .sact-t{margin-left:auto;padding-right:2px;font-size:13px}
+.storypage .shead .sact+.postmeta{margin-top:16px}
+.storypage .shead .sact .share-menu{left:0;right:auto}
+.storypage .shead .sact .share-menu.flip{left:auto;right:0}
+/* the counts are read-only */
+.storypage .shead .sact{gap:2px}
+.storypage .shead .sact-n{cursor:default;padding:0 10px 0 6px}
+.storypage .shead .sact-n:hover{background:none;color:inherit}
+/* counts read as quiet facts; share stays a clear control */
+.storypage .shead .sact-n{opacity:.6}
+.storypage .shead .sact .share-btn{color:var(--ink)}
+.storypage .shead .sact .share-btn:hover{background:var(--ground,rgb(0 0 0 / .06))}

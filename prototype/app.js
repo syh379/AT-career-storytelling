@@ -468,6 +468,8 @@
   // ---------------------------------------------------------------------------------------------------------------
   // Story page and reader (src/components/reader/StoryPage.tsx, StoryReader.tsx)
   const SHARE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/></svg>';
+  const HL_ICON = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 11-6 6v3h9l3-3"/><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"/></svg>';
+  const CM_ICON = '<svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>';
   const SH = {
     link: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11.5 4.4"/><path d="M14 11a5 5 0 0 0-7.07 0L4.1 13.83a5 5 0 0 0 7.07 7.07l1.33-1.32"/></svg>',
     send: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5"/><path d="m21 3-6.5 18-4-7.5L3 9.5z"/></svg>',
@@ -490,6 +492,9 @@
       ${out(`https://x.com/intent/post?text=${t}&url=${u}`, SH.x, "Share to X")}
     </div>`;
   }
+  const BACK_CHEV = '<span class="back-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></span>';
+  const backLink = (hrefTo, label, cls = "") => `<a class="backnav${cls ? " " + cls : ""}" href="${hrefTo}">${BACK_CHEV}<span>${esc(label)}</span></a>`;
+  const backButton = (attr, label, cls = "") => `<button type="button" class="backnav${cls ? " " + cls : ""}" ${attr}>${BACK_CHEV}<span>${esc(label)}</span></button>`;
   function StoryView(id, query) {
     const s = storyById(id);
     if (!s) return NotFound();
@@ -501,19 +506,24 @@
     const words = wordsIn(s.chapters);
     // The byline reads like a post's header: avatar, name, then what they do and when it went up.
     const anon = s.visibility === "anonymous";
-    const bylineHtml = `${personAv(by.primary, "sav", anon, by.photo)}<span class="sby"><b>${esc(by.primary)}${by.example ? '<span class="example">Example</span>' : ""}</b>${by.secondary ? `<span class="sby-m">${esc(by.secondary)}</span>` : ""}</span>`;
+    const bylineHtml = `${personAv(by.primary, "sav", anon, by.photo)}<span class="sby"><b>${esc(by.primary)}${s.author_school ? `<span class="wc-school">${esc(s.author_school)}</span>` : ""}${by.example ? '<span class="example">Example</span>' : ""}</b>${by.secondary ? `<span class="sby-m">${esc(by.secondary)}</span>` : ""}</span>`;
     const look = `look-${s.look || "classic"} accent-${s.accent || "gold"}`;
+    const act = activity().get(s.id) || { highlights: 0, comments: 0 };
 
     app.innerHTML = `<main class="storypage ${look}">
       <header class="shead">
-        <div class="topbar"><a href="${mine ? "#/me" : "#/"}">${mine ? "← Profile" : "← Explore"}</a></div>
+        <div class="topbar">${mine ? backLink("#/me", "Profile") : backLink("#/", "Explore")}</div>
         ${mine ? `<div class="proto-owner"><span>Published ${fmtDate(s.created_at, true)} · ${esc({ description: "Description only", named: "Named", anonymous: "Anonymous" }[s.visibility])}</span><span class="fill"></span><a class="btn line sm" href="#/write?edit=${s.id}">Edit</a><button type="button" class="link" data-unpublish>Unpublish</button></div>` : ""}
         ${s.banner ? `<figure class="sbanner"><img src="${esc(s.banner)}" alt=""></figure>` : ""}
+        ${s.tags.length ? `<nav class="stags" aria-label="Topics">${s.tags.map((t) => `<a href="${href("/", { tag: t })}"><span aria-hidden="true">#</span>${esc(t)}</a>`).join("")}</nav>` : ""}
         <h1 class="st">${esc(s.title)}</h1>
         <p class="dek">${esc(s.dek)}</p>
-        <div class="sdate"><span class="sdate-t"><time datetime="${s.created_at}">${fmtDate(s.created_at, new Date(s.created_at).getFullYear() !== new Date().getFullYear())}</time><span aria-hidden="true"> · </span>${Math.max(1, Math.round(words / 230))} min read</span>
-          <div class="share"><button type="button" class="share-btn" data-share aria-haspopup="menu" aria-expanded="false">${SHARE_ICON}<span>Share</span></button></div></div>
-        ${s.tags.length ? `<nav class="stags" aria-label="Topics">${s.tags.map((t) => `<a href="${href("/", { tag: t })}"><span aria-hidden="true">#</span>${esc(t)}</a>`).join("")}</nav>` : ""}
+        <div class="sact">
+          <span class="sact-n" role="img" aria-label="${plural(act.highlights, "highlight")}">${HL_ICON}${act.highlights ? `<span>${act.highlights.toLocaleString()}</span>` : ""}</span>
+          <span class="sact-n" role="img" aria-label="${plural(act.comments, "comment")}">${CM_ICON}${act.comments ? `<span>${act.comments.toLocaleString()}</span>` : ""}</span>
+          <div class="share"><button type="button" class="share-btn" data-share aria-label="Share" aria-haspopup="menu" aria-expanded="false">${SHARE_ICON}</button></div>
+          <time class="sact-t" datetime="${s.created_at}">${postedAt(s.created_at)}</time>
+        </div>
         <div class="postmeta">${writerHref ? `<a href="${writerHref}" class="byline sbyline">${bylineHtml}</a>` : `<div class="byline sbyline">${bylineHtml}</div>`}</div>
         ${inColls.length ? `<p class="incoll">In the ${inColls.length === 1 ? "collection" : "collections"} ${inColls.map((c) => `<a href="#/collections/${c.id}">${esc(c.title)}</a>`).join(", ")}</p>` : ""}
         ${s.chapters.length > 1 && s.chapters.some((c) => c.title.trim()) ? `<nav class="toc" aria-label="Contents"><ol>${s.chapters.map((ch, c) => `<li><a href="#" data-goto="${c}"><span>${ROM[c] || c + 1}</span>${esc(ch.title || `Part ${c + 1}`)}</a></li>`).join("")}</ol></nav>` : ""}
@@ -541,6 +551,9 @@
       btn.addEventListener("click", (e) => {
         if (box.querySelector(".share-menu")) return close();
         box.insertAdjacentHTML("beforeend", shareMenu(s)); btn.setAttribute("aria-expanded", "true");
+        // opens toward whichever side has room
+        const m = box.querySelector(".share-menu");
+        if (m.getBoundingClientRect().right > document.documentElement.clientWidth - 8) m.classList.add("flip");
         // from the keyboard, focus moves into the menu
         if (e.detail === 0) box.querySelector("[role=menuitem]")?.focus({ preventScroll: true });
       });
@@ -1009,7 +1022,9 @@
       const paras = chapters.map((ch, c) => `<section>${chapters.length > 1 || ch.title ? `<div class="row"><h2 class="chap">${chapters.length > 1 ? `<em>${ROM[c] || c + 1}</em>` : ""}${esc(ch.title)}${chapters.length > 1 ? `<button type="button" class="chap-link" data-copylink="${c}" aria-label="Copy link to this section">${LINK_ICON}<span class="chap-done" aria-hidden="true">Copied</span></button>` : ""}</h2><div class="rail"></div></div>` : ""}
         ${ch.paragraphs.map((text, p) => {
           const k = keyOf(c, p), count = byPara.get(k)?.length || 0, isFocus = focus?.c === c && focus?.p === p;
-          const focSeg = focus?.segs?.find((x) => x.c === c && x.p === p) || (isFocus ? spanFor(c, p, focus.span, st) : null);
+          // an open connection preview marks the sentence it belongs to, like a conversation does
+          const pk = !focus && R.peek != null ? links[R.peek] : null, pkSeg = pk && pk.chapter === c && pk.paragraph === p ? (([a, b]) => ({ start: a, end: b }))(sentenceAt(text, pk.start_offset)) : null;
+          const focSeg = focus?.segs?.find((x) => x.c === c && x.p === p) || (isFocus ? spanFor(c, p, focus.span, st) : null) || pkSeg;
           const inner = marked(text, st.filter((x) => x.c === c && x.p === p), heat.filter((x) => x.c === c && x.p === p), myColored(c, p, text.length), [], focSeg);
           return `<div class="row${isFocus ? " focus" : ""}${k === mainKey ? " pullrow" : ""}" id="p-${c}-${p}"><div class="cell"><p data-k="${k}"${k === mainKey ? ' class="pull"' : ""}>${inner}</p>${inlineRow(c, p, text)}</div>
             <div class="rail">${moments.filter((m) => m.c === c && m.p === p).map((m) => {
@@ -1537,7 +1552,7 @@
     function drawComposer() {
       const total = wordCount(D.takes);
       app.innerHTML = `<main class="wide tellpage"><div class="tell composer">
-        <button type="button" class="link c-back" data-back>← Back</button>
+        ${backButton("data-back", "Back", "c-back")}
         <header class="c-head"><h1>${STARTER}</h1></header>${fromQ}
         <div class="c-box${listening ? " live" : ""}"><div class="c-body"><textarea class="c-text" rows="8" placeholder="Talk or type" aria-label="Story">${esc(D.takes)}</textarea></div>
           <div class="c-bar">${Speech ? `<button type="button" class="c-mic${listening ? " on" : ""}" aria-pressed="${listening}" data-mic aria-label="${listening ? "Pause" : "Talk"}">${I.mic}</button>` : ""}
@@ -1599,7 +1614,7 @@
       };
       app.innerHTML = `<main class="wide tellpage"><div class="tell review studio">
         <div class="studio-top">
-          ${D.editing ? `<a class="link" href="#/story/${D.editing}">← Back</a>` : `<button type="button" class="link" data-over>← Start over</button>${words ? '<span class="saved-note">Saved</span>' : ""}`}
+          ${D.editing ? backLink(`#/story/${D.editing}`, "Story") : `<button type="button" class="link" data-over>← Start over</button>${words ? '<span class="saved-note">Saved</span>' : ""}`}
           <div class="viewtabs" role="tablist" aria-label="Edit or preview"><button type="button" role="tab" aria-selected="${view === "edit"}" data-view="edit">Edit</button><button type="button" role="tab" aria-selected="${view === "preview"}" data-view="preview">Preview</button></div>
           <button type="button" class="tool-btn" data-polish${words < 15 ? " disabled" : ""}>${I.spark} Polish</button>
           <button type="button" class="btn" data-pub>${D.editing ? "Save changes…" : "Publish…"}</button>
@@ -1876,7 +1891,7 @@
     const season = seasonLabel(c), themes = [...new Set(c.entries.flatMap((e) => e.tags))];
     const more = forExplore(all.filter((o) => o.id !== c.id)).slice(0, 3);
     app.innerHTML = `<main class="wide"><article class="cview ${tintOf(c.id)}">
-      <a href="#/collections" class="cback">← Collections</a>
+      ${backLink("#/collections", "Collections", "cback")}
       ${c.mine ? `<div class="cowner">
         ${ptog(c)}
         <button type="button" class="btn line sm" data-rename>Rename</button><button type="button" class="link" data-del>Delete</button></div>` : ""}
@@ -1903,7 +1918,7 @@
 
   function Passages() {
     const list = anthology(30);
-    app.innerHTML = `<main class="wide"><div class="cpass"><a href="#/collections" class="cback">← Collections</a>
+    app.innerHTML = `<main class="wide"><div class="cpass">${backLink("#/collections", "Collections", "cback")}
       <header class="chead"><h1>Most highlighted</h1></header>
       <div class="pgrid">${list.map((p) => `<a href="#/story/${p.storyId}?open=${p.chapter}:${p.paragraph}" class="pq"><q><span class="sweep">${esc(p.text)}</span></q><span class="pn">${plural(p.n, "reader")} highlighted this</span><span class="pfrom"><b>${esc(p.title)}</b>${esc(p.who)}${p.example ? '<span class="example">Example</span>' : ""}</span></a>`).join("")}</div>
       ${!list.length ? '<p class="note">Nothing yet.</p>' : ""}</div></main>`;
@@ -1918,7 +1933,7 @@
     const meta = [head.author_name ? head.author_description : null, head.author_affiliation].filter(Boolean).join(" · ");
     const sum = (k) => stories.reduce((n, s) => n + (act.get(s.id)?.[k] || 0), 0);
     const stat = (n, one, many) => (n ? `<span><b>${n.toLocaleString()}</b> ${n === 1 ? one : many}</span>` : "");
-    app.innerHTML = `<main class="wide wprof"><div class="topbar"><a href="#/">← Explore</a></div>
+    app.innerHTML = `<main class="wide wprof"><div class="topbar">${backLink("#/", "Explore")}</div>
       <header class="wp-head">${personAv(name, "wpav", false, head.author_name ? head.author_photo : null)}
         <h1>${esc(name)}${head.example ? '<span class="example">Example</span>' : ""}</h1>
         ${meta ? `<p class="wp-meta">${esc(meta)}</p>` : ""}${head.author_bio ? `<p class="wp-bio">${esc(head.author_bio)}</p>` : ""}
@@ -1928,7 +1943,7 @@
   }
 
   function NotFound() {
-    app.innerHTML = `<main class="wide"><div class="topbar"><a href="#/">← Explore</a></div><h1 class="st">Not found</h1></main>`;
+    app.innerHTML = `<main class="wide"><div class="topbar">${backLink("#/", "Explore")}</div><h1 class="st">Not found</h1></main>`;
   }
 
   route();
