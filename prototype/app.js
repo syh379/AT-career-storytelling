@@ -837,11 +837,57 @@
     Consulting: [["Case interviews", /\bcase\b/], ["Leaving", /\b(leav(e|ing)|left)\b/], ["The work itself", /\b(client|deck|engagement|project)s?\b/]],
     Family: [["Parents", /\b(parents|dad|mom|father|mother)\b/], ["Kids", /\b(daughter|son|kids?|baby)\b/], ["Caregiving", /\b(caring|caregiv)/]],
   };
-  const subHit = (st, re) => {
+  // Inside a members-only school community the subtopics are about school itself. The first six always show (an
+  // empty one opens to "Nothing yet."); the rest only when a story fits.
+  const SCHOOL_SUBS = [
+    ["Classes", /\b(class|classes|course|courses|lecture|lectures|professor|semester|syllabus)\b/, true],
+    ["Majors", /\b(majors?|declar(e|ed|ing))\b/, true],
+    ["Minors", /\bminors?\b/, true],
+    ["Work study", /\b(work[- ]study|part[- ]time|campus job)\b/, true],
+    ["Campus life", /\b(campus|dorm|roommates?|clubs?|library|dining hall|student group)\b/, true],
+    ["Internships", /\bintern(ship)?s?\b/, true],
+    ["Research", /\b(labs?|research)\b/], ["Advisors", /\badvisors?\b/], ["Recruiting", /\b(recruit(ing|er|ers)?|offers?|interviews?)\b/],
+    ["Grad school", /\b(phd|grad(uate)? school|masters?)\b/], ["International", /\b(visa|international)\b/],
+  ];
+  // Topics and subtopics. "#" always means a topic. A subtopic only exists inside a topic and is written as a path,
+  // #Topic/Subtopic (a lock in place of the # for a members-only community). A story's own paths are in st.subs.
+  const subsOfTopic = (t) => (SUBTOPICS[t] || []).map((x) => x[0]);
+  const pathHref = (path) => { const i = path.indexOf("/"); return href("/", { tag: path.slice(0, i), sub: path.slice(i + 1) }); };
+  const pathTag = (path, cls = "") => { const i = path.indexOf("/"); return `<a class="ptag${cls ? " " + cls : ""}" href="${pathHref(path)}"><span aria-hidden="true">#</span>${esc(path.slice(0, i))}<i aria-hidden="true">/</i>${esc(path.slice(i + 1))}</a>`; };
+  // what someone typed, read as a topic or a path: "#recruiting", "recruiting/interviews", "berkeley/classes"
+  function readPath(v) {
+    const m = v.trim().match(/^#?\s*([^/#]+?)\s*(?:\/\s*(.+?))?\s*$/);
+    if (!m || (!v.trim().startsWith("#") && !m[2])) return null;
+    const same = (a, b) => a.toLowerCase() === b.toLowerCase(), topic = SEED.themes.find((t) => same(t, m[1]));
+    if (topic) { const sb = m[2] ? subsOfTopic(topic).find((n) => same(n, m[2])) || m[2] : ""; return href("/", { tag: topic, sub: sb || undefined }); }
+    const school = Object.keys(X_COLORS).find((k) => same(k, m[1]));
+    if (school) { const sb = m[2] ? (SCHOOL_SUBS.find((x) => same(x[0], m[2])) || [m[2]])[0] : ""; return href("/", { x: school, sub: sb || undefined }); }
+    return null;
+  }
+  // A story's topics as they're shown: each topic with the subtopic the story sits under, as one path. The writer's
+  // own choice (st.subs) wins; otherwise it's the subtopic of that topic the story fits best, or none.
+  const pathMemo = new Map();
+  function topicPaths(st) {
+    if (!st.mine && pathMemo.has(st.id)) return pathMemo.get(st.id);
+    const head = `${st.title} ${st.dek || ""}`.toLowerCase(), body = (st.chapters || []).map((ch) => `${ch.title || ""} ${(ch.paragraphs || []).join(" ")}`).join(" ");
+    const out = [];
+    (st.tags || []).forEach((t) => {
+      const own = (st.subs || []).filter((x) => x.startsWith(`${t}/`)).map((x) => x.slice(t.length + 1));
+      if (own.length) { own.forEach((sb) => out.push({ t, sb })); return; }
+      let best = null, top = 0;
+      (SUBTOPICS[t] || []).forEach(([nm, re]) => { const n = (body.match(new RegExp(re.source, "gi")) || []).length, sc = (re.test(head) ? 100 : 0) + (n >= 3 ? n : 0); if (sc > top) { top = sc; best = nm; } });
+      out.push({ t, sb: best });
+    });
+    if (!st.mine) pathMemo.set(st.id, out);
+    return out;
+  }
+  // one pill for a topic, written as a path when the story has a subtopic there
+  const pathPill = (x, cls = "") => `<a class="${cls}${x.sb ? " has-sub" : ""}" href="${href("/", { tag: x.t, sub: x.sb || undefined })}"><span aria-hidden="true">#</span>${esc(x.t)}${x.sb ? `<i aria-hidden="true">/</i><em>${esc(x.sb)}</em>` : ""}</a>`;
+  const subHit = (st, re, need = 3) => {
     const g = new RegExp(re.source, "gi");
     if (re.test(`${st.title} ${st.dek || ""}`.toLowerCase())) return true;
     const body = (st.chapters || []).map((ch) => `${ch.title || ""} ${(ch.paragraphs || []).join(" ")}`).join(" ");
-    return (body.match(g) || []).length >= 3;
+    return (body.match(g) || []).length >= need;
   };
   const COMM_FUN = {
     berkeley: { c1: "#003262", c2: "#fdb515", cheer: "Go Bears" },
@@ -882,7 +928,7 @@
     }
     if (filtering) {
       const pool = new Map(ev); ev.clear();
-      (following && !term ? [...pool.values()].map((x) => x.st) : allStories().filter((st) => !st.mine || term)).filter(match).forEach((st) => {
+      (following && !term ? [...pool.values()].map((x) => x.st) : allStories().filter((st) => !st.mine || term || tag)).filter(match).forEach((st) => {
         const had = pool.get(st.id), gc = group && inGroup(st), ge = gc && gc.entries.find((e) => e.id === st.id);
         // under a group filter, show each story under the exclusive collection it's in
         ev.set(st.id, gc && had?.c !== gc ? { ...(had || {}), st, c: gc, e: ge, at: ge.added || st.created_at, why: ge.why || "", fw: had?.fw } : had || { st, c: null, e: null, at: st.created_at, why: "" });
@@ -964,7 +1010,7 @@
       // the top line of every entry: its topics as the orange # tags stories carry; a members-only entry first gets a
       // strip in its community's own colors
       const strip = g && !group ? `<a class="fd-band x" href="${fhref({ x: g.id, tag: undefined })}"${xAttr(g)}>${I.lock}<b>${esc(g.label.replace(/ Exclusive$/i, ""))}</b><span>Members only</span></a>` : "";
-      const tags = x.st.tags.length ? `<nav class="fd-tags" aria-label="Topics">${[...x.st.tags].sort((p, q) => (tagN.get(q) || 0) - (tagN.get(p) || 0)).map((t) => `<a class="${shade(t)}" href="${fhref({ tag: t, x: undefined })}"><span aria-hidden="true">#</span>${esc(t)}</a>`).join("")}</nav>` : "";
+      const tags = x.st.tags.length ? `<nav class="fd-tags" aria-label="Topics">${[...topicPaths(x.st)].sort((p, q) => (tagN.get(q.t) || 0) - (tagN.get(p.t) || 0)).map((pp) => pathPill(pp, shade(pp.t))).join("")}</nav>` : "";
       // the tags sit by the story's title: under the title and dek of a big story, else under the story line, above the actions
       const at = ['<a class="fd-cover', '<footer class="fd-acts">', "</article>"].find((m) => html.includes(m));
       const body = tags ? html.slice(0, html.lastIndexOf(at)) + tags + html.slice(html.lastIndexOf(at)) : html;
@@ -1007,18 +1053,20 @@
     // what it is and who's in it, and its stories, collections and offerings in place of For you / Following.
     if (tag || group) {
       const comm = group ? commOf(group) : null;
-      const tSts = group ? comm.sts : allStories().filter((st) => !st.mine && st.tags.includes(tag));
+      const tSts = group ? comm.sts : allStories().filter((st) => st.tags.includes(tag));
       const tPeople = [...new Map(tSts.map((st) => [st.seed_author_key || st.id, byline(st)])).values()];
       const tIds = new Set(tSts.map((st) => st.id)), tKeys = new Set(tSts.map((st) => st.seed_author_key).filter(Boolean));
       const tColls = group ? comm.cs : collections().filter((c) => c.published && c.count && c.entries.some((e) => tIds.has(e.id)));
       const tOffers = marketItems().filter((o) => tKeys.has(o.key));
-      const at = ["collections", "offerings"].includes(sec) ? sec : "stories";
+      const at = sec === "collections" ? "collections" : "stories";
       const thref = (k, sb) => href("/", { tag: tag || undefined, x: group?.id, sec: k === "stories" ? undefined : k, sub: sb || undefined });
       // subtopics: for a topic, its own list; for a community, the topics its stories are about
-      const tSubs = (group
-        ? [...new Set(tSts.flatMap((st) => st.tags))].map((t) => ({ name: t, ids: new Set(tSts.filter((st) => st.tags.includes(t)).map((st) => st.id)), hash: true }))
-        : (SUBTOPICS[tag] || []).map(([nm, re]) => ({ name: nm, ids: new Set(tSts.filter((st) => subHit(st, re)).map((st) => st.id)) }))
-      ).filter((x) => x.ids.size).sort((a, b) => b.ids.size - a.ids.size).slice(0, 6);
+      const tSubs = group
+        ? SCHOOL_SUBS.map(([nm, re, always]) => ({ name: nm, always, ids: new Set(tSts.filter((st) => subHit(st, re, 2)).map((st) => st.id)) })).filter((x) => x.always || x.ids.size)
+        : [...(SUBTOPICS[tag] || []).map(([nm, re]) => ({ name: nm, ids: new Set(tSts.filter((st) => subHit(st, re) || (st.subs || []).includes(`${tag}/${nm}`)).map((st) => st.id)) })),
+            // subtopics writers made themselves under this topic
+            ...[...new Set(tSts.flatMap((st) => (st.subs || []).filter((x) => x.startsWith(`${tag}/`)).map((x) => x.slice(tag.length + 1))))].filter((nm) => !subsOfTopic(tag).includes(nm)).map((nm) => ({ name: nm, ids: new Set(tSts.filter((st) => (st.subs || []).includes(`${tag}/${nm}`)).map((st) => st.id)) })),
+          ].filter((x) => x.ids.size).sort((a, b) => b.ids.size - a.ids.size).slice(0, 8);
       const tSub = tSubs.find((x) => x.name === subKey) || null;
       const shown = tSub ? events.filter((x) => tSub.ids.has(x.st.id)) : events;
       const name = group ? comm.name : tag;
@@ -1030,12 +1078,12 @@
         <div class="topbar tp-top">${smartBack("#/", "Home")}</div>
         <header class="cm-head tp-head${group ? " x" : ""}">
           ${group ? `<span class="xp-k">Members only</span>` : ""}
-          <h1>${group ? I.lock : '<span aria-hidden="true">#</span>'}${esc(name)}</h1>
+          <h1>${group ? I.lock : '<span aria-hidden="true">#</span>'}${esc(name)}${tSub ? `<span class="tp-path"><i aria-hidden="true">/</i>${esc(tSub.name)}</span>` : ""}</h1>
           ${group ? `<small>${esc(group.who)}</small>` : TOPIC_SUB[tag] ? `<small>${esc(TOPIC_SUB[tag])}</small>` : ""}
           <span class="xp-foot">${faces(tPeople, 8)}<span class="xp-n">${plural(tPeople.length, "member")}</span></span>
-          ${tSubs.length ? `<nav class="tp-subs" aria-label="Subtopics">${tSubs.map((x) => `<a class="tp-sub" href="${thref("stories", tSub === x ? "" : x.name)}"${tSub === x ? ' aria-current="true"' : ""}><b><span aria-hidden="true">#</span>${esc(x.name)}</b></a>`).join("")}</nav>` : ""}
+          ${tSubs.length ? `<nav class="tp-subs" aria-label="Subtopics">${tSubs.map((x) => `<a class="tp-sub${x.ids.size ? "" : " none"}" href="${thref("stories", tSub === x ? "" : x.name)}"${tSub === x ? ' aria-current="true"' : ""}><b>${esc(x.name)}</b></a>`).join("")}</nav>` : ""}
         </header>
-        <nav class="ptabs fd-tabs" aria-label="${esc(name)}">${[["stories", "Stories", tSts.length], ["collections", "Collections", tColls.length], ["offerings", "Offerings", tOffers.length]].map(([k, label, n]) => `<a href="${thref(k)}"${at === k ? ' aria-current="page"' : ""}>${label}<i>${n}</i></a>`).join("")}</nav>
+        <nav class="ptabs fd-tabs" aria-label="${esc(name)}">${[["stories", "Stories", tSts.length], ["collections", "Collections", tColls.length]].map(([k, label, n]) => `<a href="${thref(k)}"${at === k ? ' aria-current="page"' : ""}>${label}<i>${n}</i></a>`).join("")}</nav>
         <div class="fd-feed">${panel}</div>
         <aside class="fd-side">
           ${searchForm("fd-search")}
@@ -1070,7 +1118,7 @@
           ${passes || interests ? `<section class="fd-passes fd-stack" aria-label="Topics">${passes}${interests}</section>` : ""}
           <section class="fd-trendsec"${trending.length ? "" : " hidden"}><h2>Trending${tag ? ` in ${esc(tag)}` : group ? ` in ${esc(group.label.replace(/ Exclusive$/i, ""))}` : ""}</h2><ol class="fd-trend">${trending.map((x) => `<li><a href="#/story/${x.id}"><b>${esc(x.title)}</b><small>${esc(byline(x).primary)}<span>${HL_ICON}${act.get(x.id)?.highlights || 0}</span><span>${CM_ICON}${act.get(x.id)?.comments || 0}</span></small></a></li>`).join("")}</ol></section>
         </aside></main>`;
-    $(".fd-search", app).addEventListener("submit", (e) => { e.preventDefault(); go(fhref({ q: e.target.q.value.trim() || undefined })); });
+    $(".fd-search", app).addEventListener("submit", (e) => { e.preventDefault(); const v = e.target.q.value.trim(); go(readPath(v) || fhref({ q: v || undefined })); });
     mountRows(app); wireFeed();
     // The card stack opens by where the pointer is in the stack's own layout, not by what happens to be under it
     // mid-animation: every point in the stack belongs to exactly one card (no gaps), so nothing flickers.
@@ -1201,7 +1249,7 @@
         ${s.banner ? `<figure class="sbanner"><img src="${esc(s.banner)}" alt=""></figure>` : ""}
         <h1 class="st">${esc(s.title)}</h1>
         <p class="dek">${esc(s.dek)}</p>
-        ${s.tags.length || inColls.length ? `<div class="stagrow">${s.tags.length ? `<nav class="stags" aria-label="Topics">${s.tags.map((t) => `<a href="${href("/", { tag: t })}"><span aria-hidden="true">#</span>${esc(t)}</a>`).join("")}</nav>` : ""}${inColls.map((c) => { const i = c.entries.findIndex((e) => e.id === s.id); return `<a class="scoll${picked(c) ? " picked" : ""}" href="${collHref(c)}" aria-label="Collection: ${esc(c.title)}, story ${i + 1} of ${c.entries.length}${picked(c) ? ", Spotlight" : ""}${c.exclusive ? `, ${esc(c.exclusive.label)}` : ""}">${c.exclusive ? xclIcon(c) : picked(c) ? I.spark : COLL_ICON}<span class="scoll-t">${esc(c.title)}</span><span class="scoll-n">${i + 1}/${c.entries.length}</span></a>`; }).join("")}</div>` : ""}
+        ${s.tags.length || inColls.length ? `<div class="stagrow">${s.tags.length ? `<nav class="stags" aria-label="Topics">${topicPaths(s).map((pp) => pathPill(pp)).join("")}</nav>` : ""}${inColls.map((c) => { const i = c.entries.findIndex((e) => e.id === s.id); return `<a class="scoll${picked(c) ? " picked" : ""}" href="${collHref(c)}" aria-label="Collection: ${esc(c.title)}, story ${i + 1} of ${c.entries.length}${picked(c) ? ", Spotlight" : ""}${c.exclusive ? `, ${esc(c.exclusive.label)}` : ""}">${c.exclusive ? xclIcon(c) : picked(c) ? I.spark : COLL_ICON}<span class="scoll-t">${esc(c.title)}</span><span class="scoll-n">${i + 1}/${c.entries.length}</span></a>`; }).join("")}</div>` : ""}
         <div class="sact">
           <span class="sact-n" role="img" aria-label="${plural(act.highlights, "highlight")}">${HL_ICON}${act.highlights ? `<span>${act.highlights.toLocaleString()}</span>` : ""}</span>
           <span class="sact-n" role="img" aria-label="${plural(act.comments, "comment")}">${CM_ICON}${act.comments ? `<span>${act.comments.toLocaleString()}</span>` : ""}</span>
@@ -2539,7 +2587,7 @@
 
   // The studio: one prompt at a time, answered out loud.
   function Studio(tpl, q) {
-    if (!CR || CR.key !== tpl.key) CR = { key: tpl.key, i: 0, answers: tpl.prompts.map(() => []), who: 0, on: false, t0: 0, title: 0, tags: [...tpl.tags] };
+    if (!CR || CR.key !== tpl.key) CR = { key: tpl.key, i: 0, answers: tpl.prompts.map(() => []), who: 0, on: false, t0: 0, title: 0, tags: [...tpl.tags], subs: [] };
     const C = CR, group = !!tpl.speakers, people = group ? [S.profile.name || "You", ...tpl.speakers] : [S.profile.name || "You"];
     const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
     let rec = null, heard = "", tick = 0, shownI = -1;
@@ -2598,6 +2646,9 @@
               ${chapters.map((c, i) => `<section><header><h3>${esc(c.title)}</h3><button type="button" class="link" data-redo="${i}">Redo</button></header>${c.paragraphs.map((p) => { const m = group && p.match(/^([^:]{1,24}): (.*)$/); return m ? `<p><b>${esc(m[1])}</b> ${esc(m[2])}</p>` : `<p>${esc(p)}</p>`; }).join("")}</section>`).join("")}
             </article>
             <aside class="rv-side"><h2>Topics</h2><div class="rv-tags">${SEED.themes.map((t) => `<button type="button" aria-pressed="${C.tags.includes(t)}" data-tag="${esc(t)}"><span aria-hidden="true">#</span>${esc(t)}</button>`).join("")}</div>
+              ${C.tags.map((t) => { const mineS = C.subs.filter((x) => x.startsWith(`${t}/`)).map((x) => x.slice(t.length + 1)), names = [...new Set([...subsOfTopic(t), ...mineS])];
+                return `<div class="rv-path"><h3><span aria-hidden="true">#</span>${esc(t)}<i aria-hidden="true">/</i></h3><div class="rv-subs">${names.map((n) => `<button type="button" aria-pressed="${mineS.includes(n)}" data-subp="${esc(`${t}/${n}`)}">${esc(n)}</button>`).join("")}
+                  <form data-newsub="${esc(t)}"><input name="n" placeholder="e.g. Networking" aria-label="New subtopic under ${esc(t)}" maxlength="28" autocomplete="off"></form></div></div>`; }).join("")}
               <button type="button" class="btn rv-pub" data-publishtake>Publish</button></aside>
           </div></main>`;
         return;
@@ -2632,17 +2683,30 @@
       const st = t.closest("[data-step]"); if (st && !C.on) { C.i = Number(st.dataset.step); C.who = 0; draw(); return; }
       const wh = t.closest("[data-who]"); if (wh) { C.who = Number(wh.dataset.who); draw(); return; }
       const ti = t.closest("[data-title]"); if (ti) { C.title = Number(ti.dataset.title); draw(); return; }
-      const tg = t.closest("[data-tag]"); if (tg) { const v = tg.dataset.tag; C.tags = C.tags.includes(v) ? C.tags.filter((x) => x !== v) : [...C.tags, v].slice(0, 3); draw(); return; }
+      const tg = t.closest("[data-tag]"); if (tg) { const v = tg.dataset.tag; C.tags = C.tags.includes(v) ? C.tags.filter((x) => x !== v) : [...C.tags, v].slice(0, 3); C.subs = C.subs.filter((x) => C.tags.includes(x.slice(0, x.indexOf("/")))); draw(); return; }
+      const sp = t.closest("[data-subp]"); if (sp) { const v = sp.dataset.subp; C.subs = C.subs.includes(v) ? C.subs.filter((x) => x !== v) : [...C.subs, v]; draw(); return; }
       const rd = t.closest("[data-redo]"); if (rd) { C.i = Number(rd.dataset.redo); C.answers[C.i] = []; C.who = 0; go(href("/write", { tpl: tpl.key })); return; }
       if (t.closest("[data-publishtake]")) {
         const { chapters, titles, dek } = story(), id = newId("story");
-        S.stories.push({ id, title: titles[C.title] || titles[0], dek, tags: C.tags, chapters, visibility: "named", look: "classic", accent: "gold", banner: null, template: tpl.key,
+        S.stories.push({ id, title: titles[C.title] || titles[0], dek, tags: C.tags, subs: C.subs, chapters, visibility: "named", look: "classic", accent: "gold", banner: null, template: tpl.key,
           highlight: { chapter: 0, paragraph: 0 }, moment: null, linked_story_id: null, created_at: new Date().toISOString() });
         CR = null; save(); go(`#/story/${id}`);
       }
     };
+    // a new subtopic is typed under the topic it belongs to; it can't be made anywhere else
+    const onSubmit = (e) => {
+      const f = e.target.closest("[data-newsub]");
+      if (!f) return;
+      e.preventDefault();
+      const n = f.n.value.trim().replace(/[\/#]/g, "").slice(0, 28), topic = f.dataset.newsub;
+      if (!n) return;
+      const known = subsOfTopic(topic).find((x) => x.toLowerCase() === n.toLowerCase()), path = `${topic}/${known || n[0].toUpperCase() + n.slice(1)}`;
+      if (!C.subs.includes(path)) C.subs = [...C.subs, path];
+      draw();
+    };
     app.addEventListener("click", onClick);
-    cleanups.push(() => app.removeEventListener("click", onClick));
+    app.addEventListener("submit", onSubmit);
+    cleanups.push(() => { app.removeEventListener("click", onClick); app.removeEventListener("submit", onSubmit); });
     draw();
   }
 
