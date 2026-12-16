@@ -180,7 +180,7 @@ for (const h of highlights) {
 // Collections: the three Example collections migration 0008 seeds (mirrored for the dev previews).
 const ex = JSON.parse(read("src/app/dev/collections/examples.json"));
 const collections = ex.collections.map((c) => ({
-  id: c.id, title: c.title, note: c.note, curator: c.curator_label, example: c.is_seed, published: c.published,
+  id: c.id, title: c.title, note: c.note, curator: null, example: c.is_seed, // Spotlight: credited to no one published: c.published,
   seasonStart: c.season_start, seasonEnd: c.season_end,
   entries: ex.items.filter((e) => e.collection_id === c.id && stories.has(e.story_id)).sort((a, b) => a.position - b.position).map((e) => ({ id: e.story_id, why: e.why })),
 }));

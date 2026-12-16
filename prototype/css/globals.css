@@ -113,7 +113,7 @@ main.wide{max-width:1400px}
 }
 @media (min-width:1200px){.grid{grid-template-columns:repeat(3,1fr)}}
 .resp .q{font-style:italic;color:var(--mute);font-size:15px}
-/* Perspectives logo in the header */
+/* Applied Teaming logo in the header */
 @media (min-width:768px){
   .tabbar .brand{align-items:center;gap:9px;text-decoration:none;font:400 21px/1 var(--sans),sans-serif;letter-spacing:-.01em}
 }
@@ -132,7 +132,7 @@ main.wide{max-width:1400px}
   main.wide.split .split-r{background:light-dark(#fff,#171717);border:1px solid var(--line);border-radius:20px;padding:36px 36px 30px;box-shadow:0 18px 40px -28px rgba(0,0,0,.25)}
 }
 .devpw{margin-top:24px;padding-top:20px;border-top:1px dashed var(--line)}
-/* Wordmark with its "by Applied Teaming" line underneath */
+/* Wordmark */
 .logo-text{display:inline-flex;flex-direction:column;align-items:flex-start;gap:3px;line-height:1}
 .logo-by{font:500 11px/1 var(--sans),sans-serif;letter-spacing:.01em;color:var(--mute)}
 .split-brand .logo-by{font-size:12px}

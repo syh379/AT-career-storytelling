@@ -1,4 +1,4 @@
-// Perspectives, frontend-only prototype. No sign-in, no server: the seed data in data.js plus whatever you do here,
+// Applied Teaming, frontend-only prototype. No sign-in, no server: the seed data in data.js plus whatever you do here,
 // kept in this browser's localStorage. Markup and class names follow the app's components (src/) so the app's own
 // CSS (copied into css/) styles it. Routes live in the hash: #/, #/story/<id>, #/write, #/me, #/collections, ...
 "use strict";
@@ -74,7 +74,7 @@
     ribbon: '<svg class="ribbon" viewBox="0 0 18 30" aria-hidden="true"><path d="M0 0h18v30l-9-7-9 7z"/></svg>',
     comment: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14v10H10l-5 4z"/></svg>',
   };
-  const logo = () => `<svg class="logo-mark" width="26" height="26" viewBox="320 230 600 600" aria-hidden="true"><defs><clipPath id="logo-back"><polygon points="360,410 712,245 712,597 360,752"/></clipPath></defs><polygon points="360,410 712,245 712,597 360,752" fill="currentColor"/><polygon points="538,465 881,311 881,662 538,816" fill="none" stroke="currentColor" stroke-width="18" stroke-linejoin="miter"/><polygon points="538,465 881,311 881,662 538,816" fill="none" stroke="var(--bg)" stroke-width="8" stroke-linejoin="miter" clip-path="url(#logo-back)"/></svg><span class="logo-text"><span class="logo-word">perspectives</span><span class="logo-by">by Applied Teaming</span></span>`;
+  const logo = () => `<svg class="logo-mark" width="26" height="26" viewBox="320 230 600 600" aria-hidden="true"><defs><clipPath id="logo-back"><polygon points="360,410 712,245 712,597 360,752"/></clipPath></defs><polygon points="360,410 712,245 712,597 360,752" fill="currentColor"/><polygon points="538,465 881,311 881,662 538,816" fill="none" stroke="currentColor" stroke-width="18" stroke-linejoin="miter"/><polygon points="538,465 881,311 881,662 538,816" fill="none" stroke="var(--bg)" stroke-width="8" stroke-linejoin="miter" clip-path="url(#logo-back)"/></svg><span class="logo-text"><span class="logo-word">Applied Teaming</span></span>`;
 
   // ---------------------------------------------------------------------------------------------------------------
   // Data: the seed (read-only) plus your own activity (localStorage)
@@ -108,7 +108,32 @@
       ["4470c9b9", "good product people don't solutions-engineer", 16, "c-emma-go"],
       ["73ed53b5", "said the new topic sounded like the old one, just honest about what I cared about", 6, "c-emma-ask"],
       ["785fe45b", "Stepping out of it for one semester was the first time I could hear my own reasons.", 7, "c-emma-stay"],
+      ["c20deae2", "A PhD is five or six years of not deciding certain things, and I knew that going in.", 12, "c-emma-stay"],
+      ["39dc25dd", "Nobody told me I'd spend five years with the people.", 2, "c-emma-stay"],
+      ["785fe45b", "I don't know if a PhD was the right call.", 7, "c-emma-stay"],
+      ["871203b4", "Keep it short, ask a real question, and don't apologize for writing.", 20, "c-emma-stay"],
+      ["9b21faab", "In the end my mother asked one question: will you be able to explain why, in five years?", 25, "c-emma-stay"],
+      ["d1a24c54", "What I actually looked forward to was the end of the week, when I cleaned up the data and made the plots.", 30, "c-emma-stay"],
+      ["1269d44e", "Every honest answer I wrote for that row was in the second column.", 9, "c-emma-go"],
+      ["4470c9b9", "They ask questions without hesitation, and they don't go to the solution.", 16, "c-emma-go"],
+      ["d1a24c54", "I don't fully know whether I left biology or just moved to a different part of it.", 30, "c-emma-go"],
+      ["ce6154f4", "The job is to find out what they were actually trying to do.", 34, "c-emma-go"],
+      ["e6e23e3f", "In product, finding the right question is the job.", 38, "c-emma-go"],
+      ["c7bfa71e", "I didn't think of it as a product document.", 40, "c-emma-go"],
+      ["203854d4", "I realized I wanted to stay for the part after the recommendation, when it actually has to work.", 45, "c-emma-go"],
+      ["9497c6e4", "The team asked me what I wanted to learn, not what I already knew.", 50, "c-emma-go"],
+      ["398b6815", "A former manager asked me to describe the best day I'd had at work.", 52, "c-emma-go"],
+      ["ffed0fb4", "A year in, I realised I'd never asked what I wanted the work to be for.", 55, "c-emma-go"],
+      ["d9c753b2", "She read every line out loud and asked, 'What did you actually do?'", 60, "c-emma-go"],
+      ["e9956caa", "I had listed it in my thesis outline as 'future work' for eight months.", 4, "c-emma-ask"],
+      ["73ed53b5", "I wrote three versions of the email and sent none.", 6, "c-emma-ask"],
+      ["8a7315f7", "My first manager ended every one-on-one with the same question: why does this project matter to you?", 22, "c-emma-ask"],
+      ["0c0f1d1b", "I ask what they'd choose if nobody would ever find out.", 28, "c-emma-ask"],
+      ["dcceb985", "There was no breather, and no room to ask the longer questions: what am I really trying to get out of a job?", 18, "gold"],
+      ["0c0f1d1b", "They want someone who has been there to tell them it's allowed.", 28, "gold"],
+      ["28b2ce40", "You learn to ask the second question, and then to be quiet.", 65, "gold"],
     ],
+    done: [["73ed53b5", "I wrote three versions of the email and sent none."]],
     comments: [
       ["e9956caa", "My advisor asked what experiment I was avoiding by polishing this one.", "I have a figure like this right now. Asking myself this before my committee meeting.", "same", 4],
       ["39dc25dd", "ask a current student what a bad week looks like", "Saving this for visit weekend. I'm hosting two prospective students in March.", null, 2],
@@ -124,7 +149,11 @@
     EMMA.comments.forEach(([pre, text, body, kind, d], k) => { const st = byPre(pre), at = st && find(st, text);
       if (at) comments.push({ id: `c-emma-${k}`, story_id: st.id, parent_id: null, body, created_at: ago(d), chapter: at.c, paragraph: at.p, start_offset: at.start, end_offset: at.end, quote: text, kind }); });
     const ids = (list) => list.map((pre) => byPre(pre)?.id).filter(Boolean);
-    return { saved: ids(EMMA.saved), opened: ids(EMMA.read), hl, comments, palette: EMMA.palette };
+    const hlDone = {};
+    EMMA.done.forEach(([pre, text]) => { const st = byPre(pre), at = st && find(st, text); if (at) hlDone[`${st.id}:${at.c}:${at.p}:${at.start}`] = true; });
+    // what she's highlighted, she's read: older reading first, then the seeded order
+    const opened = [...new Set([...hl.map((h) => h.story_id).reverse(), ...ids(EMMA.read)])];
+    return { saved: ids(EMMA.saved), opened, hl, comments, palette: EMMA.palette, hlDone };
   }
   // what Emma has written on each lens's page in her Library
   const EMMA_PAGES = {
@@ -133,9 +162,9 @@
     "c-emma-ask": "For Thursday: am I polishing figures to avoid the next experiment? Is a topic change on the table?",
   };
   const fresh = () => ({
-    profile: { name: "Emma", description: "Second-year grad student", affiliation: "UC Berkeley", bio: "" }, verified: ["berkeley"],
+    profile: { name: "Emma", description: "Second-year grad student", affiliation: "UC Berkeley", bio: "" }, verified: ["berkeley", "stanford"],
     saved: [], hl: [], comments: [], notes: [], stories: [], collections: [], draft: null, marks: true, legend: false, palette: [],
-    ...emmaLibrary(), following: ["maya", "lena", "alex", "mei", "omar"], lensNotes: { ...EMMA_PAGES }, emma: 5,
+    ...emmaLibrary(), following: ["maya", "lena", "alex", "mei", "omar"], lensNotes: { ...EMMA_PAGES }, emma: 6,
   });
   let S;
   let stored = {};
@@ -167,6 +196,13 @@
   if (Object.keys(stored).length && (S.emma || 0) < 5 && !stored.lensNotes) { S.lensNotes = { ...EMMA_PAGES }; }
   if (Object.keys(stored).length && (S.emma || 0) < 4) { if (!stored.following) S.following = ["maya", "lena", "alex", "mei", "omar"]; S.emma = 4; save(); }
   if (Object.keys(stored).length && (S.emma || 0) < 5) { S.emma = 5; save(); }
+  if (Object.keys(stored).length && (S.emma || 0) < 6) { // two months of reading for the Library's themes
+    const e = emmaLibrary(), k = (y) => `${y.story_id}:${y.c}:${y.p}:${y.start}`;
+    S.hl = [...(S.hl || []), ...e.hl.filter((h) => !(S.hl || []).some((y) => k(y) === k(h)))];
+    S.opened = [...new Set([...e.opened, ...(S.opened || [])])];
+    if (!stored.hlDone) S.hlDone = e.hlDone;
+    S.emma = 6; save();
+  }
   const me = () => S.profile.name || S.profile.description || "You";
 
   // Your published stories, shaped like rows of the story_feed view (the byline follows the visibility you picked).
@@ -240,9 +276,14 @@
     return c.seasonEnd ? `In season through ${dayOf(c.seasonEnd)}` : "In season";
   }
   // Exclusive collections open only to verified members of that school (prototype: S.verified holds the school keys)
+  if (Object.keys(stored).length && (S.emma || 0) < 7) { S.verified = [...new Set([...(S.verified || []), "berkeley", "stanford"])]; S.emma = 7; save(); }
+  // each members-only community has its own colors: a ground, a darker ground for hover, and an accent
+  const X_COLORS = { berkeley: ["#003262", "#00254a", "#fdb515"], stanford: ["#8c1515", "#6f1010", "#ffffff"] };
+  const xStyle = (g) => { const c = X_COLORS[g?.id || g]; return c ? `--x-bg:${c[0]};--x-bg2:${c[1]};--x-hi:${c[2]}` : ""; };
+  const xAttr = (g) => { const v = xStyle(g); return v ? ` style="${v}"` : ""; };
   const canRead = (c) => !c.exclusive || (S.verified || []).includes(c.exclusive.id);
   const xclIcon = (c) => (canRead(c) ? I.unlock : I.lock);
-  const xclTag = (c) => (c.exclusive ? `<span class="xcl${canRead(c) ? "" : " locked"}">${xclIcon(c)}${esc(c.exclusive.label)}</span>` : "");
+  const xclTag = (c) => (c.exclusive ? `<span class="xcl${canRead(c) ? "" : " locked"}"${xAttr(c.exclusive)}>${xclIcon(c)}${esc(c.exclusive.label)}</span>` : "");
   const forExplore = (list) => list.filter((c) => c.published && c.count > 0 && inSeason(c) && !c.owner).sort((a, b) => Number(!!b.seasonEnd) - Number(!!a.seasonEnd));
 
   function passageText(chapters, c, p, s0, s1) {
@@ -392,7 +433,40 @@
   const listen = (target, type, fn, opts) => { target.addEventListener(type, fn, opts); cleanups.push(() => target.removeEventListener(type, fn, opts)); };
   const go = (h) => { if (location.hash === h) route(); else location.hash = h; };
 
+  // The trail: the pages visited in this tab, so a back button returns to the page you came from (the last story,
+  // a writer, a collection, Home with its filters) and to where you were on it. A new query on the same page updates
+  // its step; arriving at the page before the current one counts as going back.
+  const TRAIL = "at-trail";
+  // a topic page (Home with a tag or a community) is its own page on the trail, so its back button leads to Home
+  const pageOf = (h) => { const [path, qs = ""] = (h.replace(/^#/, "") || "/").split("?"); if (path !== "/") return path; const q = new URLSearchParams(qs), k = q.get("tag") ? `tag=${q.get("tag")}` : q.get("x") ? `x=${q.get("x")}` : ""; return k ? `/topic/${k}` : "/"; };
+  const readTrail = () => { try { return JSON.parse(sessionStorage.getItem(TRAIL) || "[]"); } catch { return []; } };
+  function stepTrail() {
+    const here = location.hash || "#/", t = readTrail();
+    let y = null;
+    if (t.length) t[t.length - 1].y = scrollY;
+    if (t.length && pageOf(t[t.length - 1].h) === pageOf(here)) t[t.length - 1].h = here;
+    else if (t.length > 1 && pageOf(t[t.length - 2].h) === pageOf(here)) { t.pop(); y = t[t.length - 1].y; t[t.length - 1].h = here; }
+    else t.push({ h: here, y: 0 });
+    sessionStorage.setItem(TRAIL, JSON.stringify(t.slice(-40)));
+    return y;
+  }
+  function trailLabel(h) {
+    const [a, b] = pageOf(h).split("/").filter(Boolean);
+    if (!a) return "Home";
+    if (a === "topic") { const [k, v] = decodeURIComponent(b).split("="); return k === "x" ? v.charAt(0).toUpperCase() + v.slice(1) : `#${v}`; }
+    if (a === "story") return storyById(b)?.title || "Story";
+    if (a === "writer") { const st = allStories().find((x) => x.seed_author_key === decodeURIComponent(b)); return st ? byline(st).primary : "Writer"; }
+    if (a === "collections" && b && b !== "passages") return collections().find((c) => c.id === b)?.title || "Collection";
+    return { collections: "Collections", library: "Library", market: "Marketplace", me: "Profile", write: "Create" }[a] || "Back";
+  }
+  // a back button to the previous page on the trail, or to the given page when there's none
+  const smartBack = (fallback, label, cls = "") => {
+    const t = readTrail(), prev = t.length > 1 ? t[t.length - 2].h : null;
+    return prev ? backLink(prev, trailLabel(prev), cls) : backLink(fallback, label, cls);
+  };
+
   function route() {
+    const backY = stepTrail();
     cleanups.forEach((f) => f()); cleanups = [];
     document.documentElement.classList.remove("reelv-on");
     const raw = location.hash.replace(/^#/, "") || "/";
@@ -421,7 +495,8 @@
       const main = $("main", app);
       if (main && keepY > 0) main.style.minHeight = `${Math.max(0, keepY + innerHeight - around)}px`;
       window.scrollTo(0, keepY);
-    } else if (!q.open && !q.section) window.scrollTo(0, 0);
+    } else if (backY != null && !q.open && !q.section) { window.scrollTo(0, backY); requestAnimationFrame(() => window.scrollTo(0, backY)); }
+    else if (!q.open && !q.section) window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
 
@@ -431,33 +506,23 @@
     const cur = (on) => (on ? ' aria-current="page"' : "");
     navEl.innerHTML = `
       <nav class="tabbar" aria-label="Main">
-        <a href="#/" class="brand" aria-label="Perspectives, home">${logo()}</a>
+        <a href="#/" class="brand" aria-label="Applied Teaming, home">${logo()}</a>
         <div class="navtabs">
           <a href="#/" class="navtab"${cur(active === "home")}>${I.home}<span class="navtab-label">Home</span></a>
           <a href="#/library" class="navtab"${cur(active === "library")}>${I.shelf}<span class="navtab-label">Library</span></a>
           <a href="#/market" class="navtab"${cur(active === "market")}>${I.market}<span class="navtab-label">Marketplace</span></a>
           <a href="#/write" class="navtab"${cur(active === "write")}>${I.plus}<span class="navtab-label">Create</span></a>
         </div>
-        <details class="acct">
-          <summary aria-label="Account"${mine ? " data-on" : ""}><span class="acct-av" aria-hidden="true">${esc(initial)}</span><span class="acct-name">${esc(label)}</span></summary>
-          <div class="acct-menu" role="menu">
-            <div class="acct-who"><span class="acct-av lg" aria-hidden="true">${esc(initial)}</span><span><b>${esc(S.profile.name || "Name")}</b>${[S.profile.description, S.profile.affiliation].filter(Boolean).map((t) => `<small>${esc(t)}</small>`).join("")}</span></div>
-            <a href="#/me" role="menuitem">Profile</a>
-            <button type="button" role="menuitem" data-act="profile">Settings</button>
-            <button type="button" role="menuitem" data-act="reset">Reset</button>
-          </div>
-        </details>
+        <a class="acct" href="#/me" aria-label="Profile"${mine ? ' aria-current="page"' : ""}><span class="acct-sum"${mine ? " data-on" : ""}><span class="acct-av" aria-hidden="true">${esc(initial)}</span><span class="acct-name">${esc(label)}</span></span></a>
       </nav>
-      <div class="proto-flag"><b>Prototype</b></div>`;
+`;
   }
   navEl.addEventListener("click", (e) => {
     const t = e.target.closest("[data-act]");
     if (t?.dataset.act === "reset") {
       if (confirm("Reset the prototype? Everything done here is cleared.")) { localStorage.removeItem(KEY); S = fresh(); route(); }
-    } else if (t?.dataset.act === "profile") { $(".acct", navEl).open = false; editProfile(); }
-    if (e.target.closest(".acct-menu a")) $(".acct", navEl).open = false;
+    }
   });
-  document.addEventListener("mousedown", (e) => { const d = $(".acct", navEl); if (d?.open && !d.contains(e.target)) d.open = false; });
 
   // Sideways rows (shelves and the topic rail): arrows only while there is more to see.
   function mountRows(root) {
@@ -517,18 +582,194 @@
   function collectionCard(c, { by = true } = {}) {
     const season = seasonLabel(c), open = canRead(c);
     return `<a href="#/collections/${c.id}" class="card ccard2${open ? "" : " xlocked"}"><div class="cover stack ${toneOf(c.id)}"><span class="cover-k">${plural(c.count, "story", "stories")}${c.example ? '<span class="cover-ex">Example</span>' : ""}${xclTag(c)}</span>${open ? `<ol>${c.entries.slice(0, 3).map((e) => `<li>${esc(e.title)}</li>`).join("")}</ol>` : `<span class="xcover">${I.lock}</span>`}</div>
-      ${by ? `<div class="card-by">${avatar(c.curator)}<span class="card-who"><span>Picked by</span><b>${esc(c.curator)}</b></span></div>` : ""}
+      ${by && c.curator ? `<div class="card-by">${avatar(c.curator)}<span class="card-who"><span>Picked by</span><b>${esc(c.curator)}</b></span></div>` : ""}
       <h3 class="card-t">${esc(c.title)}</h3>${c.note ? `<p class="card-d">${esc(c.note)}</p>` : ""}${season ? `<div class="card-stats"><span>${esc(season)}</span></div>` : ""}</a>`;
   }
   const passageCard = (p) => `<a href="#/story/${p.storyId}?open=${p.chapter}:${p.paragraph}" class="card pcard"><blockquote>${esc(p.text)}</blockquote><div class="card-by">${avatar(p.who)}<span class="card-who"><b>${esc(p.who)}</b><span>${esc(p.title)}</span></span></div><div class="card-stats"><span>Highlighted by ${plural(p.n, "reader")}</span></div></a>`;
 
   // ---------------------------------------------------------------------------------------------------------------
   // Explore (src/app/page.tsx)
-  function Explore({ q = "", tag = "", view = "", feed = "", x = "" }) {
+  // Search: every word of the query has to appear somewhere in a story (title, subtitle, topics, writer or the text),
+  // in any order and in any form ("interviews" finds "interviewing"). Results are ranked: title and topic hits first.
+  const Q_STOP = new Set("a an and are as at be but by for from how i in into is it me my of on or our so that the their them they this to was we were what when which who with you your about".split(" "));
+  const qStem = (w) => { w = w.replace(/['’]s$/, ""); if (w.length > 7) w = w.replace(/(ement|ment)$/, ""); if (w.length > 5) w = w.replace(/(ing|ed|es|ly|er)$/, ""); else if (w.length > 4) w = w.replace(/(ed|es)$/, ""); w = w.length > 3 ? w.replace(/s$/, "") : w; return w.length > 5 ? w.replace(/e$/, "") : w; };
+  const qWords = (t) => (String(t || "").toLowerCase().match(/[a-z0-9][a-z0-9'’+#-]*/g) || []);
+  const qShared = (x, y) => { let i = 0; while (i < x.length && i < y.length && x[i] === y[i]) i++; return i; };
+  // Ideas that go together: a search for one word also finds the others in its line (at a lower weight),
+  // so "switching jobs" finds the story that says "I left the agency" and never uses either word.
+  const Q_IDEAS = [
+    "switch switching switched change changed changing pivot pivoted move moved moving leave leaving left quit quitting transition transitioned jump jumped shift shifted walk walked",
+    "job jobs role roles work career careers position offer offers employment profession occupation",
+    "major majors degree degrees field program concentration premed pre-med",
+    "interview interviews interviewing recruiting recruiter recruiters hiring hire hired application applications apply applied resume resumes offer",
+    "phd doctorate doctoral grad graduate advisor pi dissertation thesis lab research postdoc academia academic",
+    "startup startups founder founders entrepreneurship entrepreneur company founding cofounder venture",
+    "mentor mentors mentoring mentorship advisor coach sponsor guidance advice",
+    "manager managers managing management boss lead leading director leadership",
+    "family parents parent kids kid children daughter son dad mom father mother wife husband baby caring caregiver",
+    "money salary pay paid compensation rent debt loans loan finances financial afford",
+    "consulting consultant consultants case",
+    "product pm apm",
+    "engineer engineers engineering software developer developers coding code programmer programming swe tech",
+    "data analytics statistics analyst analysis science scientist",
+    "international visa immigrant immigration opt h1b abroad",
+    "burnout burned tired exhausted stress stressed anxiety overwhelmed",
+    "fail failed failure rejected rejection mistake mistakes fired layoff laid setback",
+    "school college university undergrad undergraduate student students campus class classes",
+    "first-gen firstgen first-generation generation",
+    "promotion promoted raise title senior",
+    "internship internships intern interns",
+    "sales selling sell customers customer",
+    "design designer designers ux",
+    "nontraditional non-traditional unconventional unusual untraditional different",
+    "doubt doubts unsure uncertain uncertainty imposter impostor confidence",
+    "values purpose meaning meaningful fulfilling fulfillment happy happiness",
+  ].map((line) => new Set(line.split(" ").map(qStem)));
+  const qEdits = (x, y, max) => {
+    if (Math.abs(x.length - y.length) > max) return max + 1;
+    let prev = Array.from({ length: y.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= x.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= y.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (x[i - 1] === y[j - 1] ? 0 : 1), i > 1 && j > 1 && x[i - 1] === y[j - 2] && x[i - 2] === y[j - 1] ? prev[j - 2] + 1 : 99);
+      prev = cur;
+    }
+    return prev[y.length];
+  };
+  let qIndex = null, qIndexN = -1, qVocab = null;
+  function findStories(q) {
+    const raw = qWords(q), words = raw.filter((w) => !Q_STOP.has(w)), typed = words.length ? words : raw;
+    if (!typed.length) return null;
+    const all = allStories();
+    if (!qIndex || qIndexN !== all.length) {
+      qIndexN = all.length;
+      qVocab = new Map(); // stem -> a word as written, for fixing typos
+      const bag = (t) => { const m = new Map(); qWords(t).forEach((w) => { const k = qStem(w); m.set(k, (m.get(k) || 0) + 1); if (!qVocab.has(k) || w.length < qVocab.get(k).length) qVocab.set(k, w); }); return m; };
+      Q_IDEAS.forEach((g) => g.forEach((k) => { if (!qVocab.has(k)) qVocab.set(k, k); }));
+      qIndex = all.map((st) => {
+        const by = byline(st);
+        return { id: st.id, title: bag(st.title), tags: bag((st.tags || []).join(" ")), who: bag([st.author_name, st.author_description, st.author_affiliation, st.author_school, by.primary, by.secondary].join(" ")), dek: bag(st.dek),
+          body: bag((st.chapters || []).map((ch) => `${ch.title || ""} ${(ch.paragraphs || []).join(" ")}`).join(" ")), text: [st.title, st.dek].join(" ").toLowerCase() };
+      });
+    }
+    // a word counts where it matches a whole word, starts one ("consult" finds "consulting"), or shares most of its start ("science", "scientist")
+    const count = (m, t) => { let n = m.get(t) || 0; if (!n && t.length >= 3) m.forEach((v, k) => { if (k.startsWith(t) || (t.length >= 5 && k.length >= 5 && qShared(k, t) >= Math.max(5, Math.min(k.length, t.length) - 2))) n += v; }); return n; };
+    const knows = (t) => qVocab.has(t) || [...qVocab.keys()].some((k) => k.startsWith(t) && t.length >= 3);
+    // typos: a word nothing knows becomes the closest word the stories do use
+    const said = [];
+    const terms = typed.map((w) => {
+      let t = qStem(w);
+      if (!knows(t) && w.length >= 4) {
+        const max = w.length > 6 ? 2 : 1;
+        let best = null, bd = max + 1;
+        qVocab.forEach((word, k) => { const d = Math.min(qEdits(t, k, max), qEdits(w, word, max)); if (d < bd || (d === bd && best && Math.abs(k.length - t.length) < Math.abs(best.length - t.length))) { bd = d; best = k; } });
+        if (best && bd <= max) { said.push(qVocab.get(best)); t = best; } else said.push(w);
+      } else said.push(w);
+      const ideas = new Set();
+      Q_IDEAS.forEach((g) => { if (g.has(t)) g.forEach((k) => { if (k !== t) ideas.add(k); }); });
+      return { t, ideas: [...ideas] };
+    });
+    const fieldScore = (d, t) => 6 * Math.min(1, count(d.title, t)) + 5 * Math.min(1, count(d.tags, t)) + 4 * Math.min(1, count(d.who, t)) + 3 * Math.min(1, count(d.dek, t)) + Math.min(2, Math.log(1 + count(d.body, t)));
+    // related words only count as whole words, and for less
+    const near = (d, k) => 6 * Math.min(1, d.title.get(k) || 0) + 5 * Math.min(1, d.tags.get(k) || 0) + 3 * Math.min(1, d.dek.get(k) || 0) + Math.min(2, Math.log(1 + (d.body.get(k) || 0)));
+    const phrase = raw.join(" "), out = new Map();
+    qIndex.forEach((d) => {
+      let score = 0;
+      for (const { t, ideas } of terms) {
+        let sc = fieldScore(d, t);
+        if (ideas.length) { const alt = ideas.map((k) => near(d, k)).sort((x, y) => y - x); sc += 0.5 * (alt[0] || 0) + 0.15 * (alt[1] || 0); }
+        if (sc < 0.6) return;
+        score += sc;
+      }
+      if (raw.length > 1 && d.text.includes(phrase)) score += 6;
+      out.set(d.id, score);
+    });
+    // drop the long tail: a result has to be at least a third as strong as the best one
+    const top = Math.max(0, ...out.values());
+    out.forEach((v, k) => { if (v < top * 0.34) out.delete(k); });
+    out.said = said.join(" ") === typed.join(" ") ? "" : said.join(" ");
+    return out;
+  }
+
+  // ---- Find similar (shared by the story reader and the Library)
+  const SIM_STOP = new Set("a an and are as at be been but by can could did do does for from had has have he her his i if in into is it its just me my not of on or our out she so some than that the their them then there these they this to up was we were what when which who will with would you your about after all also am any because before being both each even few got get how more most much no only other over own same such too very while one two really still back going go went made make thing things lot time way kind didn know felt feel like supposed month year day week told said say says tell asked came come took take around again every never always something anything nothing someone maybe actually probably first second last next later since until through during well little bit sure toward towards extremely heavy super pretty quite many".split(" "));
+  const SIM_SAME = { scientist: "science", scientists: "science", pm: "product", pms: "product", economics: "econ", intern: "internship", interns: "internship" };
+  const simStem = (w) => { w = w.replace(/['’]s$/, ""); if (SIM_SAME[w]) return SIM_SAME[w]; if (w.length > 7) w = w.replace(/(ement|ment)$/, ""); if (w.length > 5) w = w.replace(/(ing|ed|es|ly|er)$/, ""); else if (w.length > 4) w = w.replace(/(ed|es)$/, ""); w = w.length > 3 ? w.replace(/s$/, "") : w; return w.length > 5 ? w.replace(/e$/, "") : w; };
+  const simToks = (t) => (String(t).toLowerCase().match(/[a-z][a-z'’-]+/g) || []).filter((w) => !SIM_STOP.has(w) && w.length > 2).map(simStem);
+  let simIdx = null;
+  // words plus neighbouring pairs ("data science"), so a phrase counts for more than its parts
+  const simBag = (t) => { const w = simToks(t), out = [...w]; for (let i = 0; i + 1 < w.length; i++) out.push(`${w[i]} ${w[i + 1]}`); return out; };
+  function simIndex() {
+    if (simIdx) return simIdx;
+    const docs = [], df = new Map();
+    allStories().forEach((r) => {
+      if (r.mine) return;
+      const by = byline(r), tf = new Map(), sents = [];
+      const add = (t, k = 1) => simBag(t).forEach((w) => tf.set(w, (tf.get(w) || 0) + k));
+      add(r.tags.join(". "), 4); add(`${by.secondary || ""}. ${r.title}. ${r.dek || ""}`, 2);
+      (r.chapters || []).forEach((ch, c) => (ch.paragraphs || []).forEach((para, p) => sentences(para).forEach(([a, b]) => {
+        const bag = simBag(para.slice(a, b));
+        bag.forEach((w) => tf.set(w, (tf.get(w) || 0) + 1));
+        if (bag.length >= 5) sents.push({ c, p, a, b, set: new Set(bag) });
+      })));
+      tf.forEach((_, w) => df.set(w, (df.get(w) || 0) + 1));
+      docs.push({ r, tf, sents, len: [...tf.values()].reduce((x, y) => x + y, 0) });
+    });
+    const N = docs.length || 1;
+    return (simIdx = { docs, df, idf: (w) => Math.log(1 + N / (0.5 + (df.get(w) || 0))) * (w.includes(" ") ? 1.8 : 1) });
+  }
+  function simText(text, skip = () => false) {
+    const q = [...new Set(simBag(text))];
+    const none = Object.assign([], { terms: [] });
+    if (!q.length) return none;
+    const { docs, df, idf } = simIndex(), uni = new Set(q.filter((w) => !w.includes(" ")));
+    const picked = docs.filter((d) => !skip(d.r)).map((d) => {
+      let sc = 0, n = 0;
+      q.forEach((w) => { const f = d.tf.get(w); if (f) { sc += idf(w) * (1 + Math.log(f)); if (!w.includes(" ")) n++; } });
+      return { d, n, score: sc / Math.log(40 + d.len) };
+    }).filter((v) => v.n >= Math.min(2, uni.size)).sort((x, y) => y.score - x.score)
+      .filter((v, i, all) => all.findIndex((o) => byline(o.d.r).primary === byline(v.d.r).primary) === i).filter((v, i, all) => v.score >= all[0].score * 0.5).slice(0, 6);
+    const res = picked.map(({ d }) => {
+      let best = null, top = 0;
+      d.sents.forEach((x) => { let sc = 0; q.forEach((w) => { if (x.set.has(w)) sc += idf(w); }); sc /= Math.sqrt(6 + x.set.size); if (sc > top) { top = sc; best = x; } });
+      if (!best) return null;
+      const para = d.r.chapters[best.c].paragraphs[best.p], sent = para.slice(best.a, best.b), by = byline(d.r);
+      const quote = sent.split(/(\s+)/).map((w) => { const k = simToks(w)[0]; return k && uni.has(k) ? `<b>${esc(w)}</b>` : esc(w); }).join("");
+      return { id: d.r.id, title: d.r.title, who: by.primary, more: by.secondary || "", banner: d.r.banner || null, tone: toneOf(d.r.id), quote, href: href(`/story/${d.r.id}`, { at: `${best.c}:${best.p}:${best.a}` }) };
+    }).filter(Boolean);
+    // what it searched on, in the reader's own words: phrases first, then single words, strongest first
+    const raw = (text.toLowerCase().match(/[a-z][a-z'’-]+|[.!?]/g) || []), toks = [];
+    raw.forEach((w, i) => { if (/^[a-z]/.test(w) && !SIM_STOP.has(w) && w.length > 2) toks.push({ k: simStem(w), w, i }); });
+    const pool = res.length ? picked.map((v) => v.d) : docs, weight = (k) => (df.get(k) ? idf(k) * (1 + pool.filter((d) => d.tf.get(k)).length) : 0);
+    const cand = [];
+    toks.forEach((t, j) => { const n = toks[j + 1]; if (n && n.i === t.i + 1) cand.push({ k: `${t.k} ${n.k}`, label: `${t.w} ${n.w}`, parts: [t.k, n.k] }); cand.push({ k: t.k, label: t.w, parts: [t.k] }); });
+    const terms = [], used = new Set();
+    cand.map((c) => ({ ...c, sc: weight(c.k) * (c.parts.length > 1 ? 1.6 : 1) })).filter((c) => c.sc > 0).sort((x, y) => y.sc - x.sc).forEach((c) => {
+      if (terms.length >= 4 || c.parts.some((p) => used.has(p))) return;
+      c.parts.forEach((p) => used.add(p)); terms.push(c.label);
+    });
+    return Object.assign(res, { terms });
+  }
+  // the Find similar panel: what was highlighted, what it's searching on, then the matches as cards to swipe
+  function simSheet(res, quote, shown) {
+    const terms = res.terms, said = terms.map((t, i) => `<span class="sx-term" style="--i:${i}">${esc(t)}</span>`).join("");
+    const cards = res.map((x, i) => `<li style="--i:${i}"><a class="sx-card" href="${x.href}"><span class="sx-cv ${x.banner ? "has-img" : x.tone}"${x.banner ? ` style="background-image:url('${esc(x.banner)}')"` : ""}></span>
+        <span class="sx-t">${esc(x.title)}</span><span class="sx-w"><b>${esc(x.who)}</b>${x.more ? ` · ${esc(x.more)}` : ""}</span><span class="sx-q">${x.quote}</span></a></li>`).join("");
+    return `<div class="scrim" data-peekclose></div><div class="sheet simcard simx${shown ? " done" : ""}" role="dialog" aria-modal="false" aria-label="Find similar"><div class="grab" data-peekclose><span></span></div>
+      <div class="sheet-body"><section class="mpeek sim sx"><button type="button" class="x" data-peekclose aria-label="Close">×</button>
+        <p class="sx-from">${esc(quote)}</p>
+        <p class="sx-find" aria-live="polite">${I.spark}<span class="sx-verb"><i>Finding stories on</i><i>Stories on</i></span>${said}<span class="sx-dots" aria-hidden="true"><i></i><i></i><i></i></span></p>
+        <div class="sx-res">${res.length ? `<ol class="sx-row" data-swipe>${cards}</ol>
+          ${res.length > 1 ? `<div class="sx-foot"><span class="sx-n">${res.length}</span><span class="pk-nav"><button type="button" data-swipe-by="-1" aria-label="Previous">${I.chevL}</button><button type="button" data-swipe-by="1" aria-label="Next">${I.chevR}</button></span></div>` : ""}` : `<p class="sim-none">Nothing yet.</p>`}</div>
+      </section></div></div>`;
+  }
+  const simWait = (res) => (matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900 + 380 * Math.max(1, res.terms.length));
+
+  function Explore({ q = "", tag = "", view = "", feed = "", x = "", xc = "", sec = "", sub = "" }) {
     const all = allStories(), act = activity();
     const term = q.trim().toLowerCase(), browsing = !term && !tag;
-    if (view !== "all") return Feed({ feed, tag, q, x });
-    const list = all.filter((s) => (!tag || s.tags.includes(tag)) && (!term || [s.title, s.dek, s.author_description, s.author_affiliation].some((f) => (f || "").toLowerCase().includes(term))));
+    if (view !== "all") return Feed({ feed, tag, q, x, xc, sec, sub });
+    const found = term ? findStories(term) : null;
+    const list = all.filter((s) => (!tag || s.tags.includes(tag)) && (!found || found.has(s.id))).sort((a, b) => (found ? found.get(b.id) - found.get(a.id) : 0));
     const topics = trendingTopics(all, act);
     const topicHref = (t) => (t ? href("/", { tag: t }) : "#/");
     const card = (s) => storyCard(s, act.get(s.id));
@@ -548,7 +789,7 @@
         `<section class="x-all" id="all" aria-labelledby="x-all-h"><header class="shelf-h"><div><h2 id="x-all-h">All stories</h2></div></header>${loadMore("card-grid", all.slice(0, 120).map(card))}</section>`,
       ].join("");
     } else {
-      body = `<section class="x-all" aria-labelledby="x-res-h"><header class="shelf-h"><div><h2 id="x-res-h">${term ? `Stories about “${esc(q)}”` : esc(tag)}</h2>
+      body = `<section class="x-all" aria-labelledby="x-res-h"><header class="shelf-h"><div><h2 id="x-res-h">${term ? `Stories about “${esc(found?.said || q)}”` : esc(tag)}</h2>
         <p>${plural(list.length, "story", "stories")} · <a href="${term && tag ? topicHref(tag) : "#/"}" class="link">Clear</a></p></div></header>
         ${list.length === 0 ? '<p class="note">Nothing here yet.</p>' : ""}${loadMore("card-grid", list.slice(0, 120).map(card))}</section>`;
     }
@@ -568,16 +809,56 @@
   // means something new), then one feed in varied shapes: a story told big, a writer's note on why they added one, a
   // line readers keep highlighting, a reader's comment, a story in brief. What you haven't opened comes first, then a
   // marker, then what you've seen.
-  function Feed({ feed = "", tag = "", q = "", x = "" } = {}) {
-    const act = activity(), seen = new Set(S.opened || []), following = feed === "following";
+  // Small touches that make a members-only community feel like its own place: a faint wash of its colors behind the feed when you're inside it, and its own sign-off.
+  // one plain line under each topic's name
+  const TOPIC_SUB = {
+    Recruiting: "Getting hired: applications, interviews and offers.",
+    Values: "Deciding what matters to you at work.",
+    PhD: "Applying to a PhD, getting through it, or leaving.",
+    Research: "Working in labs and on studies.",
+    "Career switch": "Moving from one field to another.",
+    Entrepreneurship: "Starting a company, or joining one early.",
+    Mentors: "The people who helped, and how to find them.",
+    Product: "Getting into product management and doing the job.",
+    Consulting: "Getting into consulting, and getting out.",
+    Family: "Work alongside parents, partners and kids.",
+  };
+  // Subtopics inside each topic: a name and the words that put a story there (in its title or subtitle, or said
+  // a few times in the text). Ones with no stories don't show.
+  const SUBTOPICS = {
+    Recruiting: [["Interviews", /\binterview/], ["Resumes", /\bresumes?\b/], ["Offers", /\boffers?\b/], ["Internships", /\bintern(ship)?s?\b/], ["Applications", /\bappl(y|ied|ication)/]],
+    Values: [["Saying no", /\b(turn(ed|ing)? down|said no|saying no)\b/], ["Money", /\b(money|salary|pay|rent)\b/], ["Family", /\b(family|parents|daughter|son|dad|mom)\b/], ["Doubt", /\b(doubt|unsure|wasted|afraid|scared)\b/]],
+    PhD: [["Advisors", /\badvisors?\b/], ["Leaving academia", /\b(leav(e|ing) academia|industry)\b/], ["Choosing a PhD", /\b(appl(y|ied|ication)|chose|choosing|offers?)\b/], ["Changing topics", /\b(change|changing|switch(ed|ing)?) topics?\b/]],
+    Research: [["Labs", /\blabs?\b/], ["Reaching out", /\b(email(ed)?|professor)\b/], ["Data", /\b(data|spreadsheets?|statistics)\b/]],
+    "Career switch": [["Into product", /\bproduct\b/], ["Out of consulting", /\bconsulting\b/], ["Changing majors", /\bmajors?\b/], ["Out of the lab", /\b(lab|academia|research)\b/], ["From another field", /\b(nurse|philosophy|agency|support)\b/]],
+    Entrepreneurship: [["Co-founders", /\b(co-?founder|friend)s?\b/], ["Early sales", /\b(sales|customers?)\b/], ["Turning down offers", /\b(turned down|offers?)\b/]],
+    Mentors: [["Managers", /\bmanagers?\b/], ["Professors and advisors", /\b(professor|advisor)s?\b/], ["Resume feedback", /\bresumes?\b/], ["Mentoring others", /\b(mentoring|students)\b/]],
+    Product: [["Breaking in", /\b(interview|intern(ship)?|out of school)s?\b/], ["Saying no", /\b(saying no|said no|no to)\b/], ["From another role", /\b(support|consulting|agency|engineer)\b/]],
+    Consulting: [["Case interviews", /\bcase\b/], ["Leaving", /\b(leav(e|ing)|left)\b/], ["The work itself", /\b(client|deck|engagement|project)s?\b/]],
+    Family: [["Parents", /\b(parents|dad|mom|father|mother)\b/], ["Kids", /\b(daughter|son|kids?|baby)\b/], ["Caregiving", /\b(caring|caregiv)/]],
+  };
+  const subHit = (st, re) => {
+    const g = new RegExp(re.source, "gi");
+    if (re.test(`${st.title} ${st.dek || ""}`.toLowerCase())) return true;
+    const body = (st.chapters || []).map((ch) => `${ch.title || ""} ${(ch.paragraphs || []).join(" ")}`).join(" ");
+    return (body.match(g) || []).length >= 3;
+  };
+  const COMM_FUN = {
+    berkeley: { c1: "#003262", c2: "#fdb515", cheer: "Go Bears" },
+    stanford: { c1: "#8c1515", c2: "#ffffff", cheer: "Go Card" },
+  };
+  function Feed({ feed = "", tag = "", q = "", x = "", xc = "", sec = "", sub: subKey = "" } = {}) {
+    const act = activity(), seen = new Set(S.opened || []), following = feed === "following" && !tag && !x;
     // a topic or a search narrows the same feed: For you then covers every story that matches, not just those in collections
     // the exclusive groups you belong to are filters too, beside the topics (e.g. Berkeley Exclusive)
     const xcolls = collections().filter((c) => c.exclusive && canRead(c) && c.published && c.count && !c.mine);
     const groups = [...new Map(xcolls.map((c) => [c.exclusive.id, c.exclusive])).values()], group = groups.find((g) => g.id === x);
-    const inGroup = (st) => xcolls.find((c) => c.exclusive.id === group.id && c.entries.some((e) => e.id === st.id));
-    const term = q.trim().toLowerCase(), filtering = !!(tag || term || group);
-    const match = (st) => (!group || !!inGroup(st)) && (!tag || st.tags.includes(tag)) && (!term || [st.title, st.dek, st.author_description, st.author_affiliation, st.author_name, ...st.tags].some((f) => (f || "").toLowerCase().includes(term)));
-    const fhref = (o) => href("/", { feed: "feed" in o ? o.feed : feed || undefined, x: "x" in o ? o.x : group?.id, tag: "tag" in o ? o.tag : tag || undefined, q: "q" in o ? o.q : q || undefined });
+    // inside an exclusive community its collections are the sub-filters (xc): one at a time, or all of them
+    const subs = group ? xcolls.filter((c) => c.exclusive.id === group.id) : [], sub = subs.find((c) => c.id === xc) || null;
+    const inGroup = (st) => (sub ? [sub] : xcolls).find((c) => c.exclusive.id === group.id && c.entries.some((e) => e.id === st.id));
+    const term = q.trim().toLowerCase(), filtering = !!(tag || term || group), found = term ? findStories(term) : null;
+    const match = (st) => (!group || !!inGroup(st)) && (!tag || st.tags.includes(tag)) && (!found || found.has(st.id));
+    const fhref = (o) => href("/", { feed: "feed" in o ? o.feed : feed || undefined, x: "x" in o ? o.x : group?.id, xc: "x" in o && !("xc" in o) ? undefined : "xc" in o ? o.xc : sub?.id, tag: "tag" in o ? o.tag : tag || undefined, q: "q" in o ? o.q : q || undefined });
     const fkeys = S.following || [];
     const colls = collections().filter((c) => !c.mine && c.published && c.count && canRead(c) && inSeason(c));
     // every story in those collections, once, under the collection that added it most recently (exclusive first)
@@ -588,6 +869,9 @@
       if (!had || at > had.at || (at === had.at && c.exclusive && !had.c.exclusive)) ev.set(st.id, { st, c, e, at, why: e.why || had?.why || "" });
       else if (!had.why && e.why) had.why = e.why;
     }));
+    // a writer sharing a story is a post too: every story that isn't in a collection you can open comes in on the day
+    // it was shared
+    allStories().filter((st) => !st.mine && !ev.has(st.id)).forEach((st) => ev.set(st.id, { st, c: null, e: null, at: st.created_at, why: "" }));
     if (following) {
       ev.clear();
       allStories().filter((st) => fkeys.includes(st.seed_author_key)).forEach((st) => {
@@ -598,14 +882,15 @@
     }
     if (filtering) {
       const pool = new Map(ev); ev.clear();
-      (following ? [...pool.values()].map((x) => x.st) : allStories()).filter(match).forEach((st) => {
+      (following && !term ? [...pool.values()].map((x) => x.st) : allStories().filter((st) => !st.mine || term)).filter(match).forEach((st) => {
         const had = pool.get(st.id), gc = group && inGroup(st), ge = gc && gc.entries.find((e) => e.id === st.id);
         // under a group filter, show each story under the exclusive collection it's in
         ev.set(st.id, gc && had?.c !== gc ? { ...(had || {}), st, c: gc, e: ge, at: ge.added || st.created_at, why: ge.why || "", fw: had?.fw } : had || { st, c: null, e: null, at: st.created_at, why: "" });
       });
     }
-    const events = [...ev.values()].sort((a, b) => b.at.localeCompare(a.at));
-    const fresh = events.filter((x) => !seen.has(x.st.id)), earlier = events.filter((x) => seen.has(x.st.id));
+    // a search lists its results best match first, as one list
+    const events = [...ev.values()].sort((a, b) => (found ? (found.get(b.st.id) || 0) - (found.get(a.st.id) || 0) : 0) || b.at.localeCompare(a.at));
+    const fresh = found ? events : events.filter((x) => !seen.has(x.st.id)), earlier = found ? [] : events.filter((x) => seen.has(x.st.id));
     const passages = new Map(); anthology(200).forEach((p) => { if (!passages.has(p.storyId)) passages.set(p.storyId, p); });
     const talk = (st) => SEED.comments.filter((c) => c.story_id === st.id && !c.parent_id && c.body.length > 50 && c.body.length < 230 && c.quote).sort((a, b) => b.body.length - a.body.length)[0];
     const hour = new Date().getHours(), hello = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
@@ -613,12 +898,16 @@
     // every entry leads with who posted it (their face, name and when, then what they did), then the thing itself,
     // then the story's highlights, comments, reading time and Share
     const stamp = (x) => postedAt(x.at.length === 10 ? `${x.at}T12:00:00Z` : x.at);
-    const pill = (x) => `<a class="fd-in${x.c.exclusive ? " x" : ""}" href="${collHref(x.c)}" data-coll="${x.c.id}">${x.c.exclusive ? xclIcon(x.c) : picked(x.c) ? I.spark : COLL_ICON}<span>${esc(x.c.title)}</span></a>`;
+    const pill = (x) => `<a class="fd-in${x.c.exclusive ? " x" : ""}"${xAttr(x.c.exclusive)} href="${collHref(x.c)}" data-coll="${x.c.id}">${x.c.exclusive ? xclIcon(x.c) : picked(x.c) ? I.spark : COLL_ICON}<span>${esc(x.c.title)}</span></a>`;
     const writer = (st) => { const b = byline(st); return { name: b.primary, photo: b.photo, href: st.seed_author_key ? `#/writer/${encodeURIComponent(st.seed_author_key)}` : null }; };
     const curator = (c) => { const h = c.owner && allStories().find((y) => y.seed_author_key === c.owner); return { name: c.curator, photo: h?.author_photo || null, href: c.owner ? `#/writer/${encodeURIComponent(c.owner)}` : null }; };
     const head = (p, when, verb) => { const tag = (inner, cls) => (p.href ? `<a class="${cls}" href="${p.href}">${inner}</a>` : `<span class="${cls}">${inner}</span>`);
       return `<header class="fd-ph">${tag(personAv(p.name, "fd-av", false, p.photo), "fd-pa")}<div class="fd-pw"><div class="fd-pn">${tag(`<b>${esc(p.name)}</b>`, "fd-pnm")}<span class="fd-when">${when}</span></div>${verb ? `<div class="fd-pv">${verb}</div>` : ""}</div></header>`; };
-    const did = (x) => (x.c ? `${x.fw || x.c.owner === x.st.seed_author_key ? "Added to" : "In"} ${pill(x)}` : "Posted a story");
+    // something many readers did (a line they keep highlighting) is headed by them, not by one person: a few faces
+    // and +N. The faces are readers who've taken part in that story (the prototype knows highlighters only by count).
+    const crowdHead = (st, n, when, verb) => { const names = [...new Set(SEED.comments.filter((c) => c.story_id === st.id).map((c) => c.who_name || c.who))].slice(0, 3), more = Math.max(0, n - names.length);
+      return `<header class="fd-ph crowd"><span class="fd-faces">${names.map((nm) => personAv(nm, "fd-av", false, null)).join("")}${more ? `<i>+${more}</i>` : ""}</span><div class="fd-pw"><div class="fd-pn"><b>${plural(n, "reader")}</b><span class="fd-when">${when}</span></div><div class="fd-pv">${verb}</div></div></header>`; };
+    const did = (x) => (x.c ? `${x.fw || x.c.owner === x.st.seed_author_key ? "Shared in" : "In"} ${pill(x)}` : "Shared a story");
     const acts = (st) => { const a = act.get(st.id) || {}; return `<footer class="fd-acts">
         <a href="#/story/${st.id}" aria-label="${plural(a.highlights || 0, "highlight")}">${HL_ICON}<span>${a.highlights || 0}</span></a>
         <a href="#/story/${st.id}" aria-label="${plural(a.comments || 0, "comment")}">${CM_ICON}<span>${a.comments || 0}</span></a>
@@ -635,25 +924,67 @@
           <p class="fd-say">${esc(x.why)}</p>
           <a class="fd-embed" href="#/story/${x.st.id}"><span class="fd-th ${x.st.banner ? "" : toneOf(x.st.id)}"${bg(x.st)}></span><span><b>${esc(x.st.title)}</b><small>${esc(writer(x.st).name)} · ${readMinutes(x.st)} min</small></span></a>
           ${acts(x.st)}</article>`,
-      quote: (x, k) => { const p = passages.get(x.st.id); return `<article class="fd fd-quote" style="--tint:${TINTS[k % TINTS.length]}">${head(writer(x.st), stamp(x), `Highlighted by ${plural(p.n, "reader")}${x.c ? ` in ${pill(x)}` : ""}`)}
+      quote: (x, k) => { const p = passages.get(x.st.id); return `<article class="fd fd-quote" style="--tint:${TINTS[k % TINTS.length]}">${crowdHead(x.st, p.n, stamp(x), `Highlighted${x.c ? ` in ${pill(x)}` : ""}`)}
           <a class="fd-q" href="#/story/${x.st.id}?open=${p.chapter}:${p.paragraph}"><mark>${esc(p.text)}</mark></a>
-          <a class="fd-src" href="#/story/${x.st.id}">${esc(x.st.title)}</a>
+          <a class="fd-src" href="#/story/${x.st.id}">${esc(x.st.title)}<span> · ${esc(writer(x.st).name)}</span></a>
           ${acts(x.st)}</article>`; },
       talk: (x) => { const c = talk(x.st), who = c.who_name || c.who; return `<article class="fd fd-talk">${head({ name: who, photo: null, href: null }, postedAt(c.created_at), `Commented on <a class="fd-on" href="#/story/${x.st.id}">${esc(x.st.title)}</a>`)}
           <a class="fd-tq" href="#/story/${x.st.id}?open=${c.chapter}:${c.paragraph}">${esc(c.quote)}</a>
           <p class="fd-say">${esc(c.body)}</p>
           <a class="fd-embed slim" href="#/story/${x.st.id}?open=${c.chapter}:${c.paragraph}"><span><b>${esc(x.st.title)}</b><small>${esc(writer(x.st).name)}</small></span></a></article>`; },
+      // someone added to their collection: a band in the collection's cloth. Left, the collection (name, note, how
+      // many stories, how far you are through it; opens its pop-up). Right, the one story they added, as a page.
+      reel: (x) => { const c = x.c, sts = c.entries.map((e) => storyById(e.id)).filter(Boolean), mins = sts.reduce((n, st) => n + readMinutes(st), 0), st = x.st;
+        return `<article class="fd fd-reelpost">${head(x.fw || c.owner === st.seed_author_key ? writer(st) : curator(c), stamp(x), `Added to ${pill(x)}`)}
+          <div class="fd-add reel ${CLOTHS[hashOf(c.id) % CLOTHS.length]}">
+            <a class="fd-add-c bk-open" data-coll="${c.id}" href="${collHref(c)}"><b>${esc(c.title)}</b>${c.note ? `<span class="fd-add-note">${esc(c.note)}</span>` : ""}
+              <span class="fd-add-foot"><span class="reel-k">${plural(c.count, "story", "stories")} · ${mins} min</span><span class="reel-prog" aria-hidden="true">${c.entries.map((e) => `<i${seen.has(e.id) ? ' class="on"' : ""}></i>`).join("")}</span></span></a>
+            <a class="fd-add-card" href="${href(`/story/${st.id}`, { c: c.id })}"><span class="fd-add-ph ${st.banner ? "has-img" : toneOf(st.id)}"${st.banner ? ` style="background-image:url('${esc(st.banner)}')"` : ""}></span>
+              <span class="fd-add-b"><small>${esc(st.tags[0] || "")}${st.tags[0] ? " · " : ""}${readMinutes(st)} min</small><b>${esc(st.title)}</b></span></a>
+          </div>
+          ${acts(st)}</article>`; },
       brief: (x) => `<article class="fd fd-brief">${head(writer(x.st), stamp(x), did(x))}
           <a class="fd-row" href="#/story/${x.st.id}"><span><b>${esc(x.st.title)}</b>${x.st.dek ? `<small>${esc(x.st.dek)}</small>` : ""}</span><span class="fd-th ${x.st.banner ? "" : toneOf(x.st.id)}"${bg(x.st)}></span></a>
           ${acts(x.st)}</article>`,
     };
     // the rhythm: a big story, then whatever fits next of note / quote / brief / comment, so no two in a row look alike
     const ORDER = ["big", "note", "quote", "brief", "talk", "note", "brief", "quote", "big", "talk", "brief"];
-    const fits = { big: () => true, brief: () => true, note: (x) => !!x.why && !!x.c, quote: (x) => passages.has(x.st.id), talk: (x) => !!talk(x.st) };
+    const fits = { big: () => true, brief: () => true, note: (x) => !!x.why && !!x.c?.curator, quote: (x) => passages.has(x.st.id), talk: (x) => !!talk(x.st) };
+    // a tag's shade of orange says how big the topic is: the busiest third darkest, the quietest lightest
+    const tagN = new Map();
+    allStories().forEach((st) => st.tags.forEach((t) => tagN.set(t, (tagN.get(t) || 0) + 1)));
+    const tagMax = Math.max(1, ...tagN.values()), shade = (t) => { const r = (tagN.get(t) || 0) / tagMax; return r > 0.66 ? "wt-3" : r > 0.33 ? "wt-2" : "wt-1"; };
+    // a collection someone added to shows as its band once per feed, the first time it comes up
+    const reeled = new Set(), reelFits = (x) => !!x.c && x.c.owner && x.c.count >= 2 && canRead(x.c) && (x.fw || x.c.owner === x.st.seed_author_key) && !reeled.has(x.c.id);
     const render = (list, start = 0) => { let last = ""; return list.map((x, i) => {
-      const want = [...ORDER.slice((start + i) % ORDER.length), ...ORDER].find((k) => k !== last && fits[k](x)) || "brief";
-      last = want; return KINDS[want](x, start + i);
+      let want = [...ORDER.slice((start + i) % ORDER.length), ...ORDER].find((k) => k !== last && fits[k](x)) || "brief";
+      if (reelFits(x) && last !== "reel") { want = "reel"; reeled.add(x.c.id); }
+      else if (!x.c) want = last === "big" ? "brief" : "big"; // a shared story is always shown as the story itself
+      last = want; const html = KINDS[want](x, start + i), g = x.c?.exclusive, fun = g && COMM_FUN[g.id];
+      // the top line of every entry: its topics as the orange # tags stories carry; a members-only entry first gets a
+      // strip in its community's own colors
+      const strip = g && !group ? `<a class="fd-band x" href="${fhref({ x: g.id, tag: undefined })}"${xAttr(g)}>${I.lock}<b>${esc(g.label.replace(/ Exclusive$/i, ""))}</b><span>Members only</span></a>` : "";
+      const tags = x.st.tags.length ? `<nav class="fd-tags" aria-label="Topics">${[...x.st.tags].sort((p, q) => (tagN.get(q) || 0) - (tagN.get(p) || 0)).map((t) => `<a class="${shade(t)}" href="${fhref({ tag: t, x: undefined })}"><span aria-hidden="true">#</span>${esc(t)}</a>`).join("")}</nav>` : "";
+      // the tags sit by the story's title: under the title and dek of a big story, else under the story line, above the actions
+      const at = ['<a class="fd-cover', '<footer class="fd-acts">', "</article>"].find((m) => html.includes(m));
+      const body = tags ? html.slice(0, html.lastIndexOf(at)) + tags + html.slice(html.lastIndexOf(at)) : html;
+      return strip ? body.replace(/^(<article class="fd )([^>]*>)/, `$1fdb $2${strip}`) : body;
     }).join(""); };
+    // Communities. A topic is a community of thought anyone can read; an exclusive one (e.g. Berkeley) is for verified
+    // members. The ones you belong to get a pass at the top of the side column: who it's for, what's inside, who's
+    // writing there, how much is new. Picking a community (topic or exclusive) heads the feed with its own banner.
+    const commOf = (g) => { const cs = xcolls.filter((c) => c.exclusive.id === g.id), ids = [...new Set(cs.flatMap((c) => c.entries.map((e) => e.id)))], sts = ids.map(storyById).filter(Boolean);
+      const people = [...new Map(sts.map((st) => [st.seed_author_key || st.id, byline(st)])).values()];
+      return { g, name: g.label.replace(/ Exclusive$/i, ""), cs, sts, people, fresh: sts.filter((st) => !seen.has(st.id)).length }; };
+    const faces = (people, n = 5) => `<span class="xp-faces">${people.slice(0, n).map((b) => avatar(b.primary, "sm", b.photo)).join("")}${people.length > n ? `<i>+${people.length - n}</i>` : ""}</span>`;
+    const passes = groups.map(commOf).map((m) => `<a class="xpass${group === m.g ? " on" : ""}"${xAttr(m.g)} href="${fhref({ x: group === m.g ? undefined : m.g.id, tag: undefined })}">
+        <span class="xp-k">Members only</span><b>${I.lock}${esc(m.name)}</b><small>${esc(m.g.who)}</small>
+        <span class="xp-foot">${faces(m.people)}<span class="xp-n">${plural(m.people.length, "member")}${m.fresh ? `<em>${m.fresh} new</em>` : ""}</span></span></a>`).join("");
+    const banner = (() => {
+      if (tag) { const sts = allStories().filter((st) => !st.mine && st.tags.includes(tag)), people = [...new Map(sts.map((st) => [st.seed_author_key || st.id, byline(st)])).values()];
+        return `<header class="cm-head"><h2><span aria-hidden="true">#</span>${esc(tag)}</h2><span class="xp-foot">${faces(people, 8)}<span class="xp-n">${plural(sts.length, "story", "stories")} · ${plural(people.length, "writer")}</span></span></header>`; }
+      return "";
+    })();
 
     const topics = trendingTopics(allStories(), act);
     const writerOf = (k) => allStories().find((x) => x.seed_author_key === k);
@@ -665,30 +996,136 @@
     const whoToFollow = suggest.length ? `<section><h2>Writers to follow</h2><ul class="fd-wtf">${suggest.map((w) => `<li><a href="#/writer/${encodeURIComponent(w.k)}">${avatar(w.name, "sm", w.photo)}<span><b>${esc(w.name)}</b>${w.role ? `<small>${esc(w.role)}</small>` : ""}</span></a>${followBtn(w.k)}</li>`).join("")}</ul></section>` : "";
     // what readers are highlighting and talking about most right now
     const heat = (x) => (act.get(x.id)?.highlights || 0) + 3 * (act.get(x.id)?.comments || 0);
-    const trending = allStories().filter((x) => heat(x) > 0).sort((a, b) => heat(b) - heat(a)).slice(0, 5);
+    const trending = allStories().filter((x) => heat(x) > 0 && (!(tag || group) || ((!group || !!inGroup(x)) && (!tag || x.tags.includes(tag))))).sort((a, b) => heat(b) - heat(a)).slice(0, 5);
 
     // one search, never swapped: on wide screens it heads the side column with Trending, and the column stays put while the
     // feed scrolls beside it; on narrow ones it sits under the greeting and sticks to the top on its own
+    cleanups.push(() => {});
     const searchForm = (cls) => `<form class="x-search ${cls}" role="search"><input name="q" value="${esc(q)}" placeholder="Search" aria-label="Search stories"><button type="submit" class="x-go" aria-label="Search">${I.search}</button></form>`;
-    app.innerHTML = `<main class="home">
-      <header class="fd-top"><h1>${hello}, ${esc(S.profile.name || "there")}</h1></header>
+    const inFun = group && COMM_FUN[group.id];
+    // A topic (or a members-only community) is its own place, not a filter on Home: a way back, a header that says
+    // what it is and who's in it, and its stories, collections and offerings in place of For you / Following.
+    if (tag || group) {
+      const comm = group ? commOf(group) : null;
+      const tSts = group ? comm.sts : allStories().filter((st) => !st.mine && st.tags.includes(tag));
+      const tPeople = [...new Map(tSts.map((st) => [st.seed_author_key || st.id, byline(st)])).values()];
+      const tIds = new Set(tSts.map((st) => st.id)), tKeys = new Set(tSts.map((st) => st.seed_author_key).filter(Boolean));
+      const tColls = group ? comm.cs : collections().filter((c) => c.published && c.count && c.entries.some((e) => tIds.has(e.id)));
+      const tOffers = marketItems().filter((o) => tKeys.has(o.key));
+      const at = ["collections", "offerings"].includes(sec) ? sec : "stories";
+      const thref = (k, sb) => href("/", { tag: tag || undefined, x: group?.id, sec: k === "stories" ? undefined : k, sub: sb || undefined });
+      // subtopics: for a topic, its own list; for a community, the topics its stories are about
+      const tSubs = (group
+        ? [...new Set(tSts.flatMap((st) => st.tags))].map((t) => ({ name: t, ids: new Set(tSts.filter((st) => st.tags.includes(t)).map((st) => st.id)), hash: true }))
+        : (SUBTOPICS[tag] || []).map(([nm, re]) => ({ name: nm, ids: new Set(tSts.filter((st) => subHit(st, re)).map((st) => st.id)) }))
+      ).filter((x) => x.ids.size).sort((a, b) => b.ids.size - a.ids.size).slice(0, 6);
+      const tSub = tSubs.find((x) => x.name === subKey) || null;
+      const shown = tSub ? events.filter((x) => tSub.ids.has(x.st.id)) : events;
+      const name = group ? comm.name : tag;
+      const none = '<p class="note wp-empty">Nothing yet.</p>';
+      const panel = at === "collections" ? (tColls.length ? `<div class="tp-books">${tColls.map(bookLink).join("")}</div>` : none)
+        : at === "offerings" ? (tOffers.length ? `<div class="card-grid mk-list tp-offers">${tOffers.map(gigCard).join("")}</div>` : none)
+        : `${term ? `<p class="fd-found">${events.length ? `Results for “${esc(found?.said || q)}”` : `Nothing for “${esc(q)}”.`} <a href="${fhref({ q: undefined })}">Clear</a></p>` : ""}${shown.length ? render(shown) : term ? "" : none}`;
+      app.innerHTML = `<main class="home topicpage${inFun ? " in-x" : ""}"${group ? xAttr(group) : ""}>
+        <div class="topbar tp-top">${smartBack("#/", "Home")}</div>
+        <header class="cm-head tp-head${group ? " x" : ""}">
+          ${group ? `<span class="xp-k">Members only</span>` : ""}
+          <h1>${group ? I.lock : '<span aria-hidden="true">#</span>'}${esc(name)}</h1>
+          ${group ? `<small>${esc(group.who)}</small>` : TOPIC_SUB[tag] ? `<small>${esc(TOPIC_SUB[tag])}</small>` : ""}
+          <span class="xp-foot">${faces(tPeople, 8)}<span class="xp-n">${plural(tPeople.length, "member")}</span></span>
+          ${tSubs.length ? `<nav class="tp-subs" aria-label="Subtopics">${tSubs.map((x) => `<a class="tp-sub" href="${thref("stories", tSub === x ? "" : x.name)}"${tSub === x ? ' aria-current="true"' : ""}><b><span aria-hidden="true">#</span>${esc(x.name)}</b></a>`).join("")}</nav>` : ""}
+        </header>
+        <nav class="ptabs fd-tabs" aria-label="${esc(name)}">${[["stories", "Stories", tSts.length], ["collections", "Collections", tColls.length], ["offerings", "Offerings", tOffers.length]].map(([k, label, n]) => `<a href="${thref(k)}"${at === k ? ' aria-current="page"' : ""}>${label}<i>${n}</i></a>`).join("")}</nav>
+        <div class="fd-feed">${panel}</div>
+        <aside class="fd-side">
+          ${searchForm("fd-search")}
+          <section class="fd-trendsec"${trending.length ? "" : " hidden"}><h2>Trending${tag ? ` in ${esc(tag)}` : group ? ` in ${esc(group.label.replace(/ Exclusive$/i, ""))}` : ""}</h2><ol class="fd-trend">${trending.map((x) => `<li><a href="#/story/${x.id}"><b>${esc(x.title)}</b><small>${esc(byline(x).primary)}<span>${HL_ICON}${act.get(x.id)?.highlights || 0}</span><span>${CM_ICON}${act.get(x.id)?.comments || 0}</span></small></a></li>`).join("")}</ol></section>
+        </aside></main>`;
+      $(".fd-search", app).addEventListener("submit", (e) => { e.preventDefault(); go(fhref({ q: e.target.q.value.trim() || undefined })); });
+      mountRows(app); wireFeed();
+      return;
+    }
+    // Topics of interest: what this reader's own reading, saving and highlighting leans toward, as cards beside the feed
+    const mineIds = [...new Set([...(S.opened || []), ...(S.saved || []), ...(S.hl || []).map((h) => h.story_id)])], lean = new Map();
+    mineIds.map(storyById).filter(Boolean).forEach((st) => st.tags.forEach((t) => lean.set(t, (lean.get(t) || 0) + 1)));
+    const interests = [...lean.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => {
+      const sts = allStories().filter((st) => !st.mine && st.tags.includes(t)), people = [...new Map(sts.map((st) => [st.seed_author_key || st.id, byline(st)])).values()], fresh = sts.filter((st) => !seen.has(st.id)).length;
+      return `<a class="tcard" href="${fhref({ tag: t, x: undefined })}"><b><span aria-hidden="true">#</span>${esc(t)}</b>${TOPIC_SUB[t] ? `<small>${esc(TOPIC_SUB[t])}</small>` : ""}<span class="xp-foot">${faces(people, 4)}<span class="xp-n">${plural(people.length, "member")}${fresh ? `<em>${fresh} new</em>` : ""}</span></span></a>`;
+    }).join("");
+    app.innerHTML = `<main class="home home2" aria-label="Home">
+      <header class="fd-top">${searchForm("fd-search")}</header>
       <div class="trail chips fd-topicrow"><button type="button" class="trail-btn l" aria-label="Scroll topics left" tabindex="-1" hidden>${I.chevL}</button>
-        <nav class="feed-topics" aria-label="Topics"><a href="${fhref({ tag: undefined, x: undefined })}"${!tag && !group ? ' aria-current="page"' : ""}>All</a>${groups.map((g) => `<a class="fd-xchip" href="${fhref({ x: g.id, tag: undefined })}"${group === g ? ' aria-current="page"' : ""}>${I.unlock}${esc(g.label)}</a>`).join("")}${topics.map((t) => `<a href="${fhref({ tag: t.tag, x: undefined })}"${tag === t.tag ? ' aria-current="page"' : ""}>${esc(t.tag)}</a>`).join("")}</nav>
+        <nav class="feed-topics" aria-label="Topics"><a href="${fhref({ tag: undefined, x: undefined })}"${!tag && !group ? ' aria-current="page"' : ""}>All</a>${groups.map((g) => `<a class="fd-xchip"${xAttr(g)} href="${fhref({ x: g.id, tag: undefined })}"${group === g ? ' aria-current="page"' : ""}>${I.lock}${esc(g.label.replace(/ Exclusive$/i, ""))}</a>`).join("")}${topics.map((t) => `<a href="${fhref({ tag: t.tag, x: undefined })}"${tag === t.tag ? ' aria-current="page"' : ""}><span class="fd-hash" aria-hidden="true">#</span>${esc(t.tag)}</a>`).join("")}</nav>
         <button type="button" class="trail-btn r" aria-label="Scroll topics right" tabindex="-1" hidden>${I.chevR}</button></div>
       <nav class="ptabs fd-tabs" aria-label="Feed"><a href="${fhref({ feed: undefined })}"${!following ? ' aria-current="page"' : ""}>For you</a><a href="${fhref({ feed: "following" })}"${following ? ' aria-current="page"' : ""}>Following</a></nav>
         <div class="fd-feed">
-          ${term ? `<p class="fd-found">${events.length ? `Results for “${esc(q)}”` : `Nothing for “${esc(q)}”.`} <a href="${fhref({ q: undefined })}">Clear</a></p>` : ""}
+          ${banner}
+          ${term ? `<p class="fd-found">${events.length ? `Results for “${esc(found?.said || q)}”` : `Nothing for “${esc(q)}”.`} <a href="${fhref({ q: undefined })}">Clear</a></p>` : ""}
           ${!events.length ? `${term ? "" : '<p class="note wp-empty">Nothing yet.</p>'}${following && suggest.length ? `<div class="fd fd-wtf-card">${whoToFollow}</div>` : ""}` : `${render(fresh)}
-          ${fresh.length ? `<div class="fd-caught" role="separator"><span>${CHECK_SM}You're all caught up</span></div>` : ""}
+          ${fresh.length ? `<div class="fd-caught" role="separator"><span>${CHECK_SM}You're all caught up${inFun ? `<b class="fd-cheer">${esc(inFun.cheer)}</b>` : ""}</span></div>` : ""}
           ${render(earlier, fresh.length)}`}
           <a class="fd-more" href="${href("/", { view: "all" })}">All stories</a>
         </div>
         <aside class="fd-side">
-          ${searchForm("fd-search")}
-          <section class="fd-trendsec"><h2>Trending</h2><ol class="fd-trend">${trending.map((x) => `<li><a href="#/story/${x.id}"><b>${esc(x.title)}</b><small>${esc(byline(x).primary)}<span>${HL_ICON}${act.get(x.id)?.highlights || 0}</span><span>${CM_ICON}${act.get(x.id)?.comments || 0}</span></small></a></li>`).join("")}</ol></section>
+          ${passes || interests ? `<section class="fd-passes fd-stack" aria-label="Topics">${passes}${interests}</section>` : ""}
+          <section class="fd-trendsec"${trending.length ? "" : " hidden"}><h2>Trending${tag ? ` in ${esc(tag)}` : group ? ` in ${esc(group.label.replace(/ Exclusive$/i, ""))}` : ""}</h2><ol class="fd-trend">${trending.map((x) => `<li><a href="#/story/${x.id}"><b>${esc(x.title)}</b><small>${esc(byline(x).primary)}<span>${HL_ICON}${act.get(x.id)?.highlights || 0}</span><span>${CM_ICON}${act.get(x.id)?.comments || 0}</span></small></a></li>`).join("")}</ol></section>
         </aside></main>`;
     $(".fd-search", app).addEventListener("submit", (e) => { e.preventDefault(); go(fhref({ q: e.target.q.value.trim() || undefined })); });
-    mountRows(app);
+    mountRows(app); wireFeed();
+    // The card stack opens by where the pointer is in the stack's own layout, not by what happens to be under it
+    // mid-animation: every point in the stack belongs to exactly one card (no gaps), so nothing flickers.
+    const stack = $(".fd-stack", app), trend = $(".fd-trendsec", app);
+    if (stack && matchMedia("(min-width: 961px) and (hover: hover)").matches) {
+      const cards = [...stack.children], last = cards.length - 1, FULL = 58;
+      let active = -1, raf = 0, py = 0, strip = FULL, squeeze = 0, lastH = 0, sizeT = 0;
+      stack.classList.add("js");
+      const full = cards.map((c) => c.offsetHeight); // each card's whole height, measured before anything is squeezed
+      // how much the cards in front (and Trending) move down to show card i whole
+      const extraOf = (i) => (i < 0 ? 0 : i < last ? Math.max(0, full[i] - strip + 10) : Math.max(0, full[last] - lastH));
+      const lay = () => {
+        const e = extraOf(active);
+        // no card shows below the bottom of the stack unless it's the one being looked at
+        cards.forEach((c, i) => { c.style.transform = `translate3d(0,${i > active ? e : 0}px,0)`; c.classList.toggle("up", i === active); c.style.maxHeight = `${(i === active ? full[i] : (last - i) * strip + lastH).toFixed(1)}px`; });
+        // the front card is exactly as tall as the room kept for it, so nothing behind it can show underneath
+        cards[last].style.minHeight = squeeze > 0 && active !== last ? `${lastH.toFixed(1)}px` : "";
+        if (trend) trend.style.transform = `translate3d(0,${e}px,0)`;
+      };
+      // As the page scrolls, the stack closes up so Trending is never cut off: every strip gets shorter and the front
+      // card folds down to a strip too, as far as it takes for the stack and all of Trending to fit in the window.
+      const fit = () => {
+        // it starts once the For you / Following row has scrolled off the top, then closes over the next 160px
+        const tabsEl = $(".fd-tabs", app), from = tabsEl ? tabsEl.getBoundingClientRect().bottom + scrollY : 0;
+        const p = Math.min(1, Math.max(0, (scrollY - from) / 160));
+        const top = parseFloat(getComputedStyle(stack.parentElement).top) || 48, room = innerHeight - top - (trend ? trend.offsetHeight : 0) - 72;
+        const FOOT = 36;                                                                 // the front card keeps this much below its title, so it still reads as a card
+        const want = Math.max(28, Math.min(44, Math.floor((room - FOOT) / cards.length))); // the strip height that fits
+        const need = FULL * last + full[last] > room;                                    // only squeeze when it doesn't fit as is
+        squeeze = need ? p : 0;
+        strip = FULL - (FULL - want) * squeeze;
+        lastH = full[last] - (full[last] - (strip + FOOT)) * squeeze;
+        stack.classList.add("sizing"); clearTimeout(sizeT); sizeT = setTimeout(() => stack.classList.remove("sizing"), 140);
+        stack.classList.toggle("tight", squeeze > 0);
+        stack.style.setProperty("--strip", `${strip.toFixed(1)}px`);
+        stack.style.setProperty("--last-h", `${lastH.toFixed(1)}px`);
+        stack.style.setProperty("--pad", `${Math.max(0, lastH - strip).toFixed(1)}px`);
+        lay();
+      };
+      const pick = () => {
+        raf = 0;
+        const e = extraOf(active), top = (i) => i * strip + (i > active ? e : 0);
+        let idx = last;
+        for (let i = 0; i < last; i++) if (py < top(i + 1)) { idx = i; break; }
+        if (idx !== active) { active = idx; lay(); }
+      };
+      stack.addEventListener("mousemove", (ev) => { py = ev.clientY - stack.getBoundingClientRect().top; if (!raf) raf = requestAnimationFrame(pick); });
+      stack.addEventListener("mouseleave", () => { cancelAnimationFrame(raf); raf = 0; active = -1; lay(); });
+      stack.addEventListener("focusin", (ev) => { const i = cards.indexOf(ev.target.closest("a")); if (i >= 0 && i !== active) { active = i; lay(); } });
+      stack.addEventListener("focusout", (ev) => { if (!stack.contains(ev.relatedTarget) && !stack.matches(":hover")) { active = -1; lay(); } });
+      listen(window, "scroll", fit, { passive: true });
+      listen(window, "resize", fit);
+      fit();
+    }
+    function wireFeed() {
     $$(".fd-in[data-coll]", app).forEach((a) => a.classList.add("bk-open"));
     $$("[data-share]", app).forEach((b) => b.addEventListener("click", () => {
       const url = `${location.origin}${location.pathname}#/story/${b.dataset.share}`;
@@ -696,6 +1133,7 @@
       b.innerHTML = CHECK_SM; b.setAttribute("aria-label", "Link copied"); b.classList.add("done");
       setTimeout(() => { if (b.isConnected) { b.innerHTML = SHARE_ICON; b.setAttribute("aria-label", "Share"); b.classList.remove("done"); } }, 1600);
     }));
+    }
   }
 
   // ---------------------------------------------------------------------------------------------------------------
@@ -739,6 +1177,13 @@
     const writerHref = s.seed_author_key ? `#/writer/${encodeURIComponent(s.seed_author_key)}` : null;
     const related = s.moment ? allStories().filter((r) => r.id !== s.id && r.moment === s.moment && highlightText(r)).map((r) => ({ id: r.id, title: r.title, who: byline(r).primary, quote: highlightText(r) })) : [];
     const more = s.seed_author_key ? allStories().filter((r) => r.id !== s.id && r.seed_author_key === s.seed_author_key) : [];
+    // the story's ending: its topics (biggest first, in their shade of orange) each lead to three more stories on them
+    const relN = new Map();
+    allStories().forEach((r) => r.tags.forEach((g) => relN.set(g, (relN.get(g) || 0) + 1)));
+    const relMax = Math.max(1, ...relN.values()), relShade = (g) => { const k = (relN.get(g) || 0) / relMax; return k > 0.66 ? "wt-3" : k > 0.33 ? "wt-2" : "wt-1"; };
+    const relTags = [...s.tags].sort((a, b) => (relN.get(b) || 0) - (relN.get(a) || 0));
+    const relAct = activity(), relFor = (g) => allStories().filter((r) => r.id !== s.id && !r.mine && r.tags.includes(g)).sort((a, b) => (relAct.get(b.id)?.highlights || 0) - (relAct.get(a.id)?.highlights || 0)).slice(0, 3);
+    const sugPool = (SEED.themes || []).filter((g) => !s.tags.includes(g)).slice(0, 8);
     const wTopics = writerTopics([s, ...more], 4);
     const offers = s.author_services || [];
     const inColls = collections().filter((c) => (c.published || c.mine) && c.entries.some((e) => e.id === s.id));
@@ -751,8 +1196,8 @@
 
     app.innerHTML = `<main class="storypage ${look}">
       <header class="shead">
-        <div class="topbar">${mine ? backLink("#/me", "Profile") : backLink("#/", "Home")}</div>
-        ${mine ? `<div class="proto-owner"><span>Published ${fmtDate(s.created_at, true)} · ${esc({ description: "Description only", named: "Named", anonymous: "Anonymous" }[s.visibility])}</span><span class="fill"></span><a class="btn line sm" href="#/write?edit=${s.id}">Edit</a><button type="button" class="link" data-unpublish>Unpublish</button></div>` : ""}
+        <div class="topbar">${mine ? smartBack("#/me", "Profile") : smartBack("#/", "Home")}</div>
+        ${mine ? `<div class="proto-owner"><span>Published ${fmtDate(s.created_at, true)} · ${esc({ description: "Description only", named: "Named", anonymous: "Anonymous" }[s.visibility])}</span><span class="fill"></span><button type="button" class="link" data-unpublish>Unpublish</button></div>` : ""}
         ${s.banner ? `<figure class="sbanner"><img src="${esc(s.banner)}" alt=""></figure>` : ""}
         <h1 class="st">${esc(s.title)}</h1>
         <p class="dek">${esc(s.dek)}</p>
@@ -768,9 +1213,8 @@
       </header>
       <aside class="ctoc" aria-label="About this story"><div class="ctoc-in">
         <div class="wcard">
-          ${writerHref ? `<a class="wc-who" href="${writerHref}">` : `<div class="wc-who">`}${personAv(by.primary, "sav", anon, by.photo)}<span class="wc-id"><b>${esc(by.primary)}${s.author_school ? `<span class="wc-school">${esc(s.author_school)}</span>` : ""}${by.example ? '<span class="example">Example</span>' : ""}</b>${by.secondary ? `<span class="wc-m">${esc(by.secondary)}</span>` : ""}</span>${writerHref ? "</a>" : "</div>"}
+          <div class="wc-top">${writerHref ? `<a class="wc-who" href="${writerHref}">` : `<div class="wc-who">`}${personAv(by.primary, "sav", anon, by.photo)}<span class="wc-id"><b>${esc(by.primary)}${s.author_school ? `<span class="wc-school">${esc(s.author_school)}</span>` : ""}${by.example ? '<span class="example">Example</span>' : ""}</b>${by.secondary ? `<span class="wc-m">${esc(by.secondary)}</span>` : ""}</span>${writerHref ? "</a>" : "</div>"}${writerHref && s.seed_author_key ? followBtn(s.seed_author_key, "wc-fol") : ""}</div>
           ${s.author_bio ? `<p class="wc-bio">${esc(s.author_bio)}</p>` : ""}
-          ${writerHref && s.seed_author_key ? followBtn(s.seed_author_key, "wc-fol") : ""}
           <dl class="wc-dl">
             ${wTopics.length ? `<dt>Topics</dt><dd class="wc-topics">${wTopics.map((x) => `<a class="${x.cls}" href="${href("/", { tag: x.t })}" aria-label="${esc(x.t)}, ${plural(x.n, "story", "stories")}">${esc(x.t)}</a>`).join("")}</dd>` : ""}
             ${offers.length ? `<dt>Offerings</dt><dd class="wc-services">${writerHref ? `<a href="${writerHref}?tab=offerings">${offers.map(esc).join(", ")}</a>` : offers.map(esc).join(", ")}</dd>` : ""}
@@ -877,6 +1321,23 @@
         let hit = null;
         r.chapters.some((ch, c) => ch.paragraphs.some((t, p) => { const i = t.toLowerCase().indexOf(q); if (i >= 0) { const [a] = sentences(t).find(([x, y]) => i >= x && i < y) || [0]; hit = { c, p, a, html: snip(t, i, q.length) }; return true; } return false; }));
         if (ti >= 0 || hit) there.push({ id: r.id, title: r.title, hit });
+      }
+      // no exact phrase? then every word, in any order: in one sentence here, anywhere in another story
+      const ws = q.split(/\s+/).filter((w) => w.length > 1);
+      if (ws.length > 1) {
+        if (!here.length) s.chapters.forEach((ch, c) => ch.paragraphs.forEach((t, p) => sentences(t).forEach(([a, b]) => {
+          const seg = t.slice(a, b), low = seg.toLowerCase();
+          if (ws.every((w) => low.includes(w))) { const w = [...ws].sort((x, y) => y.length - x.length)[0]; here.push({ c, p, a, html: snip(seg, low.indexOf(w), w.length) }); }
+        })));
+        if (!there.length) {
+          const found = findStories(q) || new Map();
+          allStories().filter((r) => r.id !== s.id && found.has(r.id)).sort((x, y) => found.get(y.id) - found.get(x.id)).slice(0, 6).forEach((r) => {
+            const w = [...ws].sort((x, y) => y.length - x.length)[0];
+            let hit = null;
+            r.chapters.some((ch, c) => ch.paragraphs.some((t, p) => { const i = t.toLowerCase().indexOf(w); if (i >= 0) { const [a] = sentences(t).find(([x, y]) => i >= x && i < y) || [0]; hit = { c, p, a, html: snip(t, i, w.length) }; return true; } return false; }));
+            there.push({ id: r.id, title: r.title, hit });
+          });
+        }
       }
       return { here, there };
     }
@@ -996,7 +1457,7 @@
       for (const h of R.hl) {
         if (!(h.mine && h.c === c && h.p === p && lo(h) < b && hi(h, len) > a)) { out.push(h); continue; }
         if (h.n > 1) out.push({ ...h, n: h.n - 1, mine: false });
-        [[lo(h), a], [b, hi(h, len)]].forEach(([x, y]) => { [x, y] = trim(x, y); if (y - x > 1) out.push({ c, p, start: x, end: y, n: 1, mine: true, color: h.color }); });
+        [[lo(h), a], [b, hi(h, len)]].forEach(([x, y]) => { [x, y] = trim(x, y); if (y - x > 1 && (text.slice(x, y).match(/\S+/g) || []).length >= 3) out.push({ c, p, start: x, end: y, n: 1, mine: true, color: h.color }); });
       }
       R.hl = out; setMyHighlights(s.id, out);
     }
@@ -1075,6 +1536,7 @@
     // otherwise they sit in a dock at the bottom. A thread needs more room: beside the text, or in a bottom sheet.
     // Threads open in the margin itself wherever the margin pills show (wide screens).
     const marginThreads = () => { const r = $(".rtext .rail", rd); return !!r && getComputedStyle(r).display !== "none"; };
+    let pillAt = null;
     function layout() {
       const p = $(".rtext p[data-k]", rd);
       if (!p) return { rail: false, side: false };
@@ -1082,7 +1544,10 @@
       const room = window.innerWidth - left - 20;
       // with the margin showing, the edge dock also has to clear the margin's widest item (else it sits at the bottom)
       const need = marginThreads() ? p.getBoundingClientRect().right + 40 + 236 : left - 24;
-      return { rail: window.innerWidth - 16 - 52 >= need, side: room >= 250, left: Math.round(left), width: Math.round(Math.min(room, 340)) };
+      // the pill picks its place (side or bottom) once per window width and keeps it: opening a thread, a preview
+      // or the highlight bar must never move it mid-read
+      if (!pillAt || pillAt.w !== window.innerWidth) pillAt = { w: window.innerWidth, rail: window.innerWidth - 16 - 52 >= need };
+      return { rail: pillAt.rail, side: room >= 250, left: Math.round(left), width: Math.round(Math.min(room, 340)) };
     }
     // a laurel branch for the Community highlight badge (the right one is mirrored in CSS)
     const LAUREL = '<svg class="laurel" viewBox="0 0 10 18" aria-hidden="true"><path d="M7.8 17.2C4.6 14.6 3.6 9.6 4.8 3" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="2.6" cy="6" rx="1.05" ry="2.3" transform="rotate(-28 2.6 6)"/><ellipse cx="2.6" cy="10.6" rx="1.05" ry="2.3" transform="rotate(-48 2.6 10.6)"/><ellipse cx="4" cy="14.6" rx="1.05" ry="2.3" transform="rotate(-66 4 14.6)"/><ellipse cx="4.9" cy="2.4" rx="1.05" ry="2.3" transform="rotate(8 4.9 2.4)"/></g></svg>';
@@ -1121,7 +1586,14 @@
       }
       if (host.querySelector(".has-thread")) { host.innerHTML = ""; host.dataset.sig = ""; }
       const mode = L.rail ? "rail" : "dock", cur = colorOf(activeColor());
-      const sig = [mode, colors().map((c) => c.key + c.swatch + c.name).join(","), cur.key, R.tool, R.pal, R.adding, R.renaming].join("|");
+      // your highlights on this story, counted per color
+      const tallyBy = new Map();
+      const tallyRuns = [];
+      order.forEach(({ c, p }) => myColored(c, p, lenOf(c, p)).forEach((x) => { tallyBy.set(x.color, (tallyBy.get(x.color) || 0) + x.runs.length); x.runs.forEach((r) => tallyRuns.push({ c, p, color: x.color, start: r.start, end: r.end })); }));
+      if (!tallyRuns.length) R.hlList = false;
+      R.allRuns = tallyRuns;
+      const tallied = colors().filter((c) => tallyBy.get(c.key));
+      const sig = [mode, colors().map((c) => c.key + c.swatch + c.name).join(","), cur.key, R.tool, R.pal, R.adding, R.renaming, tallied.map((c) => c.key + tallyBy.get(c.key)).join(","), R.hlList, R.hlList ? tallyRuns.map((r) => `${r.c}.${r.p}.${r.start}.${r.end}`).join(",") : ""].join("|");
       if (host.dataset.sig !== sig) {
         // Colors pop out of the dock as bubbles. Hover one for its name; click the name to rename it.
         // New color and rename are small pills in the same row, never a card.
@@ -1143,10 +1615,14 @@
         const addBtn = item(`data-addcolor aria-pressed="${R.pal && R.adding}"`, `<i class="an-dot an-plus">${PLUS_ICON}</i>`, "New color");
         const tools = `${item(`data-pal${colors().length < 2 ? ' data-solo="1"' : ` aria-expanded="${R.pal}"`} aria-pressed="${R.tool === "hl"}"`, `<i class="an-dot" style="background:${cur.swatch}"></i>`, cur.name)}${addBtn}<span class="an-div" aria-hidden="true"></span>
           ${item(`data-tool="cm" aria-pressed="${R.tool === "cm"}"`, I.bubble, "Comment")}${item("data-undo", UNDO_ICON, "Undo")}`;
+        // Your highlights on this story: a bar across the top of the pill, split by color. Click it to look them over.
+        const bar = tallied.length ? `<button type="button" class="an-bar" data-hlbar aria-expanded="${!!R.hlList}" aria-label="Highlights">${tallied.map((c) => `<i style="flex:${tallyBy.get(c.key)};background:${c.swatch}"></i>`).join("")}</button>` : "";
+        const over = R.hlList && tallied.length ? `<div class="an-over" role="dialog" aria-label="Highlights"><button type="button" class="an-simall" data-simall>${I.spark}<span>Find similar</span><b class="simn">${simCount(tallyRuns)}</b></button>${tallied.map((c) => `<section><h4><i style="background:${c.swatch}"></i>${esc(c.name)}</h4>
+            ${tallyRuns.filter((r) => r.color === c.key).map((r) => `<button type="button" class="an-hl" data-hljump="${r.c}:${r.p}:${r.start}" style="--sw:${c.swatch}">${esc(chapters[r.c].paragraphs[r.p].slice(r.start, r.end))}</button>`).join("")}</section>`).join("")}</div>` : "";
         host.innerHTML = mode === "rail"
-          ? `<aside class="annot rail${S.railOpen ? " open" : ""}" role="toolbar" aria-label="Annotate">
+          ? `<aside class="annot rail${S.railOpen ? " open" : ""}${bar ? " has-bar" : ""}" role="toolbar" aria-label="Annotate">${bar}${over}
               <button type="button" class="an-i an-tog" data-railtog aria-expanded="${!!S.railOpen}" aria-label="Expand"><span class="an-ic">${I.chevL}</span><span class="an-lb"></span></button>${tools}${pal}</aside>`
-          : `<div class="annot dock" role="toolbar" aria-label="Annotate">${tools}${pal}</div>`;
+          : `<div class="annot dock${bar ? " has-bar" : ""}" role="toolbar" aria-label="Annotate">${bar}${over}${tools}${pal}</div>`;
         host.dataset.sig = sig;
         // on the side dock, the bubbles line up with the color button
         const bub = $(".annot.rail .an-bubbles", host), cb = $("[data-pal]", host);
@@ -1233,6 +1709,64 @@
         return `<a class="ichip rel${R.peek === li ? " on" : ""}" data-li="${li}" data-at="${c}:${p}:${sa}:${sb}" href="${x.href}">${icon}<span>${esc(text)}</span></a>`;
       }).join("")}</div>`;
     }
+    // Similar stories for what you just highlighted: a small chip by the highlight, which opens a short list.
+    // Find similar itself lives at the top level (simText, simSheet), shared with the Library
+    const simFor = (segs) => simText(segs.map((g) => chapters[g.c].paragraphs[g.p].slice(g.start, g.end)).join(". "), (r) => r.id === s.id || (!!s.seed_author_key && r.seed_author_key === s.seed_author_key));
+    // where a highlight ends on the page
+    function simRect(g) {
+      const el = $(`.rtext p[data-k="${g.c}:${g.p}"]`, rd);
+      if (!el) return null;
+      const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let n, at = 0;
+      const want = Math.max(g.start + 1, g.end);
+      while ((n = tw.nextNode())) {
+        if (at + n.length >= want) { const r = document.createRange(); r.setStart(n, Math.max(0, want - at - 1)); r.setEnd(n, want - at); const rs = r.getClientRects(); return rs[rs.length - 1] || null; }
+        at += n.length;
+      }
+      return null;
+    }
+    let simT = 0;
+    // Find similar gathers every sentence you highlight on this visit, and searches on all of them together.
+    let simSegs = [];
+    const simAdd = (segs) => { simSegs = [...simSegs.filter((g) => !segs.some((x) => x.c === g.c && x.p === g.p && x.start < g.end && x.end > g.start)), ...segs]; R.sim = { segs: simSegs.slice(), t: Date.now() }; };
+    const simDrop = (c, p, a, b) => { simSegs = simSegs.filter((g) => !(g.c === c && g.p === p && a < g.end && b > g.start)); R.sim = simSegs.length ? { segs: simSegs.slice(), t: Date.now(), seen: true } : null; };
+    const simCount = (segs) => segs.reduce((n, g) => n + Math.max(1, sentences(chapters[g.c].paragraphs[g.p]).filter(([a, b]) => a < g.end && b > g.start).length), 0);
+    function simStick() {
+      const chip = $(".simchip:not(.dock)", rd), box = $(".rtext", rd);
+      if (!chip || !box) return;
+      const top = box.getBoundingClientRect().top, y = Math.min(Math.max(top + Number(chip.dataset.y), 92), innerHeight - 150);
+      chip.style.top = `${y - top}px`;
+    }
+    listen(window, "scroll", simStick, { passive: true });
+    function paintSim() {
+      clearTimeout(simT);
+      $$(".simchip, .simcard", rd).forEach((el) => el.remove());
+      const m = R.sim, box = $(".rtext", rd);
+      if (!m || !box) return;
+      if (m.open && R.peek !== -1) { m.open = false; m.shown = false; }
+      if (R.focus || (R.peek != null && !m.open)) return;
+      if (!m.open) {
+        const g = m.segs[m.segs.length - 1], r = simRect(g);
+        if (!r) return;
+        const bx = box.getBoundingClientRect();
+        const chip = document.createElement("button");
+        chip.type = "button"; chip.className = `simchip${m.seen ? " still" : ""}`; chip.dataset.sim = "1";
+        chip.innerHTML = `${I.spark}<span>Find similar</span><b class="simn">${simCount(m.segs)}</b>`;
+        box.appendChild(chip);
+        m.seen = true;
+        const w = chip.offsetWidth;
+        // beside the text where there's a margin, above the toolbar where there isn't: never over the words.
+        // It stays: in the margin it rides along as you scroll, so it's there when you want it later.
+        const pr = $(`.rtext p[data-k="${g.c}:${g.p}"]`, rd).getBoundingClientRect();
+        if (innerWidth >= 900 && innerWidth - pr.right > w + 60) { chip.dataset.y = r.top + r.height / 2 - 14 - bx.top; chip.style.left = `${pr.right + 44 - bx.left}px`; simStick(); }
+        else chip.classList.add("dock");
+        return;
+      }
+      m.res = m.res || simFor(m.segs);
+      const quote = m.segs.map((g) => chapters[g.c].paragraphs[g.p].slice(g.start, g.end)).join(" … ");
+      $(".sheet-host", rd).innerHTML = simSheet(m.res, quote, m.shown);
+      if (!m.shown) simT = setTimeout(() => { m.shown = true; $(".sheet.simx", rd)?.classList.add("done"); }, simWait(m.res));
+    }
     function peekHtml(x) {
       const close = `<button type="button" class="x" data-peekclose aria-label="Close">×</button>`;
       const go = (label) => `<a class="pk-go" href="${x.href}">${label}<span aria-hidden="true">→</span></a>`;
@@ -1298,17 +1832,22 @@
           return nx ? `<a class="nextup" href="${href(`/story/${nx.id}`, { c: inColl.id })}"><span class="nextup-k">${esc(inColl.title)} · ${k + 2} of ${inColl.count}</span><span class="nextup-t">${esc(nx.title)}</span>${nx.dek ? `<span class="nextup-d">${esc(nx.dek)}</span>` : ""}<span class="nextup-go">Keep reading${BACK_CHEV}</span></a>`
             : `<a class="nextup done" href="${collHref(inColl)}"><span class="nextup-k">${esc(inColl.title)}</span><span class="nextup-t">End of the collection</span><span class="nextup-go">Back to the collection${BACK_CHEV}</span></a>`;
         })() : ""}
-        <section class="endsec writerblock" aria-label="About the writer">
-          ${personAv(wname, "wav", false, by.photo)}
-          <div><p class="wname">${writerHref ? `<a href="${writerHref}">${esc(wname)}</a>` : esc(wname)}${by.example ? '<span class="example">Example</span>' : ""}</p>
-            ${by.secondary ? `<p class="wdesc">${esc(by.secondary)}</p>` : ""}${s.author_bio ? `<p class="wbio">${esc(s.author_bio)}</p>` : ""}
-            <div class="wact"><button class="btn sm" data-respond="${mc}:${mp}">${canNote ? "This shaped my thinking" : "Respond to this story"}</button><a class="link" href="#/write?from=${s.id}">Tell your version</a></div>
-            ${more.length ? `<p class="wmore">More: ${more.slice(0, 2).map((m) => `<a href="#/story/${m.id}">${esc(m.title)}</a>`).join(" · ")}</p>` : ""}</div>
+        <section class="endsec endwriter" aria-label="About the writer">
+          <div class="wcard end">
+            <div class="wc-top">${writerHref ? `<a class="wc-who" href="${writerHref}">` : `<div class="wc-who">`}${personAv(by.primary, "sav", false, by.photo)}<span class="wc-id"><b>${esc(by.primary)}${s.author_school ? `<span class="wc-school">${esc(s.author_school)}</span>` : ""}${by.example ? '<span class="example">Example</span>' : ""}</b>${by.secondary ? `<span class="wc-m">${esc(by.secondary)}</span>` : ""}</span>${writerHref ? "</a>" : "</div>"}${writerHref && s.seed_author_key ? followBtn(s.seed_author_key, "wc-fol") : ""}</div>
+            <dl class="wc-dl">
+              ${wTopics.length ? `<dt>Topics</dt><dd class="wc-topics">${wTopics.map((x) => `<a class="${x.cls}" href="${href("/", { tag: x.t })}" aria-label="${esc(x.t)}, ${plural(x.n, "story", "stories")}">${esc(x.t)}</a>`).join("")}</dd>` : ""}
+              ${offers.length ? `<dt>Offerings</dt><dd class="wc-services">${writerHref ? `<a href="${writerHref}?tab=offerings">${offers.map(esc).join(", ")}</a>` : offers.map(esc).join(", ")}</dd>` : ""}
+            </dl>
+          </div>
         </section>
-        <section class="endsec" aria-labelledby="noticed-h"><h2 id="noticed-h">What readers noticed</h2>
-          ${top3.length === 0 ? '<p class="note">Nothing yet.</p>' : `<ol class="tophl">${top3.map((h) => `<li><a href="#" data-goto="${h.c}:${h.p}:${h.start}:${h.end}">${esc(chapters[h.c].paragraphs[h.p].slice(h.start, h.end))}</a><span class="cnt">${countLine(h.n, h.mine)}</span></li>`).join("")}</ol>`}
-          ${kinds.total >= 5 ? `<p class="kinds">Readers responded with ${kindSummary(kinds)}.</p>` : ""}</section>
-        ${related.length ? `<section class="endsec related" id="related" aria-labelledby="related-h"><h2 id="related-h">Others who faced this moment</h2><ul class="rellist">${related.map((r, i) => `<li${i >= 3 ? " data-more-hidden" : ""}><a href="#/story/${r.id}"><span class="t">${esc(r.title)}</span><span class="who">${esc(r.who)}</span><span class="q">${esc(r.quote)}</span></a></li>`).join("")}</ul>${related.length > 3 ? `<button class="link" data-allrel>See all ${related.length} stories</button>` : ""}</section>` : ""}`;
+        ${relTags.length ? (() => { const cur = relTags.includes(R.relTag) ? R.relTag : relTags[0], sug = new Set(S.tagSuggest?.[s.id] || []);
+          return `<section class="endsec relsec" id="related" aria-labelledby="related-h"><h2 id="related-h">Related</h2>
+            <div class="rel-tags" role="tablist">${relTags.map((g) => `<button type="button" role="tab" class="${relShade(g)}" data-reltag="${esc(g)}" aria-selected="${g === cur}"><span aria-hidden="true">#</span>${esc(g)}</button>`).join("")}
+              ${sugPool.length ? `<details class="rel-sug"><summary>${I.plus}Suggest a tag</summary><div>${sugPool.map((g) => `<button type="button" data-sugtag="${esc(g)}" aria-pressed="${sug.has(g)}"><span aria-hidden="true">#</span>${esc(g)}</button>`).join("")}</div></details>` : ""}</div>
+            ${relTags.map((g) => { const rs = relFor(g); return `<div class="rel-panel" role="tabpanel" data-relpanel="${esc(g)}"${g === cur ? "" : " hidden"}>
+              ${rs.length ? rs.map((r) => `<a class="rel-row" href="#/story/${r.id}"><span class="rel-cv ${r.banner ? "has-img" : toneOf(r.id)}"${r.banner ? ` style="background-image:url('${esc(r.banner)}')"` : ""}></span><span><b>${esc(r.title)}</b><small>${esc(byline(r).primary)} · ${readMinutes(r)} min</small></span></a>`).join("") : '<p class="note">Nothing yet.</p>'}
+              <a class="rel-all" href="${href("/", { tag: g })}">All in #${esc(g)}</a></div>`; }).join("")}</section>`; })() : ""}`;
       $$(".rellist [data-more-hidden]", rd).forEach((el) => { el.style.display = "none"; });
       if (keepHost) $(".annot-host", rd).replaceWith(keepHost);
       // Show/hide highlights lives in the byline row, so it can appear without moving the story.
@@ -1319,6 +1858,7 @@
       document.body.classList.toggle("annot-dock", !R.rail);
       drawStoc();
       paintHeat();
+      paintSim();
     }
     cleanups.push(() => document.body.classList.remove("annot-dock"));
 
@@ -1440,7 +1980,7 @@
       const readY = innerHeight * 0.4, quiet = R.focus || R.peek != null;
       let best = null;
       if (!quiet) $$(".rtext [data-moment], .rtext .rel[data-at]", rd).forEach((el) => {
-        if (!el.offsetParent || (el.dataset.moment && !el.querySelector(".mo-cm"))) return;
+        if (!el.offsetParent || el.classList.contains("mlook") || (el.dataset.moment && !el.querySelector(".mo-cm"))) return;
         const [c, p, a, b] = (el.dataset.moment || el.dataset.at).split(":").map(Number), para = $(`#p-${c}-${p} p[data-k]`, rd), text = chapters[c]?.paragraphs[p];
         if (!para || text == null) return;
         const sis = sentences(text).map(([x], i) => (x >= a && x < b ? i : -1)).filter((i) => i >= 0);
@@ -1452,12 +1992,91 @@
         if (!best || d < best.d) best = { d, el, spans, key: `${c}:${p}:${sis.join(",")}` };
       });
       const key = best ? best.key + (best.el.dataset.moment || best.el.dataset.at) : "";
+      surface();
       if (key === tied && (!best || best.el.classList.contains("tie"))) return; // a redraw drops the classes
       tied = key;
       const keep = new Set(best ? [...best.spans, best.el] : []);
       // the old one fades out the way the new one fades in
       $$(".rtext .tie", rd).forEach((x) => { if (keep.has(x)) return; x.classList.remove("tie"); x.classList.add("untie"); setTimeout(() => x.classList.remove("untie"), 500); });
       keep.forEach((x) => { x.classList.remove("untie"); x.classList.add("tie"); });
+    }
+    // Leaning in: as a passage with comments comes toward the reading line, its lead comment surfaces with it, a little
+    // more with every line you scroll: first a faint card with who said it, then the words. The passage and its pill
+    // warm up in step, so the conversation is hard to miss and never pops in. Past the line it recedes the same way.
+    // In the margin it hangs under the pill; with no margin, it's a slim card above the dock. Click to open it all.
+    let lookKey = "";
+    function lookHtml(el) {
+      const [c, p, a, b] = el.dataset.moment.split(":").map(Number), byId = cmById();
+      const roots = R.comments.filter((m) => !m.parent_id && m.c === c && m.p === p).filter((m) => { const at = anchorOf(m, lastSt); return at && at[0] >= a && at[0] < b; });
+      if (!roots.length) return "";
+      const size = new Map(roots.map((r) => [r.id, 0]));
+      R.comments.forEach((m) => { const r = rootOf(m, byId); if (size.has(r.id)) size.set(r.id, size.get(r.id) + 1); });
+      const lead = [...roots].sort((x, y) => (x.mine === y.mine ? size.get(y.id) - size.get(x.id) : x.mine ? 1 : -1))[0];
+      const total = [...size.values()].reduce((x, y) => x + y, 0);
+      return `<button type="button" class="mlook" data-moment="${el.dataset.moment}" aria-label="Open conversation">
+        <span class="ml-who"><span class="av" style="background:hsl(${lead.hue} 32% 86%);color:hsl(${lead.hue} 35% 26%)" aria-hidden="true">${esc(lead.initials)}</span><b>${esc(lead.mine ? "You" : lead.who)}</b><small>${esc(lead.when)}</small><span class="ml-open">${I.chevR}</span></span>
+        <span class="ml-rest"><span class="ml-body">${esc(lead.body)}</span>${total > 1 ? `<span class="ml-foot">${total - 1} more</span>` : ""}</span></button>`;
+    }
+    const sentRects = (el) => {
+      const [c, p, a, b] = el.dataset.moment.split(":").map(Number), para = $(`#p-${c}-${p} p[data-k]`, rd), text = chapters[c]?.paragraphs[p];
+      if (!para || text == null) return null;
+      const sis = sentences(text).map(([x], i) => (x >= a && x < b ? i : -1)).filter((i) => i >= 0);
+      const spans = sis.flatMap((si) => $$(`.s[data-si="${si}"]`, para)), rects = spans.flatMap((x) => [...x.getClientRects()]);
+      return rects.length ? { spans, top: Math.min(...rects.map((r) => r.top)), bot: Math.max(...rects.map((r) => r.bottom)) } : null;
+    };
+    const unlean = () => {
+      $$(".rtext .lean", rd).forEach((x) => { x.classList.remove("lean"); x.style.removeProperty("--lean"); });
+      $$(".rtext .rail .under-look", rd).forEach((x) => x.classList.remove("under-look"));
+    };
+    function surface() {
+      const cur = $(".mlook:not(.out)", rd);
+      if (cur && cur.matches(":hover")) return; // hold still while the pointer is on it
+      const quiet = R.focus || R.peek != null || $(".annot.pal", rd);
+      const readY = innerHeight * 0.4, reach = innerHeight * 0.34;
+      let best = null;
+      if (!quiet) $$(".rtext [data-moment]", rd).forEach((el) => {
+        if (!el.offsetParent || el.classList.contains("mlook") || !el.querySelector(".mo-cm")) return;
+        const g = sentRects(el);
+        if (!g) return;
+        const d = readY < g.top ? g.top - readY : readY > g.bot ? readY - g.bot : 0;
+        if (d < reach && (!best || d < best.d)) best = { d, el, spans: g.spans };
+      });
+      const fade = (x) => { if (!x) return; x.classList.add("out"); x.classList.remove("live"); setTimeout(() => x.remove(), 260); };
+      if (!best) { fade(cur); lookKey = ""; unlean(); return; }
+      const t = 1 - best.d / reach, e = t * t * (3 - 2 * t); // eased: slow at the edges of the approach
+      const key = best.el.dataset.moment;
+      let n = cur;
+      if (key !== lookKey || !n) {
+        fade(n); unlean(); lookKey = key;
+        const html = lookHtml(best.el);
+        if (!html) return;
+        const box = marginThreads() ? $(".rtext", rd) : rd;
+        box.insertAdjacentHTML("beforeend", html);
+        n = box.lastElementChild;
+        n.classList.toggle("dock", !marginThreads());
+        n.style.setProperty("--lean", "0"); placeLook(best.el, 0);
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (lookKey === key) surface(); }));
+        return;
+      }
+      n.style.setProperty("--lean", e.toFixed(3));
+      n.classList.toggle("live", e > 0.3);
+      best.spans.forEach((x) => { x.classList.add("lean"); x.style.setProperty("--lean", e.toFixed(3)); });
+      best.el.classList.add("lean"); best.el.style.setProperty("--lean", e.toFixed(3));
+      placeLook(best.el, e);
+    }
+    function placeLook(pill, e) {
+      const n = $(".mlook:not(.out)", rd);
+      if (!n || !pill) return;
+      if (n.classList.contains("dock")) {
+        const dock = $(".annot", rd)?.getBoundingClientRect(), bar = document.querySelector(".tabbar")?.getBoundingClientRect();
+        const floor = Math.min(dock && dock.height ? dock.top : innerHeight, bar && bar.top > innerHeight / 2 ? bar.top : innerHeight);
+        n.style.bottom = `${innerHeight - floor + 10}px`; return;
+      }
+      const box = $(".rtext", rd), bx = box.getBoundingClientRect(), r = pill.getBoundingClientRect();
+      const width = Math.max(220, Math.min(300, innerWidth - r.left - (R.rail ? 84 : 40)));
+      Object.assign(n.style, { left: `${r.left - bx.left}px`, top: `${r.bottom + 6 - bx.top}px`, width: `${width}px` });
+      const nr = n.getBoundingClientRect();
+      $$(".rtext .rail .moment, .rtext .rail .rel", rd).forEach((b) => { if (b === pill) return; const q = b.getBoundingClientRect(); b.classList.toggle("under-look", e > 0.25 && q.bottom > nr.top - 6 && q.top < nr.bottom + 6); });
     }
     { let raf = 0; listen(window, "scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(trackScroll); }, { passive: true }); }
     { let raf = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(paintHeat); }); ro.observe(rd); cleanups.push(() => ro.disconnect()); }
@@ -1491,11 +2110,16 @@
         const w = snapWords(text, s0, Math.min(e0, text.length));
         if (w.end - w.start >= 2) segs.push({ c, p, ...w });
       }
+      // never a stray word or two: a tiny selection becomes its whole sentence, and a tiny spill into the next paragraph is dropped
+      const wordsIn = (g) => (chapters[g.c].paragraphs[g.p].slice(g.start, g.end).match(/\S+/g) || []).length;
+      if (segs.length === 1 && wordsIn(segs[0]) < 3) { const g = segs[0], [a, b] = sentenceAt(chapters[g.c].paragraphs[g.p], Math.floor((g.start + g.end) / 2)); g.start = a; g.end = b; }
+      else if (segs.length > 1) { const keep = segs.filter((g) => wordsIn(g) >= 3); segs.length = 0; segs.push(...keep); }
       if (!segs.length) return;
       R.justSelected = true; setTimeout(() => { R.justSelected = false; }, 0);
       sel.removeAllRanges();
       if (R.tool === "cm") { R.tool = "hl"; threadOn(segs, "comment"); return; }
       highlight(segs, true);
+      simAdd(segs);
       draw();
     }
     const hover = matchMedia("(hover: none)");
@@ -1506,7 +2130,7 @@
     let dismissing = false;
     listen(document, "pointerdown", (e) => {
       if ((!R.focus && R.peek == null) || e.button > 0) return;
-      if (e.target.closest(".mthread, .mpeek, .thread, .sheet, .annot, [data-moment], [data-open], .rel, .ctoc, .proto-flag")) return;
+      if (e.target.closest(".mthread, .mpeek, .simchip, .thread, .sheet, .annot, [data-moment], [data-open], .rel, .ctoc, .proto-flag")) return;
       dismissing = true;
       R.focus = null; R.peek = null; draw();
     }, true);
@@ -1609,6 +2233,16 @@
       if (swc) { R.newSwatch = swc.dataset.swatch; $$("[data-swatch]", rd).forEach((b) => b.setAttribute("aria-pressed", String(b === swc))); return; }
       if (t.closest("[data-canceladd]")) { R.adding = false; draw(); return; }
       if (t.closest("[data-close]")) { R.focus = null; draw(); return; }
+      if (t.closest("[data-simall]") && R.allRuns?.length) { simSegs = R.allRuns.map(({ c, p, start, end }) => ({ c, p, start, end })); R.sim = { segs: simSegs.slice(), t: Date.now(), seen: true, open: true }; R.hlList = false; R.focus = null; R.peek = -1; draw(); return; }
+      if (t.closest("[data-hlbar]")) { R.hlList = !R.hlList; R.pal = false; R.adding = false; panel(lastSt, lastByPara); return; }
+      const hj = t.closest("[data-hljump]");
+      if (hj) {
+        const [c, p, a] = hj.dataset.hljump.split(":").map(Number), row = $(`#p-${c}-${p}`, rd), r = simRect({ c, p, start: a, end: a + 1 });
+        if (row) { window.scrollTo({ top: scrollY + (r ? r.top : row.getBoundingClientRect().top) - innerHeight * 0.35, behavior: "smooth" }); row.classList.remove("jumped"); void row.offsetWidth; row.classList.add("jumped"); }
+        if (!R.rail) { R.hlList = false; panel(lastSt, lastByPara); }
+        return;
+      }
+      if (t.closest("[data-sim]") && R.sim) { e.preventDefault(); e.stopPropagation(); R.sim.open = true; R.peek = -1; R.focus = null; draw(); return; }
       if (t.closest("[data-peekclose]")) { R.peek = null; draw(); return; }
       const sb = t.closest("[data-swipe-by]");
       if (sb) { const row = sb.closest(".mpeek")?.querySelector("[data-swipe]"), card = row?.querySelector("li"); if (row && card) row.scrollBy({ left: Number(sb.dataset.swipeBy) * (card.offsetWidth + (parseFloat(getComputedStyle(row).columnGap) || 0)), behavior: "smooth" }); return; }
@@ -1623,6 +2257,10 @@
       if (t.closest("[data-torelated]")) { e.preventDefault(); R.focus = null; draw(); $("#related", rd)?.scrollIntoView({ behavior: "smooth" }); return; }
       const gt = t.closest("[data-goto]");
       if (gt) { e.preventDefault(); const [c, p, a, b] = gt.dataset.goto.split(":").map(Number); goTo(c, p, { start: a, end: b }); return; }
+      const rtag = t.closest("[data-reltag]");
+      if (rtag) { R.relTag = rtag.dataset.reltag; $$("[data-reltag]", rd).forEach((b) => b.setAttribute("aria-selected", String(b === rtag))); $$("[data-relpanel]", rd).forEach((pn) => { pn.hidden = pn.dataset.relpanel !== R.relTag; }); return; }
+      const sg = t.closest("[data-sugtag]");
+      if (sg) { const cur = new Set(S.tagSuggest?.[s.id] || []); if (cur.has(sg.dataset.sugtag)) cur.delete(sg.dataset.sugtag); else cur.add(sg.dataset.sugtag); S.tagSuggest = { ...(S.tagSuggest || {}), [s.id]: [...cur] }; save(); sg.setAttribute("aria-pressed", String(cur.has(sg.dataset.sugtag))); return; }
       const resp = t.closest("[data-respond]");
       if (resp) { const [c, p] = resp.dataset.respond.split(":").map(Number); goTo(c, p, null, canNote ? "note" : "comment"); return; }
       const thl = t.closest("[data-thl]");
@@ -1648,7 +2286,7 @@
       const own = mergeRuns(myRuns(R.hl, c, p, text.length), text).find((r) => pos >= r.start && pos <= r.end);
       const [a, b] = sentenceAt(text, pos);
       if (R.tool === "cm") { R.tool = "hl"; threadOn(own ? chainAt(c, p, own) : [{ c, p, start: a, end: b }], "comment"); return; }
-      if (own) unhighlight(c, p, a, b); else highlight([{ c, p, start: a, end: b }], true);
+      if (own) { unhighlight(c, p, a, b); simDrop(c, p, a, b); } else { highlight([{ c, p, start: a, end: b }], true); simAdd([{ c, p, start: a, end: b }]); }
       draw();
       // the sentence you just clicked shows its new state, not the hover hint, until the pointer moves on
       const sp = e.target.closest?.(".s");
@@ -1663,12 +2301,14 @@
       if (R.renaming) { R.renaming = null; panel(lastSt, lastByPara); }
       else if (R.adding) { R.adding = false; panel(lastSt, lastByPara); }
       else if (R.pal) { R.pal = false; panel(lastSt, lastByPara); }
+      else if (R.hlList) { R.hlList = false; panel(lastSt, lastByPara); }
       else if (R.peek != null) { R.peek = null; draw(); }
       else if (R.focus) { R.focus = null; draw(); }
       else if (R.tool === "cm") { R.tool = "hl"; draw(); }
     });
     rd.addEventListener("focusout", (e) => { const f = e.target.closest?.("[data-renameform]"); if (f && R.renaming) f.requestSubmit(); });
     // the color list closes when you click anywhere else
+    listen(document, "mousedown", (e) => { if (R.hlList && !e.target.closest(".annot")) { R.hlList = false; panel(lastSt, lastByPara); } });
     listen(document, "mousedown", (e) => { if (R.pal && !e.target.closest(".annot")) { R.pal = false; R.adding = false; R.renaming = null; panel(lastSt, lastByPara); } });
     listen(window, "scroll", dropTip, { passive: true });
     let resizeT = 0;
@@ -1807,7 +2447,208 @@
   }
   const freshDraft = (from = null) => ({ mode: "choose", from, takes: "", spoken: false, title: "", dek: "", body: "", tags: [], look: "classic", accent: "gold", banner: "", vis: "description", note: "", before: null, editing: null });
 
+  // ---------------------------------------------------------------------------------------------------------------
+  // Create (the + in the sidebar): tell a story or make a collection. A story is never typed: you pick a template,
+  // then answer its prompts out loud, one at a time, and the recording becomes the story. Prototype stand-ins: the
+  // browser's speech recognition supplies the words where it's available and allowed; where it isn't, each prompt has
+  // an example answer that is used instead, so the whole flow can be walked through without a microphone.
+  const CREATE = [
+    { group: "Personal reflection", items: [
+      { key: "class", pic: "c-class", name: "A class", line: "One course that changed how you think.", tint: "#e6efe2", ink: "#3f6b46", art: "page", tags: ["Mentors"], titles: ["The class I still think about", "What one class changed for me"], prompts: [
+        { head: "The class", q: "What was the class, and why did you take it?", eg: "so it was a statistics class in my second year and honestly I took it because it fit my schedule, I had no plan for it. um the professor ran it like a workshop, every week we brought our own messy data." },
+        { head: "The moment", q: "What's one moment from it you still think about?", eg: "there was a week where my whole analysis was wrong and she put it on the projector, with my permission, and we fixed it together as a class. I remember thinking oh, being wrong in public is survivable." },
+        { head: "What changed", q: "What did you do differently afterwards?", eg: "I started showing people my work earlier. like before it was finished. that one habit is probably why my internship went well." },
+        { head: "For someone choosing", q: "Who should take it, and who shouldn't?", eg: "take it if you want to get comfortable being wrong. don't take it if you need a clean syllabus, because there isn't one." }] },
+      { key: "internship", pic: "internships", name: "An internship", line: "What the summer was really like.", tint: "#e3ecf5", ink: "#335f8f", art: "split", tags: ["Recruiting"], titles: ["What my internship was really like", "The summer I found out what I didn't want"], prompts: [
+        { head: "Getting it", q: "How did you end up with this internship?", eg: "I applied to like thirty places and this was the one that called back. a friend had interned there the year before and told me what the interview was actually about." },
+        { head: "A normal day", q: "Walk through an ordinary day there.", eg: "I got in around nine, we had a fifteen minute standup, and then most of my day was pulling numbers for a deck somebody else presented. lunch was the best part because that's when people actually talked." },
+        { head: "The surprise", q: "What surprised you most?", eg: "how much of the job was waiting. waiting for access, waiting for a reply. nobody tells you that. I learned to keep a second small task going so I wasn't stuck." },
+        { head: "Looking back", q: "Would you do it again? What would you ask for?", eg: "yes, but I'd ask for one project that was mine from start to end. I'd ask in the first week, not the eighth." }] },
+      { key: "work", pic: "c-work", name: "Work experience", line: "A job, and what it taught you.", tint: "#f3e9dc", ink: "#8a5a22", art: "steps", tags: ["Career switch"], titles: ["What the job taught me", "Two years in, honestly"], prompts: [
+        { head: "The job", q: "What was the job, in your own words?", eg: "officially I was an analyst. really I was the person who made sure three teams were using the same numbers. um it took me a year to be able to say that." },
+        { head: "The hard part", q: "What was hard about it that you didn't expect?", eg: "saying I don't know in a meeting. everyone around me sounded so sure. it turned out most of them were guessing too." },
+        { head: "Someone who helped", q: "Who helped you, and what did they do?", eg: "my manager read my first report line by line with me. she didn't fix it, she asked why after every sentence until I fixed it myself." },
+        { head: "What you'd tell a new hire", q: "What would you tell someone starting there tomorrow?", eg: "write down every question for the first month and ask them all. after that people assume you know." }] },
+      { key: "accomplishment", pic: "c-medal", name: "An accomplishment", line: "Something you're proud of, and what it took.", tint: "#f5e6ea", ink: "#9a4460", art: "medal", tags: ["Values"], titles: ["The thing I'm proud of", "What it actually took"], prompts: [
+        { head: "What you did", q: "What did you do that you're proud of?", eg: "I got our student group's mentoring program funded for three years. it had been running on leftover budget and favors." },
+        { head: "What it took", q: "What did it take that people didn't see?", eg: "about forty emails and a spreadsheet of every student we'd helped. I rewrote the one page pitch eleven times. nobody saw that part." },
+        { head: "The low point", q: "When did you almost give up?", eg: "the second rejection. I remember sitting on the library steps thinking maybe this isn't mine to fix. a friend told me to send one more email." },
+        { head: "What it changed", q: "What's different now because of it?", eg: "the program has a coordinator now, a real one who gets paid. and I know I can carry something boring for a long time, which I didn't know before." }] },
+      { key: "decision", pic: "c-fork", name: "A decision", line: "A fork in the road, and how you chose.", tint: "#ebe6f3", ink: "#5a4a8a", art: "fork", tags: ["Values"], titles: ["The decision I almost didn't make", "How I chose"], prompts: [
+        { head: "The choice", q: "What were you choosing between?", eg: "a return offer from my internship and a research job that paid about half. everyone told me it wasn't a real choice." },
+        { head: "The pull each way", q: "What pulled you each way?", eg: "the offer meant I could stop worrying about rent. the research job was the only thing I'd done where I lost track of time." },
+        { head: "How you decided", q: "How did you actually decide?", eg: "I made a list and then ignored it. what did it was imagining telling my younger sister about each one. I could only explain one of them without apologizing." },
+        { head: "Since then", q: "How do you feel about it now?", eg: "mostly good. some months the money is tight and I do the math again. I'd still choose the same." }] },
+    ] },
+    { group: "Group conversation", items: [
+      { key: "podcast", pic: "c-pod", name: "Podcast", line: "You ask, a guest answers.", tint: "#1f2440", ink: "#ffffff", dark: true, art: "podcast", tags: ["Mentors"], speakers: ["Sam"], titles: ["A conversation about getting started", "Asking Sam how it really went"], prompts: [
+        { head: "Introductions", q: "Introduce your guest. How do you two know each other?", eg: [[0, "so I'm here with Sam, we met in a study group our first year and Sam is the reason I passed that class."], [1, "that's generous. I'm Sam, I work in operations now, and I mostly remember us eating a lot of vending machine food."]] },
+        { head: "The path", q: "Ask them: how did you get to where you are?", eg: [[0, "okay so how did you actually end up in operations?"], [1, "sideways. I took a temp job scheduling deliveries and I liked fixing the schedule more than anything I'd studied. I asked to stay."]] },
+        { head: "The hard year", q: "Ask them: what was the hardest stretch?", eg: [[1, "the first year after school. I thought everyone else had a plan. um they did not, I found out later."], [0, "I thought you had a plan."], [1, "see, that's what I mean."]] },
+        { head: "One piece of advice", q: "Ask them: what would you tell someone a year behind you?", eg: [[1, "take the job that lets you see how the whole thing works, even if the title is worse."]] }] },
+      { key: "groupchat", pic: "c-chat", name: "Group chat", line: "A few friends, quick takes.", tint: "#e4f0ea", ink: "#2f6b55", art: "chat", tags: ["Recruiting"], speakers: ["Jo", "Ari"], titles: ["What we wish we'd known about recruiting", "Three friends compare notes"], prompts: [
+        { head: "Where everyone is", q: "Go around: where is each of you right now?", eg: [[0, "I'm in my second year, no offer yet, trying not to check my email."], [1, "I signed an offer in October and I already have doubts."], [2, "I'm applying to grad school so I'm watching you two like it's a show."]] },
+        { head: "The worst advice", q: "What's the worst advice each of you got?", eg: [[1, "apply everywhere. I did sixty applications and remember none of them."], [2, "follow your passion. I have four."], [0, "just network. nobody said what to actually say."]] },
+        { head: "What worked", q: "What actually worked?", eg: [[1, "one honest conversation with someone two years ahead. that was worth all sixty applications."], [0, "asking a recruiter what the team does all day. she told me."]] },
+        { head: "For next year's class", q: "One line each for next year's class.", eg: [[2, "start later than you think, but ask earlier."], [1, "an offer is not a verdict."], [0, "compare notes with your friends. like this."]] }] },
+      { key: "roundtable", pic: "c-round", name: "Roundtable", line: "One question, several points of view.", tint: "#f3ecd9", ink: "#7a6320", art: "round", tags: ["Values"], speakers: ["Jo", "Ari"], titles: ["What we each mean by a good job", "One question, three answers"], prompts: [
+        { head: "The question", q: "Say the question you're all here to answer.", eg: [[0, "okay, the question is, what does a good job actually mean to each of us right now."]] },
+        { head: "First answers", q: "Each of you: your honest first answer.", eg: [[1, "one where I'm not dreading Sunday night."], [2, "one that pays enough that I can help my parents."], [0, "one where I'm learning from the person next to me."]] },
+        { head: "Where you disagree", q: "Where do you disagree with each other?", eg: [[2, "I think learning is a luxury you get after the rent is covered."], [0, "I think if you stop learning the rent gets harder to cover later."], [1, "you're both describing the same fear."]] },
+        { head: "What changed", q: "Did anyone change their mind?", eg: [[0, "a little. I hadn't thought about who gets to say learning comes first."], [2, "and I'll admit I want both."]] }] },
+    ] },
+  ];
+  const tplOf = (key) => CREATE.flatMap((g) => g.items.map((t) => ({ ...t, group: g.group }))).find((t) => t.key === key);
+  // a small picture of what each template turns into
+  function tplArt(t) {
+    if (t.art === "podcast") return `<span class="ta ta-pod"><i></i><span class="ta-wave">${Array.from({ length: 13 }, (_, i) => `<b style="--h:${[30, 55, 80, 45, 95, 60, 35, 70, 100, 50, 75, 40, 60][i]}%"></b>`).join("")}</span><i></i></span>`;
+    if (t.art === "chat") return `<span class="ta ta-chat"><b class="l" style="--w:62%"></b><b class="r" style="--w:44%"></b><b class="l" style="--w:50%"></b><b class="r" style="--w:68%"></b></span>`;
+    if (t.art === "round") return `<span class="ta ta-round"><i></i><i></i><i></i><i></i><b></b></span>`;
+    if (t.art === "split") return `<span class="ta ta-page ta-split"><i></i><span><b style="--w:90%"></b><b class="s" style="--w:100%"></b><b class="s" style="--w:80%"></b><b class="s" style="--w:92%"></b></span></span>`;
+    if (t.art === "steps") return `<span class="ta ta-page ta-steps"><b style="--w:64%"></b><span><i></i><b class="s" style="--w:78%"></b></span><span><i></i><b class="s" style="--w:90%"></b></span><span><i></i><b class="s" style="--w:66%"></b></span></span>`;
+    if (t.art === "medal") return `<span class="ta ta-page ta-medal"><i></i><b style="--w:80%"></b><b class="s" style="--w:60%"></b></span>`;
+    if (t.art === "fork") return `<span class="ta ta-page ta-fork"><b style="--w:70%"></b><span><i></i><i></i></span><b class="s" style="--w:88%"></b></span>`;
+    return `<span class="ta ta-page"><i></i><b style="--w:70%"></b><b class="s" style="--w:92%"></b><b class="s" style="--w:86%"></b><b class="s" style="--w:60%"></b></span>`;
+  }
+  const CR_REDO = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h10a6 6 0 0 1 0 12H8"/><path d="m8 5-4 4 4 4"/></svg>';
+  let CR = null; // the take in progress: { key, i, answers: [ [ { who, text } ] ], who, on, t0, title }
+  // Create uses the Marketplace's page: the same centered title, the same wall of illustrated tiles with a name under
+  // each, and illustrations drawn in the same style (ART).
+  function Create(q) {
+    const tpl = q.tpl ? tplOf(q.tpl) : null;
+    if (tpl) return Studio(tpl, q);
+    // No pictures: the same plain cards as the Marketplace. A template card says what kind of story it is, its
+    // name and one line on it, then how many prompts (and voices) it has.
+    if (q.kind === "story") {
+      const tcard = (t, g) => `<a class="ofr tplc" href="${href("/write", { tpl: t.key })}">
+          <span class="ofr-t">${esc(t.name)}</span>
+          <span class="tplc-l">${esc(t.line)}</span>
+          <span class="ofr-f"><span>${plural(t.prompts.length, "prompt")}${t.speakers ? ` · ${plural(t.speakers.length + 1, "voice")}` : ""}</span><b>${I.mic}</b></span></a>`;
+      app.innerHTML = `<main class="wide market crp"><div class="topbar">${backLink("#/write", "Create")}</div>
+        <h1 class="crp-h">Tell a story</h1>
+        ${CREATE.map((g) => `<h2 class="crp-g">${esc(g.group)}</h2><div class="ofr-grid">${g.items.map((t) => tcard(t, g.group)).join("")}</div>`).join("")}</main>`;
+      return;
+    }
+    app.innerHTML = `<main class="wide market crp"><h1 class="crp-h">Create</h1>
+      <div class="ofr-grid crp-two">
+        <a class="ofr tplc" href="${href("/write", { kind: "story" })}"><span class="ofr-k">Story</span><span class="ofr-t">Tell a story</span><span class="tplc-l">Answer a few prompts out loud.</span><span class="ofr-f"><span>${plural(CREATE.reduce((n, g) => n + g.items.length, 0), "template")}</span><b>${I.mic}</b></span></a>
+        <a class="ofr tplc" href="#/write" data-newcoll><span class="ofr-k">Collection</span><span class="ofr-t">Create a collection</span><span class="tplc-l">Group stories that belong together.</span><span class="ofr-f"><span>${plural(collections().filter((c) => c.mine).length, "collection")}</span><b>${I.plus}</b></span></a>
+      </div></main>`;
+    $("[data-newcoll]", app).addEventListener("click", (e) => { e.preventDefault(); newCollection(); });
+  }
+
+  // The studio: one prompt at a time, answered out loud.
+  function Studio(tpl, q) {
+    if (!CR || CR.key !== tpl.key) CR = { key: tpl.key, i: 0, answers: tpl.prompts.map(() => []), who: 0, on: false, t0: 0, title: 0, tags: [...tpl.tags] };
+    const C = CR, group = !!tpl.speakers, people = group ? [S.profile.name || "You", ...tpl.speakers] : [S.profile.name || "You"];
+    const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null, heard = "", tick = 0, shownI = -1;
+    const clock = () => { const s = Math.floor((Date.now() - C.t0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+    const stopRec = () => { clearInterval(tick); tick = 0; try { rec?.stop(); } catch { /* not running */ } rec = null; };
+    cleanups.push(() => { stopRec(); if (CR) CR.on = false; });
+    const say = (text) => (text.replace(/\s+/g, " ").trim().match(/[^.!?]+[.!?]+["')\]]*|[^.!?]+$/g) || []).map((x) => tidySpoken(x.trim().replace(/^((so|okay|ok|well|and|um|like)\b[,\s]*)+/i, ""))).filter(Boolean).join(" ");
+    const done = () => C.answers.every((a) => a.length);
+
+    function start() {
+      heard = ""; C.on = true; C.t0 = Date.now();
+      if (Speech) {
+        try {
+          rec = new Speech(); rec.continuous = true; rec.interimResults = true;
+          rec.onresult = (e) => { heard = [...e.results].map((r) => r[0].transcript).join(" "); const el = $(".st-live", app); if (el) el.textContent = heard.split(/\s+/).slice(-14).join(" "); };
+          rec.onerror = () => {};
+          rec.start();
+        } catch { rec = null; }
+      }
+      draw();
+      tick = setInterval(() => { const el = $(".st-time", app); if (el) el.textContent = clock(); }, 250);
+    }
+    function stop() {
+      stopRec(); C.on = false;
+      const p = tpl.prompts[C.i], takes = C.answers[C.i];
+      // the words: what the browser heard, or this prompt's example when there's no microphone to hear with
+      let text = heard.trim(), who = C.who;
+      if (!text) {
+        if (group) { const eg = p.eg[takes.length % p.eg.length]; text = eg[1]; who = eg[0]; }
+        else text = p.eg;
+      }
+      if (group) takes.push({ who, text }); else C.answers[C.i] = [{ who: 0, text }];
+      if (group) { const eg = p.eg[takes.length % p.eg.length]; C.who = takes.length < p.eg.length ? eg[0] : (who + 1) % people.length; }
+      draw();
+    }
+    function story() {
+      const chapters = tpl.prompts.map((p, i) => ({ title: p.head, paragraphs: group
+        ? C.answers[i].map((t) => `${people[t.who]}: ${say(t.text)}`)
+        : [say(C.answers[i].map((t) => t.text).join(" "))].filter(Boolean) })).filter((c) => c.paragraphs.length);
+      const lead = say(C.answers[0].map((t) => t.text).join(" ")).split(/[.!?,]/)[0].split(/\s+/).slice(0, 9);
+      while (lead.length > 3 && /^(in|of|the|a|an|and|to|at|for|my|was|it|that|on|with|but|i)$/i.test(lead[lead.length - 1])) lead.pop();
+      const first = group ? "" : lead.join(" ");
+      const titles = [...tpl.titles, first].filter(Boolean);
+      const second = say((C.answers[1] || C.answers[0]).map((t) => t.text).join(" ")), dek = (second.match(/^[^.!?]+[.!?]/) || [second])[0].slice(0, 140);
+      return { chapters, titles, dek };
+    }
+
+    function draw() {
+      const reviewing = q.review === "1" && done();
+      if (reviewing) {
+        const { chapters, titles, dek } = story();
+        app.innerHTML = `<main class="wide crpage st-review" style="--tint:${tpl.tint};--tink:${tpl.ink}"><div class="topbar">${backLink(href("/write", { tpl: tpl.key }), tpl.name)}</div>
+          <div class="rv">
+            <article class="rv-story"><div class="rv-titles" role="radiogroup" aria-label="Title">${titles.map((t, i) => `<button type="button" role="radio" aria-checked="${C.title === i}" data-title="${i}">${esc(t)}</button>`).join("")}</div>
+              <p class="rv-dek">${esc(dek)}</p>
+              ${chapters.map((c, i) => `<section><header><h3>${esc(c.title)}</h3><button type="button" class="link" data-redo="${i}">Redo</button></header>${c.paragraphs.map((p) => { const m = group && p.match(/^([^:]{1,24}): (.*)$/); return m ? `<p><b>${esc(m[1])}</b> ${esc(m[2])}</p>` : `<p>${esc(p)}</p>`; }).join("")}</section>`).join("")}
+            </article>
+            <aside class="rv-side"><h2>Topics</h2><div class="rv-tags">${SEED.themes.map((t) => `<button type="button" aria-pressed="${C.tags.includes(t)}" data-tag="${esc(t)}"><span aria-hidden="true">#</span>${esc(t)}</button>`).join("")}</div>
+              <button type="button" class="btn rv-pub" data-publishtake>Publish</button></aside>
+          </div></main>`;
+        return;
+      }
+      const p = tpl.prompts[C.i], takes = C.answers[C.i], has = takes.length > 0, last = C.i === tpl.prompts.length - 1;
+      setTimeout(() => { shownI = C.i; }, 0); // the prompt slides in once, when it changes, not on every redraw
+      app.innerHTML = `<main class="studio${tpl.dark ? " dark" : ""}${C.on ? " on" : ""}" style="--tint:${tpl.tint};--tink:${tpl.ink}">
+        <header class="st-top">${backLink(href("/write", { kind: "story" }), "Templates")}<span class="st-name">${esc(tpl.name)}</span>
+          <ol class="st-steps" aria-label="Prompts">${tpl.prompts.map((x, i) => `<li><button type="button" data-step="${i}" aria-label="${esc(x.head)}"${i === C.i ? ' aria-current="step"' : ""} class="${C.answers[i].length ? "done" : ""}"></button></li>`).join("")}</ol></header>
+        <section class="st-stage" aria-live="polite">
+          <p class="st-kick">${esc(p.head)}</p>
+          <h1 class="st-q${shownI === C.i ? "" : " in"}">${esc(p.q)}</h1>
+          ${group ? `<div class="st-people" role="radiogroup" aria-label="Speaking">${people.map((n, i) => `<button type="button" role="radio" aria-checked="${C.who === i}" data-who="${i}">${avatar(n, "sm")}<span>${esc(n)}</span></button>`).join("")}</div>` : ""}
+          <div class="st-meter"><span class="ta-wave xl" aria-hidden="true">${Array.from({ length: 31 }, (_, i) => `<b style="--h:${20 + ((i * 37) % 80)}%;--d:${(i * 53) % 900}ms"></b>`).join("")}</span></div>
+          <p class="st-live">${C.on ? "" : has ? esc(say(takes[takes.length - 1].text)) : ""}</p>
+          ${group && has ? `<ol class="st-takes">${takes.map((t) => `<li>${avatar(people[t.who], "sm")}<span>${esc(say(t.text))}</span></li>`).join("")}</ol>` : ""}
+        </section>
+        <footer class="st-bar">
+          <button type="button" class="st-side" data-redo-here${has && !C.on ? "" : " disabled"}>${CR_REDO}<span>Redo</span></button>
+          <button type="button" class="st-rec" data-rec aria-pressed="${C.on}" aria-label="${C.on ? "Stop" : "Record"}"><span class="st-ring"></span>${C.on ? '<i class="sq"></i>' : I.mic}</button>
+          <span class="st-time" aria-hidden="${!C.on}">${C.on ? clock() : ""}</span>
+          ${last ? `<a class="st-side go${done() && !C.on ? "" : " off"}" href="${href("/write", { tpl: tpl.key, review: "1" })}"><span>Finish</span>${I.chevR}</a>`
+            : `<button type="button" class="st-side go" data-next${has && !C.on ? "" : " disabled"}><span>Next</span>${I.chevR}</button>`}
+        </footer></main>`;
+    }
+    app.onclick = null;
+    const onClick = (e) => {
+      const t = e.target;
+      if (t.closest("[data-rec]")) { if (C.on) stop(); else start(); return; }
+      if (t.closest("[data-next]")) { C.i = Math.min(tpl.prompts.length - 1, C.i + 1); C.who = 0; draw(); return; }
+      if (t.closest("[data-redo-here]")) { C.answers[C.i] = []; C.who = 0; draw(); return; }
+      const st = t.closest("[data-step]"); if (st && !C.on) { C.i = Number(st.dataset.step); C.who = 0; draw(); return; }
+      const wh = t.closest("[data-who]"); if (wh) { C.who = Number(wh.dataset.who); draw(); return; }
+      const ti = t.closest("[data-title]"); if (ti) { C.title = Number(ti.dataset.title); draw(); return; }
+      const tg = t.closest("[data-tag]"); if (tg) { const v = tg.dataset.tag; C.tags = C.tags.includes(v) ? C.tags.filter((x) => x !== v) : [...C.tags, v].slice(0, 3); draw(); return; }
+      const rd = t.closest("[data-redo]"); if (rd) { C.i = Number(rd.dataset.redo); C.answers[C.i] = []; C.who = 0; go(href("/write", { tpl: tpl.key })); return; }
+      if (t.closest("[data-publishtake]")) {
+        const { chapters, titles, dek } = story(), id = newId("story");
+        S.stories.push({ id, title: titles[C.title] || titles[0], dek, tags: C.tags, chapters, visibility: "named", look: "classic", accent: "gold", banner: null, template: tpl.key,
+          highlight: { chapter: 0, paragraph: 0 }, moment: null, linked_story_id: null, created_at: new Date().toISOString() });
+        CR = null; save(); go(`#/story/${id}`);
+      }
+    };
+    app.addEventListener("click", onClick);
+    cleanups.push(() => app.removeEventListener("click", onClick));
+    draw();
+  }
+
   function Write(q) {
+    // everything new starts in Create; this editor is only for changing a story you've already published
+    if (!q.edit) return Create(q);
     // ?edit=<id>: one of your own stories. ?from=<id>: your version of a moment from someone else's story.
     if (q.edit) {
       const m = S.stories.find((x) => x.id === q.edit);
@@ -2055,107 +2896,269 @@
     const empty = '<p class="note wp-empty">Nothing yet.</p>';
     const body = t === "published" ? (published.length ? storiesView(published, act, view) : empty)
       : t === "collections" ? `<div class="books">${mine.map((c) => `<article class="bk-item">${bookLink(c)}</article>`).join("")}
-          <article class="bk-item"><button type="button" class="bk-new" data-newcoll><span aria-hidden="true">+</span>New collection</button></article></div>`
+</div>${mine.length ? "" : empty}`
       : "";
     app.innerHTML = `<main class="wide wprof mepage">
       <header class="wp-head">${personAv(name, "wpav")}
         <h1>${esc(name)}</h1>
         ${meta ? `<p class="wp-meta">${esc(meta)}</p>` : ""}${p.bio ? `<p class="wp-bio">${esc(p.bio)}</p>` : ""}
         ${topics.length ? `<nav class="wp-topics" aria-label="Topics">${topics.map((x) => `<a class="${x.cls}" href="${href("/", { tag: x.t })}" aria-label="${esc(x.t)}, ${plural(x.n, "story", "stories")}">${esc(x.t)}</a>`).join("")}</nav>` : ""}
-        <button type="button" class="btn line sm wp-edit" data-editprofile>Edit profile</button>
+        <div class="wp-acts"><button type="button" class="btn line sm wp-edit" data-editprofile>Edit profile</button><button type="button" class="btn line sm wp-edit" data-resetproto>Reset</button></div>
       </header>
       <nav class="ptabs wp-tabs">${tabs.map(([k, label]) => `<a href="${href("/me", { tab: k === "published" ? undefined : k })}"${k === t ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
       ${body}</main>`;
     $("[data-editprofile]", app).addEventListener("click", editProfile);
+    $("[data-resetproto]", app).addEventListener("click", () => { if (confirm("Reset the prototype? Everything done here is cleared.")) { localStorage.removeItem(KEY); S = fresh(); route(); } });
     $("[data-newcoll]", app)?.addEventListener("click", newCollection);
     $$("[data-view]", app).forEach((b) => b.addEventListener("click", () => { if (S.storyView === b.dataset.view) return; S.storyView = b.dataset.view; save(); Me({ tab: t }); $(`[data-view="${b.dataset.view}"]`, app)?.focus(); }));
   }
 
-  // Library: what the reader keeps, as a notebook. Highlights come first: a rail of the reader's colors (each a lens
-  // they read with; renamed here or in the story dock, and new ones added here), and beside it the page for one of them,
-  // or All. A color's page has a title you can rename, a page of your own thinking about that lens, then its highlights
-  // as cards like the rest of the app: the story, the marked words, any comment you left, and a note just for you.
-  // Highlights move between colors by their dots or by dragging onto the rail. Then Saved and Read.
+  // Library: where the reader sits with what they've highlighted. Highlights opens on every color (each a lens they
+  // read with) with its two latest lines under its name, so the page shows what they've been keeping; the name opens
+  // the color. A color's page: the name (rename in place), one quiet page of notes, then its lines newest first
+  // under the month they were kept, six showing and the rest behind "N more". The # topics of the stories those lines
+  // came from (the same topics stories carry) narrow the list. A highlight can be checked off (done ones fade) and
+  // moved to another color by its dots. At the foot, "More on <topic>" for the chosen topic (or the color's biggest):
+  // two stories on it they haven't read and a matching service, once the topic has three highlights. Then Saved, Read.
   let namingLens = false; // a color just made from the Library opens with its name ready to type
-  function Library({ tab = "highlights", color = "" }) {
+  const libOpen = new Set(); // which folded groups are open, kept across redraws
+  function Library({ tab = "highlights", color = "", topic = "", q = "", week = "" }) {
     const act = activity(), pal = colors();
-    const saved = S.saved.map(storyById).filter(Boolean);
-    const read = [...(S.opened || [])].reverse().map(storyById).filter(Boolean);
-    const tabs = [["highlights", "Highlights"], ["saved", "Saved"], ["read", "Read"]];
-    const t = tabs.some(([k]) => k === tab) ? tab : "highlights";
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean), found = words.length ? findStories(q) : null;
+    const inQ = (st) => !found || found.has(st.id);
+    const saved = S.saved.map(storyById).filter(Boolean).filter(inQ);
+    const read = [...(S.opened || [])].reverse().map(storyById).filter(Boolean).filter(inQ);
+    // the Library is highlights only now (Saved and Read are gone; their old addresses land here)
+    const tabs = [["highlights", "Highlights"]];
+    const t = "highlights";
     const empty = '<p class="note wp-empty">Nothing yet.</p>';
-    const cards = (list) => (list.length ? `<div class="card-grid">${list.map((s) => storyCard(s, act.get(s.id))).join("")}</div>` : empty);
+    // Saved and Read use the same Cards / List switch as profiles (one preference, S.storyView)
+    const cards = (list) => (list.length ? storiesView(list, act, S.storyView === "list" ? "list" : "cards") : empty);
     const KIND = { same: "Same here", question: "Question", different: "A different view" };
-    const lhref = (c) => href("/library", { color: c || undefined });
+    const term = q.trim(), qw = term.toLowerCase().split(/\s+/).filter(Boolean);
+    const hit = (...texts) => { const hay = texts.join(" ").toLowerCase(); return qw.every((w) => hay.includes(w)); };
+    // a week is named by its Monday (YYYY-MM-DD); picking one on the heatmap narrows the list to that week
+    const weekOf = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
+    const weekKey = (t) => { const d = weekOf(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+    const wkSel = /^\d{4}-\d{2}-\d{2}$/.test(week) ? week : "";
+    const lhref = (c, g, w = wkSel) => href("/library", { color: c || undefined, topic: g || undefined, q: term || undefined, week: w || undefined });
+    let simSrc = null; // what Find similar would search on: the highlights in view
+    const searchForm = `<form class="x-search lib-search" role="search"><input name="q" value="${esc(term)}" placeholder="Search" aria-label="Search your library"><button type="submit" class="x-go" aria-label="Search">${I.search}</button></form>`;
+    let sideSearch = false; // true once the side column has taken the search
+    let heat = null; // the band across the top: every color's highlights over time, stacked
     const mineC = S.comments.filter((c) => !c.parent_id);
     const items = S.hl.map((h) => { const st = storyById(h.story_id); const text = st?.chapters[h.c]?.paragraphs[h.p]?.slice(h.start ?? 0, h.end ?? undefined) || ""; return { h, st, text, color: colorOf(h.color), id: `${h.story_id}:${h.c}:${h.p}:${h.start}` }; })
-      .filter((x) => x.st && x.text).sort((a, b) => (b.h.at || "").localeCompare(a.h.at || ""));
+      .filter((x) => x.st && x.text).filter((x) => !qw.length || hit(x.text, x.st.title, (x.st.tags || []).join(" "))).sort((a, b) => (b.h.at || "").localeCompare(a.h.at || ""));
     const used = new Set();
-    items.forEach((x) => { x.notes = mineC.filter((c) => c.story_id === x.h.story_id && c.chapter === x.h.c && c.paragraph === x.h.p && (c.start_offset == null || (c.start_offset < (x.h.end ?? 1e9) && (c.end_offset ?? 1e9) > (x.h.start ?? 0)))); x.notes.forEach((c) => used.add(c.id)); });
+    items.forEach((x) => { x.notes = mineC.filter((c) => c.story_id === x.h.story_id && c.chapter === x.h.c && c.paragraph === x.h.p && (c.start_offset == null || (c.start_offset < (x.h.end ?? 1e9) && (c.end_offset ?? 1e9) > (x.h.start ?? 0)))); x.notes.forEach((c) => used.add(c.id)); x.done = !!S.hlDone?.[x.id]; });
     const loose = mineC.filter((c) => !used.has(c.id) && storyById(c.story_id)).sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
     const COMMENTS = { key: "comments", name: "Comments", swatch: "#c9c6d6" };
+    // the switcher: All, then each color, always in the same place, so moving between them is one click
+    const TRASH = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+    const switcher = (cur, g = "") => `<div class="trail chips lsw"><button type="button" class="trail-btn l" aria-label="Scroll colors left" tabindex="-1" hidden>${I.chevL}</button>
+        <nav class="feed-topics" aria-label="Colors"><a href="${lhref("", g)}"${cur === "" ? ' aria-current="page"' : ""}>All</a>${pal.map((c) => `<a href="${lhref(c.key, g)}" style="--sw:${c.swatch}"${cur === c.key ? ' aria-current="page"' : ""}><i></i>${esc(c.name)}</a>`).join("")}${loose.length ? `<a href="${lhref("comments")}"${cur === "comments" ? ' aria-current="page"' : ""}>Comments</a>` : ""}<button type="button" class="lsw-new" data-newlens>${I.plus}New color</button></nav>
+        <button type="button" class="trail-btn r" aria-label="Scroll colors right" tabindex="-1" hidden>${I.chevR}</button></div>`;
     let body = "";
     if (t === "saved") body = cards(saved);
     else if (t === "read") body = cards(read);
-    else {
-      const lens = color === "comments" && loose.length ? COMMENTS : pal.find((c) => c.key === color) || null;
-      const list = lens ? (lens === COMMENTS ? [] : items.filter((x) => x.color.key === lens.key)) : items;
-      const src = (st, when) => { const b = byline(st); return `<a class="lb-src" href="#/story/${st.id}">${avatar(b.primary, "sm", b.photo)}<span><b>${esc(st.title)}</b><small>${esc(b.primary)}${when ? ` · ${postedAt(when)}` : ""}</small></span></a>`; };
-      const moveTo = (x) => `<span class="lb-move" role="group" aria-label="Color">${pal.map((c) => `<button type="button" data-recolor="${x.id}" data-to="${c.key}" aria-label="${esc(c.name)}" aria-pressed="${c.key === x.color.key}" style="--sw:${c.swatch}"></button>`).join("")}</span>`;
-      const card = (x) => `<article class="fd lb-card" style="--sw:${x.color.swatch}" draggable="true" data-drag="${x.id}">
-          <header class="lb-ch">${src(x.st, x.h.at)}${moveTo(x)}</header>
-          <a class="lb-q" href="#/story/${x.st.id}?open=${x.h.c}:${x.h.p}"><mark>${esc(x.text)}</mark></a>
-          ${!lens ? `<span class="lb-lens"><i></i>${esc(x.color.name)}</span>` : ""}
-          ${x.notes.map((c) => `<p class="lb-cm"><b>${(c.kind && KIND[c.kind]) || "Comment"}</b>${esc(c.body)}</p>`).join("")}
-          <textarea class="lb-note" data-hlnote="${x.id}" rows="1" placeholder="Note" aria-label="Note on this highlight">${esc(S.hlNotes?.[x.id] || "")}</textarea>
-        </article>`;
-      const commentCard = (c) => { const st = storyById(c.story_id); return `<article class="fd lb-card plain">
-          <header class="lb-ch">${src(st, c.created_at)}</header>
-          ${c.quote ? `<a class="lb-q quiet" href="#/story/${st.id}${c.chapter == null ? "" : `?open=${c.chapter}:${c.paragraph}`}">${esc(c.quote)}</a>` : ""}
-          <p class="lb-cm"><b>${(c.kind && KIND[c.kind]) || "Comment"}</b>${esc(c.body)}</p></article>`; };
-      const rail = `<nav class="lb-rail" aria-label="Colors">
-          <a href="${lhref("")}"${!lens ? ' aria-current="page"' : ""}><i class="all"></i>All highlights</a>
-          ${pal.map((c) => `<a href="${lhref(c.key)}" style="--sw:${c.swatch}" data-drop="${c.key}"${lens?.key === c.key ? ' aria-current="page"' : ""}><i></i>${esc(c.name)}</a>`).join("")}
-          ${loose.length ? `<a href="${lhref("comments")}" style="--sw:${COMMENTS.swatch}"${lens === COMMENTS ? ' aria-current="page"' : ""}>${CM_ICON}Comments</a>` : ""}
-          <button type="button" class="lb-new" data-newlens>${I.plus}New color</button></nav>`;
-      const head = !lens ? `<header class="lb-h"><h2>All highlights</h2></header>`
-        : lens === COMMENTS ? `<header class="lb-h"><h2>Comments</h2></header>`
-        : `<header class="lb-h" style="--sw:${lens.swatch}"><input class="lb-title" value="${esc(lens.name)}" data-rename="${lens.key}" aria-label="Color name" spellcheck="false">
-            <textarea class="lb-pad" data-lensnote="${lens.key}" rows="3" placeholder="e.g. ${esc(lens.key === "gold" ? "Lines I want to come back to before deciding" : "What would have to be true")}" aria-label="Notes on ${esc(lens.name)}">${esc(S.lensNotes?.[lens.key] || "")}</textarea></header>`;
-      const rows = lens === COMMENTS ? loose.map(commentCard) : list.map(card);
-      body = `<div class="lb">${rail}<section class="lb-page">${head}${rows.length ? `<div class="lb-list">${rows.join("")}</div>` : empty}</section></div>`;
+    else if (color === "comments" && loose.length) {
+      const one = (c) => { const st = storyById(c.story_id); return `<li class="lg-i"><div class="lg-b">${c.quote ? `<a class="lg-q quiet" href="#/story/${st.id}${c.chapter == null ? "" : `?open=${c.chapter}:${c.paragraph}`}">${esc(c.quote)}</a>` : ""}<p class="lg-cm"><b>${(c.kind && KIND[c.kind]) || "Comment"}</b>${esc(c.body)}</p><span class="lg-src"><a href="#/story/${st.id}">${esc(st.title)}</a> · ${esc(byline(st).primary)}</span></div></li>`; };
+      body = `<div class="lg wide2">${switcher("comments")}<section class="lg-g"><ol class="lg-l">${loose.map(one).join("")}</ol></section></div>`;
+    } else {
+      // a color's page, in two columns. Left: its lines gathered under the story they came from (photo, title,
+      // writer), most recently kept story first, five stories showing. Right, the pattern: topics as bars (click one to
+      // narrow the page), when the lines were kept, the writers and collections they came from, and what to read next.
+      const lens = pal.find((c) => c.key === color) || null, all = lens ? items.filter((x) => x.color.key === lens.key) : items, lk = lens ? lens.key : "";
+      const n = new Map();
+      all.forEach((x) => (x.st.tags || []).forEach((g) => n.set(g, (n.get(g) || 0) + 1)));
+      const topics = [...n].sort((p, q) => q[1] - p[1] || p[0].localeCompare(q[0])).slice(0, 6);
+      const on = topics.some(([g]) => g === topic) ? topic : "", list = (on ? all.filter((x) => (x.st.tags || []).includes(on)) : all).filter((x) => !wkSel || weekKey(Date.parse(x.h.at || "") || Date.now()) === wkSel);
+      const moveTo = (x) => `<span class="lg-move" role="group" aria-label="Color">${pal.map((c) => `<button type="button" data-recolor="${x.id}" data-to="${c.key}" aria-label="${esc(c.name)}" aria-pressed="${c.key === x.color.key}" style="--sw:${c.swatch}"></button>`).join("")}</span>`;
+      const one = (x) => `<li class="lg-i" style="--sw:${x.color.swatch}">
+          <div class="lg-b"><a class="lg-q" href="#/story/${x.st.id}?open=${x.h.c}:${x.h.p}">${esc(x.text)}</a>
+            ${x.notes.map((c) => `<p class="lg-cm"><b>${(c.kind && KIND[c.kind]) || "Comment"}</b>${esc(c.body)}</p>`).join("")}</div></li>`;
+      const cover = (st, cls) => `<span class="${cls} ${st.banner ? "has-img" : toneOf(st.id)}"${st.banner ? ` style="background-image:url('${esc(st.banner)}')"` : ""}></span>`;
+      const byStory = new Map();
+      list.forEach((x) => { if (!byStory.has(x.st.id)) byStory.set(x.st.id, []); byStory.get(x.st.id).push(x); });
+      const block = ([id, xs]) => { const st = xs[0].st, b = byline(st);
+        return `<article class="ls" id="ls-${id}" data-ts="${xs.map((x) => Date.parse(x.h.at || "") || Date.now()).join(",")}"><a class="ls-head" href="#/story/${id}">${cover(st, "ls-cv")}<span class="ls-id"><b>${esc(st.title)}</b><small>${postedAt(xs[0].h.at)}</small></span></a>
+          <ol class="lg-l">${xs.map(one).join("")}</ol></article>`; };
+      const yr0 = new Date().getFullYear(), monthOf = (x) => { const d = new Date(x.h.at || Date.now()); return d.toLocaleString("en-US", d.getFullYear() === yr0 ? { month: "long" } : { month: "long", year: "numeric" }); };
+      const blocks = [...byStory], FIRST = 5, key = `${lk}:${on}`;
+      // month labels sit on the rail where the month changes
+      const laid = (bs, prev) => { let m = prev; return bs.map((b) => { const k = monthOf(b[1][0]), lab = k !== m ? `<h3 class="lt-m">${esc(k)}</h3>` : ""; m = k; return lab + block(b); }).join(""); };
+      // the pattern
+      const maxN = Math.max(1, ...topics.map(([, k]) => k));
+      const yr = new Date().getFullYear(), months = new Map();
+      [...all].reverse().forEach((x) => { const d = new Date(x.h.at || Date.now()), k = d.toLocaleString("en-US", d.getFullYear() === yr ? { month: "short" } : { month: "short", year: "2-digit" }); months.set(k, (months.get(k) || 0) + 1); });
+      const maxM = Math.max(1, ...months.values());
+      const writers = new Map();
+      all.forEach((x) => { const k = x.st.seed_author_key || x.st.id; if (!writers.has(k)) writers.set(k, { st: x.st, n: 0 }); writers.get(k).n++; });
+      const ids = new Set(all.map((x) => x.st.id));
+      const colls = collections().filter((c) => !c.mine && c.published && canRead(c) && c.entries.some((e) => ids.has(e.id))).map((c) => ({ c, n: c.entries.filter((e) => ids.has(e.id)).length })).sort((p, q) => q.n - p.n).slice(0, 4);
+      const about = on || topics[0]?.[0], opened = new Set(S.opened || []);
+      const sts = about ? allStories().filter((st) => !st.mine && (st.tags || []).includes(about) && !opened.has(st.id)).sort((p, q) => (act.get(q.id)?.highlights || 0) - (act.get(p.id)?.highlights || 0)).slice(0, 3) : [];
+      heat = { cur: lk, on, layers: pal.map((c) => ({ key: c.key, name: c.name, sw: c.swatch, href: lhref(lk === c.key ? "" : c.key, on), ts: items.filter((x) => x.color.key === c.key && (!on || (x.st.tags || []).includes(on))).map((x) => Date.parse(x.h.at || "") || Date.now()) })).filter((d) => d.ts.length) };
+      sideSearch = true;
+      simSrc = list.length ? { text: list.slice(0, 14).map((x) => x.text).join(". "), quote: list.slice(0, 2).map((x) => x.text).join(" … "), skip: (r) => ids.has(r.id) || opened.has(r.id), n: Math.min(14, list.length) } : null;
+      const side = `<aside class="lp">
+          <section class="lp-simsec">${searchForm}${simSrc ? `<button type="button" class="an-simall lp-sim" data-libsim>${I.spark}<span>Find similar</span></button>` : ""}</section>
+          ${topics.length ? `<section><h3>Topics</h3><div class="lp-bars">${topics.map(([g, k]) => `<a href="${lhref(lk, on === g ? "" : g)}"${on === g ? ' aria-current="true"' : ""} style="--w:${Math.round((k / maxN) * 100)}%;--o:${(0.3 + 0.55 * (k / maxN)).toFixed(2)}"><span>${esc(g)}</span><b>${k}</b></a>`).join("")}</div></section>` : ""}
+          ${colls.length ? `<section><h3>Collections</h3><div class="lp-books">${colls.map(({ c }) => bookLink(c)).join("")}</div></section>` : ""}
+        </aside>`;
+      body = `<div class="lg wide2" style="--sw:${lens ? lens.swatch : "#b9b7c9"}">${switcher(lk, on)}
+        ${lens ? `<header class="lg-h"><input class="lg-title" value="${esc(lens.name)}" data-rename="${lens.key}" aria-label="Color name" spellcheck="false">${lens.key === IMPORTANT.key ? "" : `<button type="button" class="lg-del" data-dellens="${lens.key}" aria-label="Delete ${esc(lens.name)}">${TRASH}</button>`}</header>` : ""}
+        ${all.length ? `<div class="lg-cols"><div class="lg-main">${on ? `<p class="lg-on"><span aria-hidden="true">#</span>${esc(on)}<a href="${lhref(lk, "")}">Clear</a></p>` : ""}${wkSel ? `<p class="lg-on">Week of ${esc(new Date(`${wkSel}T00:00:00`).toLocaleString("en-US", { month: "short", day: "numeric" }))}<a href="${lhref(lk, on, "")}">Clear</a></p>` : ""}
+          <div class="lt">${blocks.length ? "" : empty}${laid(blocks.slice(0, FIRST), null)}
+          ${blocks.length > FIRST ? `<details class="lg-rest" data-fold="${esc(key)}"${libOpen.has(key) ? " open" : ""}><summary><span class="lg-n">${blocks.length - FIRST} more stories</span><span class="lg-less">Less</span></summary>${laid(blocks.slice(FIRST), monthOf(blocks[FIRST - 1][1][0]))}</details>` : ""}</div></div>${side}</div>` : empty}</div>`;
     }
     app.innerHTML = `<main class="wide wprof library">
-      <header class="lib-head"><h1>Library</h1></header>
-      <nav class="ptabs wp-tabs">${tabs.map(([k, label]) => `<a href="${href("/library", { tab: k === "highlights" ? undefined : k })}"${k === t ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
-      ${body}</main>`;
-    const again = () => { const y = scrollY; Library({ tab: t, color }); scrollTo(0, y); };
-    const recolor = (id, to) => {
-      const h = S.hl.find((y) => `${y.story_id}:${y.c}:${y.p}:${y.start}` === id);
-      if (!h || h.color === to) return;
-      h.color = to; save(); again();
-    };
-    const cur = $(".lb-rail [aria-current]", app);
-    if (cur && cur.parentElement.scrollWidth > cur.parentElement.clientWidth) cur.parentElement.scrollLeft = cur.offsetLeft - cur.parentElement.offsetLeft - 20;
-    $$("[data-recolor]", app).forEach((b) => b.addEventListener("click", () => recolor(b.dataset.recolor, b.dataset.to)));
-    $$("[data-drag]", app).forEach((el) => {
-      el.addEventListener("dragstart", (e) => { if (e.target.closest("textarea, input")) { e.preventDefault(); return; } e.dataTransfer.setData("text/plain", el.dataset.drag); e.dataTransfer.effectAllowed = "move"; el.classList.add("dragging"); });
-      el.addEventListener("dragend", () => el.classList.remove("dragging"));
+      <h1 class="vh">Library</h1>
+      ${heat?.layers.length ? `<section class="lh hm" aria-label="Highlights over time"><h2 class="lh-h">Highlights</h2><div class="hm-grid"></div></section>` : ""}
+      ${sideSearch ? "" : `<div class="lib-bar">${searchForm}</div>`}
+      ${term ? `<p class="fd-found">Results for “${esc(term)}” <a href="${href("/library", { tab: t === "highlights" ? undefined : t, color: color || undefined, topic: topic || undefined })}">Clear</a></p>` : ""}
+      ${body}<div class="sheet-host"></div></main>`;
+    const again = () => { const y = scrollY; Library({ tab: t, color, topic, q, week }); scrollTo(0, y); };
+    $(".lib-search", app).addEventListener("submit", (e) => { e.preventDefault(); go(href("/library", { tab: t === "highlights" ? undefined : t, color: color || undefined, topic: topic || undefined, q: e.target.q.value.trim() || undefined })); });
+    // The band: a heatmap. A row for each color, a square for each week (Monday to Sunday); the more highlights in
+    // that color that week, the deeper the square. Months are marked along the bottom. In a color, its row keeps its
+    // color and the rest go grey. Clicking a square picks its week: the column is outlined and the list below
+    // narrows to that week; clicking it again clears it. Only a picked week is ever outlined.
+    (function drawHeat() {
+      const el = $(".hm-grid", app);
+      if (!el || !heat?.layers.length) return;
+      const WEEK = 7 * 864e5, flat = heat.layers.flatMap((d) => d.ts), d0 = weekOf(Math.min(...flat)), n = Math.max(1, Math.round((weekOf(Date.now()).getTime() - d0.getTime()) / WEEK) + 1);
+      // each column is a real calendar week, counted from the first Monday (dates, not milliseconds, so clock changes can't shift a column)
+      const cols = Array.from({ length: n }, (_, i) => { const d = new Date(d0); d.setDate(d.getDate() + 7 * i); return d; }), keys = cols.map((d) => weekKey(d.getTime())), idx = new Map(keys.map((k, i) => [k, i]));
+      const counts = heat.layers.map((d) => { const c = new Array(n).fill(0); d.ts.forEach((t) => { const i = idx.get(weekKey(t)); if (i != null) c[i]++; }); return c; });
+      const max = Math.max(1, ...counts.flat());
+      const fmt = (d) => d.toLocaleString("en-US", { month: "short", day: "numeric" });
+      el.style.setProperty("--n", n);
+      el.innerHTML = heat.layers.map((d, k) => `<div class="hm-row${heat.cur && heat.cur !== d.key ? " dim" : ""}" style="--sw:${d.sw}">${counts[k].map((c, i) => `<a data-i="${i}" href="${lhref(heat.cur, heat.on, keys[i] === wkSel ? "" : keys[i])}" class="${c ? "" : "z"}${keys[i] === wkSel ? " at" : ""}"${c ? ` style="--a:${(0.28 + 0.72 * (c / max)).toFixed(2)}"` : ""} aria-label="${esc(d.name)}, week of ${fmt(cols[i])}: ${c}" title="${esc(d.name)}, week of ${fmt(cols[i])}: ${c}"${keys[i] === wkSel ? ' aria-current="true"' : ""}></a>`).join("")}</div>`).join("")
+        + `<div class="hm-row hm-axis">${cols.map((d, i) => { const e = new Date(d); e.setDate(e.getDate() + 6); const range = `${fmt(d)} – ${e.getMonth() === d.getMonth() ? e.getDate() : fmt(e)}`;
+            return `<a data-i="${i}" class="hm-wk${keys[i] === wkSel ? " at" : ""}" href="${lhref(heat.cur, heat.on, keys[i] === wkSel ? "" : keys[i])}" aria-label="Week of ${range}"><em>${i === 0 || d.getDate() <= 7 ? d.toLocaleString("en-US", { month: "short" }) : ""}</em><span>${range}</span></a>`; }).join("")}</div>`;
+      // pointing at a date in the bottom row lights its whole column and shows the week's dates (the squares don't do this)
+      const light = (i) => { $$(".hov", el).forEach((c) => c.classList.remove("hov")); if (i != null) $$(`[data-i="${i}"]`, el).forEach((c) => c.classList.add("hov")); };
+      el.addEventListener("mouseover", (e) => { const c = e.target.closest(".hm-wk"); light(c ? c.dataset.i : null); });
+      el.addEventListener("mouseleave", () => light(null));
+      el.addEventListener("focusin", (e) => { const c = e.target.closest(".hm-wk"); light(c ? c.dataset.i : null); });
+      el.addEventListener("focusout", () => light(null));
+    })();
+    // Find similar, from the highlights in view: the same panel the reader opens
+    let simTimer = 0;
+    const closeSim = () => { clearTimeout(simTimer); const h = $(".sheet-host", app); if (h) h.innerHTML = ""; };
+    cleanups.push(closeSim);
+    $("main", app).addEventListener("click", (e) => {
+      if (e.target.closest("[data-libsim]") && simSrc) {
+        const res = simText(simSrc.text, simSrc.skip);
+        $(".sheet-host", app).innerHTML = simSheet(res, simSrc.quote, false);
+        simTimer = setTimeout(() => $(".sheet.simx", app)?.classList.add("done"), simWait(res));
+        return;
+      }
+      if (e.target.closest("[data-peekclose]")) { closeSim(); return; }
+      const sb = e.target.closest("[data-swipe-by]");
+      if (sb) { const row = $("[data-swipe]", app), card = row?.querySelector("li"); if (row && card) row.scrollBy({ left: Number(sb.dataset.swipeBy) * (card.offsetWidth + 12), behavior: "smooth" }); }
     });
-    $$("[data-drop]", app).forEach((d) => {
-      d.addEventListener("dragover", (e) => { e.preventDefault(); d.classList.add("drop"); });
-      d.addEventListener("dragleave", () => d.classList.remove("drop"));
-      d.addEventListener("drop", (e) => { e.preventDefault(); d.classList.remove("drop"); recolor(e.dataTransfer.getData("text/plain"), d.dataset.drop); });
-    });
-    // writing: notes grow with their text and keep as you type; a color's name changes when you leave the field
-    const grow = (el) => { el.style.height = "auto"; el.style.height = `${el.scrollHeight}px`; };
-    $$(".lb-note, .lb-pad", app).forEach((el) => { grow(el); el.addEventListener("input", () => {
-      grow(el);
-      if (el.dataset.hlnote) S.hlNotes = { ...(S.hlNotes || {}), [el.dataset.hlnote]: el.value };
-      else S.lensNotes = { ...(S.lensNotes || {}), [el.dataset.lensnote]: el.value };
-      save();
-    }); });
-    const ttl = $(".lb-title", app);
+    listen(document, "keydown", (e) => { if (e.key === "Escape") closeSim(); });
+    $$(".vtog [data-view]", app).forEach((b) => b.addEventListener("click", () => { if (S.storyView === b.dataset.view) return; S.storyView = b.dataset.view; save(); again(); $(`.vtog [data-view="${b.dataset.view}"]`, app)?.focus(); }));
+    $$("[data-recolor]", app).forEach((b) => b.addEventListener("click", () => {
+      const h = S.hl.find((y) => `${y.story_id}:${y.c}:${y.p}:${y.start}` === b.dataset.recolor);
+      if (!h || h.color === b.dataset.to) return;
+      h.color = b.dataset.to; save(); again();
+    }));
+    $$("[data-done]", app).forEach((b) => b.addEventListener("click", () => {
+      const d = { ...(S.hlDone || {}) };
+      if (d[b.dataset.done]) delete d[b.dataset.done]; else d[b.dataset.done] = true;
+      S.hlDone = d; save(); again();
+    }));
+    // The timeline, drawn like the reader's heatmap but laid along real dates: from the first line kept to today,
+    // one continuous wave that swells where lines were kept close together and thins to a hairline through quiet
+    // stretches (each line adds a soft bump a few days wide, so a busy week reads as one tall swell and a lone line as
+    // a small one). Months are marked where they actually fall. A dot per story sits at the day it was last marked and
+    // jumps to it; a marker follows the story you're scrolled to.
+    function drawStrip() {
+      const el = $(".lts", app);
+      if (!el) return;
+      const bs = $$(".lt .ls", app), DAY = 864e5, now = Date.now();
+      const ts = bs.flatMap((b) => b.dataset.ts.split(",").map(Number));
+      if (!ts.length) { el.hidden = true; return; }
+      const t0 = Math.min(...ts) - 4 * DAY, t1 = now + 1 * DAY, X = (t) => (t - t0) / (t1 - t0);
+      const N = 240, sig = Math.max(1.6 * DAY, (t1 - t0) / 45), dens = [];
+      for (let i = 0; i <= N; i++) { const t = t0 + ((t1 - t0) * i) / N; dens.push(ts.reduce((v, u) => v + Math.exp(-((t - u) ** 2) / (2 * sig * sig)), 0)); }
+      const max = Math.max(...dens) || 1, mid = 28, amp = 25;
+      const up = dens.map((d, i) => `${((i / N) * 1000).toFixed(1)} ${(mid - 0.6 - (d / max) * amp).toFixed(2)}`), down = dens.map((d, i) => `${((i / N) * 1000).toFixed(1)} ${(mid + 0.6 + (d / max) * amp).toFixed(2)}`).reverse();
+      $(".lts-wave", el).innerHTML = `<path class="lts-fill" d="M${up.join(" L")} L${down.join(" L")} Z"/>`;
+      // months: a tick where each begins, its name centred in the part of it that shows
+      const starts = []; const d = new Date(t0); d.setDate(1); d.setHours(0, 0, 0, 0);
+      while (d.getTime() < t1) { starts.push(d.getTime()); d.setMonth(d.getMonth() + 1); }
+      $(".lts-months", el).innerHTML = starts.map((m, i) => { const a0 = Math.max(X(m), 0), a1 = Math.min(X(starts[i + 1] ?? t1), 1), wide = a1 - a0;
+        return `${X(m) > 0 ? `<i style="left:${(X(m) * 100).toFixed(2)}%"></i>` : ""}${wide > 0.09 ? `<span style="left:${(((a0 + a1) / 2) * 100).toFixed(2)}%">${new Date(m).toLocaleString("en-US", { month: "short" })}</span>` : ""}`; }).join("");
+      // clicking the wave goes to the story kept nearest that day
+      const last = (b) => Math.max(...b.dataset.ts.split(",").map(Number));
+      el.onclick = (e) => {
+        const r = el.getBoundingClientRect(), t = t0 + ((e.clientX - r.left) / r.width) * (t1 - t0);
+        const to = [...bs].sort((p, q) => Math.abs(last(p) - t) - Math.abs(last(q) - t))[0], fold = to?.closest("details");
+        if (fold && !fold.open) fold.open = true;
+        to?.scrollIntoView({ behavior: "smooth", block: "center" }); to?.classList.add("flash"); setTimeout(() => to?.classList.remove("flash"), 1200);
+      };
+      const mark = () => {
+        const seen = bs.filter((b) => b.offsetParent), atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4, at = (atEnd ? null : seen.find((b) => b.getBoundingClientRect().bottom > innerHeight * 0.4)) || seen[seen.length - 1], pos = $(".lts-pos", el);
+        if (!at || !pos) return;
+        pos.style.left = `${(X(last(at)) * 100).toFixed(2)}%`;
+      };
+      mark(); stripMark = mark;
+    }
+    // The landing's lanes: each color's wave along the same dates and on the same scale, so a busy color stands taller
+    // and you can see which lens you were reading with when.
+    function drawLanes() {
+      const ls = $$(".la-lane[data-ts]", app);
+      if (!ls.length) return;
+      const DAY = 864e5, now = Date.now(), all = ls.map((l) => l.dataset.ts.split(",").filter(Boolean).map(Number));
+      if (!all.flat().length) return;
+      const t0 = Math.min(...all.flat()) - 4 * DAY, t1 = now + DAY, X = (t) => (t - t0) / (t1 - t0), N = 240, sig = Math.max(1.6 * DAY, (t1 - t0) / 45);
+      const dens = all.map((ts) => { const d = []; for (let i = 0; i <= N; i++) { const t = t0 + ((t1 - t0) * i) / N; d.push(ts.reduce((v, u) => v + Math.exp(-((t - u) ** 2) / (2 * sig * sig)), 0)); } return d; });
+      const max = Math.max(...dens.flat()) || 1, mid = 22, amp = 20;
+      ls.forEach((l, k) => {
+        const up = dens[k].map((d, i) => `${((i / N) * 1000).toFixed(1)} ${(mid - 0.5 - (d / max) * amp).toFixed(2)}`), down = dens[k].map((d, i) => `${((i / N) * 1000).toFixed(1)} ${(mid + 0.5 + (d / max) * amp).toFixed(2)}`).reverse();
+        $("svg", l).innerHTML = `<path class="lts-fill" d="M${up.join(" L")} L${down.join(" L")} Z"/>`;
+      });
+      const starts = []; const d = new Date(t0); d.setDate(1); d.setHours(0, 0, 0, 0);
+      while (d.getTime() < t1) { starts.push(d.getTime()); d.setMonth(d.getMonth() + 1); }
+      const midOf = (m, i) => { const a0 = Math.max(X(m), 0), a1 = Math.min(X(starts[i + 1] ?? t1), 1); return a1 - a0 > 0.06 ? (a0 + a1) / 2 : null; };
+      $(".la-ticks", app).innerHTML = starts.filter((m) => X(m) > 0).map((m) => `<i style="left:${(X(m) * 100).toFixed(2)}%"></i>`).join("");
+      $(".la-axis .lts-months", app).innerHTML = starts.map((m, i) => (midOf(m, i) == null ? "" : `<span style="left:${(midOf(m, i) * 100).toFixed(2)}%">${new Date(m).toLocaleString("en-US", { month: "short" })}</span>`)).join("");
+    }
+    drawLanes();
+    if ($(".lsw", app)) mountRows(app);
+    // a lane's name is edited in place; a deleted color's lines go back to Important
+    $$("[data-editlens]", app).forEach((b) => b.addEventListener("click", () => {
+      const key = b.dataset.editlens, row = b.closest(".la-row"), nm = $("[data-lensname]", row);
+      if (!nm || $(".la-edit", row)) return;
+      const inp = document.createElement("input");
+      inp.className = "la-edit"; inp.value = colorOf(key).name; inp.setAttribute("aria-label", "Color name"); inp.spellcheck = false;
+      row.classList.add("editing"); row.appendChild(inp); inp.focus(); inp.select();
+      let done = false;
+      const end = (keep) => { if (done) return; done = true; const name = inp.value.trim(); if (keep && name && name !== colorOf(key).name) { S.renames = { ...(S.renames || {}), [key]: name }; save(); } again(); };
+      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); end(true); } if (e.key === "Escape") end(false); });
+      inp.addEventListener("blur", () => end(true));
+    }));
+    $$("[data-dellens]", app).forEach((b) => b.addEventListener("click", () => {
+      if (!b.classList.contains("sure")) { b.classList.add("sure"); b.innerHTML = "Delete"; setTimeout(() => { if (b.isConnected) again(); }, 4000); return; }
+      const key = b.dataset.dellens;
+      S.palette = (S.palette || []).filter((c) => c.key !== key);
+      S.hl = S.hl.map((h) => (h.color === key ? { ...h, color: IMPORTANT.key } : h));
+      if (S.activeColor === key) S.activeColor = IMPORTANT.key;
+      save(); syncColorStyles(); again();
+    }));
+    let stripMark = null;
+    drawStrip();
+    if ($(".lts", app)) { let raf = 0; const onS = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => stripMark?.()); }; window.addEventListener("scroll", onS, { passive: true }); cleanups.push(() => window.removeEventListener("scroll", onS)); }
+    $$("[data-fold]", app).forEach((d) => d.addEventListener("toggle", () => { if (d.open) libOpen.add(d.dataset.fold); else libOpen.delete(d.dataset.fold); }));
+    // the notes page grows with its text and keeps as you type; a color's name changes when you leave the field
+    const pad = $(".lg-pad", app);
+    if (pad) { const grow = () => { pad.style.height = "auto"; pad.style.height = `${pad.scrollHeight}px`; }; grow();
+      pad.addEventListener("input", () => { grow(); S.lensNotes = { ...(S.lensNotes || {}), [pad.dataset.lensnote]: pad.value }; save(); }); }
+    const ttl = $(".lg-title", app);
     if (ttl && namingLens) { namingLens = false; ttl.focus(); ttl.select(); }
     if (ttl) {
       const commit = () => { const name = ttl.value.trim(); if (!name) { ttl.value = colorOf(ttl.dataset.rename).name; return; } if (name === colorOf(ttl.dataset.rename).name) return; S.renames = { ...(S.renames || {}), [ttl.dataset.rename]: name }; save(); again(); };
@@ -2188,11 +3191,22 @@
     return true;
   }
   function newCollection() {
-    const t = prompt("Collection name");
-    if (!t?.trim()) return;
-    const id = newId("col");
-    S.collections.unshift({ id, title: t.trim().slice(0, 120), note: "", published: false, created_at: new Date().toISOString(), entries: [] });
-    save(); go(`#/collections/${id}`);
+    const d = document.createElement("dialog");
+    d.className = "pubdlg";
+    d.innerHTML = `<form method="dialog"><h2>Collection</h2>
+      <label class="fld"><span>Name</span><input name="cname" maxlength="120" placeholder="e.g. My first year in product" autocomplete="off"></label>
+      <div class="wbar"><button type="button" class="link" data-cancel>Cancel</button><button class="btn">Create</button></div></form>`;
+    document.body.appendChild(d);
+    d.addEventListener("close", () => d.remove());
+    $("[data-cancel]", d).addEventListener("click", () => d.close());
+    $("form", d).addEventListener("submit", (e) => {
+      const t = e.target.cname.value.trim();
+      if (!t) { e.preventDefault(); e.target.cname.focus(); return; }
+      const id = newId("col");
+      S.collections.unshift({ id, title: t.slice(0, 120), note: "", published: false, created_at: new Date().toISOString(), entries: [] });
+      save(); go(`#/collections/${id}`);
+    });
+    d.showModal();
   }
 
   function editProfile() {
@@ -2221,12 +3235,12 @@
     const list = forExplore(collections()), passage = anthology(1)[0];
     app.innerHTML = `<main class="feed cindex-ed">
       <header class="feed-intro"><h1 class="ed-h1">Collections</h1>
-        <div class="ed-actions"><button type="button" class="btn sm" data-newcoll>New collection</button></div></header>
+</header>
       <div class="books cbooks">${list.map(bookLink).join("")}</div>
       ${list.length === 0 ? '<p class="note">No collections yet.</p>' : ""}
       ${passage ? `<a href="#/collections/passages" class="ed-close"><span class="kicker">Most highlighted</span><blockquote class="post-q">${esc(passage.text)}</blockquote><span class="post-meta">${plural(passage.n, "reader")} highlighted this · ${esc(passage.title)}</span></a>` : ""}
     </main>`;
-    $("[data-newcoll]", app).addEventListener("click", newCollection);
+
   }
 
   function CollectionPage(id) {
@@ -2241,12 +3255,12 @@
     const season = seasonLabel(c), themes = [...new Set(c.entries.flatMap((e) => e.tags))], open = canRead(c);
     const more = [...all.filter((o) => c.owner && o.owner === c.owner && o.id !== c.id && o.count > 0), ...forExplore(all.filter((o) => o.id !== c.id))].slice(0, 3);
     app.innerHTML = `<main class="wide"><article class="cview ${tintOf(c.id)}">
-      ${c.owner ? backLink(`#/writer/${encodeURIComponent(c.owner)}?tab=collections`, c.curator, "cback") : backLink("#/collections", "Collections", "cback")}
+      ${c.owner ? smartBack(`#/writer/${encodeURIComponent(c.owner)}?tab=collections`, c.curator, "cback") : smartBack("#/collections", "Collections", "cback")}
       ${c.mine ? `<div class="cowner">
         ${ptog(c)}
         <button type="button" class="btn line sm" data-rename>Rename</button><button type="button" class="link" data-del>Delete</button></div>` : ""}
       <header class="chead enter">${I.ribbon}<span class="ckick">${season ? `${esc(season)} · ` : ""}${plural(c.count, "story", "stories")}${c.example ? '<span class="example">Example</span>' : ""}</span>${xclTag(c)}
-        <h1>${esc(c.title)}</h1>${c.note ? `<p class="cnote">${esc(c.note)}</p>` : ""}<p class="ccur">Picked by <b>${esc(c.curator)}</b></p></header>
+        <h1>${esc(c.title)}</h1>${c.note ? `<p class="cnote">${esc(c.note)}</p>` : ""}${c.curator ? `<p class="ccur">Picked by <b>${esc(c.curator)}</b></p>` : ""}</header>
       ${!open ? `<div class="xgate">${I.lock}<p>For ${esc(c.exclusive.who)}</p><button type="button" class="btn sm" data-verify>Verify ${esc(c.exclusive.domain)} email</button></div>` : ""}
       <div class="cbody"${open ? "" : " hidden"}><ol class="centries">${c.entries.map((e, i) => `<li><span class="cnum" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div>${e.why ? `<p class="cwhy">${esc(e.why)}</p>` : ""}
           <a href="#/story/${e.id}" class="cstory"><span class="ct">${esc(e.title)}</span><span class="cd">${esc(e.dek)}</span><span class="byline"><b>${esc(e.who)}${e.example ? '<span class="example">Example</span>' : ""}</b>${esc(e.whoMore || "")}</span></a>
@@ -2303,16 +3317,16 @@
     return `<span class="book ${CLOTHS[hashOf(c.id) % CLOTHS.length]}${open ? "" : " sealed"}">
       <span class="book-face">
         ${picked(c) ? spot("book-spot") : ""}
-        ${c.exclusive && open ? `<span class="book-x">${I.unlock}${esc(c.exclusive.label)}</span>` : ""}
+        ${c.exclusive && open ? `<span class="book-x"${xAttr(c.exclusive)}>${I.unlock}${esc(c.exclusive.label)}</span>` : ""}
         ${pic ? `<span class="book-plate"><span style="background-image:url('${esc(pic.img)}')"></span></span>` : `<span class="book-orn" aria-hidden="true"></span>`}
         <span class="book-t">${esc(c.title)}</span>
         <span class="book-n">${plural(c.count, "story", "stories")}</span>
-      </span>${open ? "" : `<span class="book-frost"><span class="book-xl">${I.lock}${esc(c.exclusive.label)}</span></span>`}</span>`;
+      </span>${open ? "" : `<span class="book-frost"><span class="book-xl"${xAttr(c.exclusive)}>${I.lock}${esc(c.exclusive.label)}</span></span>`}</span>`;
   }
 
 
 
-  // Where a collection opens: a writer's opens in place on their profile; the founders' on its own page
+  // Where a collection opens: a writer's opens in place on their profile; a Spotlight one on its own page
   const collHref = (c) => (c.owner ? href(`/writer/${encodeURIComponent(c.owner)}`, { tab: "collections", open: c.id }) : `#/collections/${c.id}`);
   const opened = () => S.opened || [];
   function progressIn(c) {
@@ -2334,8 +3348,8 @@
       <div class="reel-track" data-reel-track>
         <section class="reel-hero" aria-label="${esc(c.title)}">
           ${pic && open ? `<span class="reel-bg" style="background-image:url('${esc(pic.img)}')" aria-hidden="true"></span>` : ""}
-          <div class="reel-tags">${picked(c) ? spot("reel-spot") : ""}${c.exclusive ? `<span class="xcl${open ? "" : " locked"}">${xclIcon(c)}${esc(c.exclusive.label)}</span>` : ""}</div>
-          <h2>${esc(c.title)}</h2>${picked(c) ? `<p class="reel-by">Picked by ${esc(c.curator)}</p>` : ""}
+          <div class="reel-tags">${picked(c) ? spot("reel-spot") : ""}${c.exclusive ? `<span class="xcl${open ? "" : " locked"}"${xAttr(c.exclusive)}>${xclIcon(c)}${esc(c.exclusive.label)}</span>` : ""}</div>
+          <h2>${esc(c.title)}</h2>
           ${c.note ? `<p class="reel-note">${esc(c.note)}</p>` : ""}
           <div class="reel-foot">
             <span class="reel-k">${plural(c.count, "story", "stories")} · ${mins} min${seasonLabel(c) ? ` · ${esc(seasonLabel(c))}` : ""}</span>
@@ -2534,6 +3548,39 @@
       + aCard(186, 208, 156, 104, "#fde7ee", 16) + `<rect x="204" y="230" width="62" height="13" rx="6.5" fill="#eb9ab0"/><rect x="236" y="254" width="86" height="13" rx="6.5" fill="#b7a3e6"/><rect x="214" y="278" width="70" height="13" rx="6.5" fill="#f5d33f"/>`
       + `<path d="M300 112 L334 134 L317 137 L326 156 L317 160 L308 142 L296 152 Z" fill="#fff"/><path d="M262 92 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 Z" fill="#f5d33f"/>` },
   };
+  Object.assign(ART, {
+    "c-story": { bg: ["#fee9db", "#f2a97e"], draw:
+      aCard(84, 86, 176, 214, "#fff", 26) + `<rect x="148" y="118" width="48" height="84" rx="24" fill="${INK}"/><path d="M128 190 a44 44 0 0 0 88 0" stroke="${INK}" stroke-width="8" fill="none" stroke-linecap="round"/><rect x="168" y="234" width="8" height="26" rx="4" fill="${INK}"/><rect x="146" y="258" width="52" height="8" rx="4" fill="${INK}"/>`
+      + aCard(206, 214, 136, 92, INK, 22) + [[226, 24, "#86b2e6"], [244, 44, "#8cc79a"], [262, 60, "#f5d33f"], [280, 36, "#eb9ab0"], [298, 52, "#b7a3e6"], [316, 22, "#fff"]].map(([x, h, c]) => `<rect x="${x}" y="${260 - h / 2}" width="9" height="${h}" rx="4.5" fill="${c}"/>`).join("") },
+    "c-coll": { bg: ["#e3eefb", "#86b2e6"], draw:
+      aCard(86, 104, 138, 196, "#b7a3e6", 12, ` transform="rotate(-11 155 202)"`) + aCard(130, 94, 138, 196, "#f5d33f", 12, ` transform="rotate(-2 199 192)"`)
+      + `<g transform="rotate(8 245 204)">${aCard(176, 106, 138, 196, INK, 12)}<rect x="196" y="130" width="98" height="70" rx="8" fill="#fff" opacity=".92"/>${aLines(196, 222, 90, 3, "#4a4670")}</g>` },
+    "c-class": { bg: ["#e6f5e9", "#8cc79a"], draw:
+      aCard(62, 84, 276, 172, INK, 18) + aLines(90, 116, 150, 3, "#4a4670") + `<circle cx="282" cy="140" r="26" fill="none" stroke="#f5d33f" stroke-width="5"/><path d="M90 214 Q 130 180 170 208 T 250 204" stroke="#eb9ab0" stroke-width="5" fill="none" stroke-linecap="round"/>`
+      + aCard(96, 270, 208, 50, "#fff", 14) + aLines(118, 284, 120, 2) + `<rect x="300" y="236" width="12" height="78" rx="6" fill="#f5d33f" transform="rotate(24 306 275)"/>` },
+    "c-work": { bg: ["#f8f3ea", "#e3d6bd"], draw:
+      `<path d="M170 40 L200 96 L230 40" stroke="${INK}" stroke-width="8" fill="none" stroke-linejoin="round"/>` + aCard(108, 92, 184, 236, "#fff", 18) + `<rect x="178" y="106" width="44" height="10" rx="5" fill="${PALE}"/>`
+      + `<circle cx="200" cy="176" r="38" fill="#86b2e6"/><circle cx="200" cy="164" r="14" fill="#fff"/><path d="M174 202 a26 22 0 0 1 52 0 Z" fill="#fff"/>`
+      + `<rect x="140" y="236" width="120" height="14" rx="7" fill="${INK}"/>` + aLines(140, 264, 120, 2) + `<circle cx="304" cy="300" r="30" fill="#8cc79a"/><path d="M290 301 L300 311 L319 290" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` },
+    "c-medal": { bg: ["#fff3c9", "#f5c94a"], draw:
+      `<path d="M150 70 L186 190 L214 190 L250 70 L222 70 L200 136 L178 70 Z" fill="#b7a3e6"/><path d="M150 70 L178 70 L200 136 L186 190 Z" fill="${INK}" opacity=".85"/>`
+      + `<circle cx="200" cy="238" r="78" fill="#fff"/><circle cx="200" cy="238" r="58" fill="#eb9ab0"/><path d="M200 200 l11 24 l26 3 l-19 18 l5 26 l-23 -13 l-23 13 l5 -26 l-19 -18 l26 -3 Z" fill="#fff"/>`
+      + `<path d="M306 104 l5 12 l12 5 l-12 5 l-5 12 l-5 -12 l-12 -5 l12 -5 Z" fill="#fff"/>` },
+    "c-fork": { bg: ["#efe9fc", "#b7a3e6"], draw:
+      `<path d="M200 330 C200 250 120 250 96 170" stroke="#fff" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round" fill="none"/><path d="M200 330 C200 250 280 250 304 170" stroke="#fff" stroke-width="5" stroke-dasharray="3 12" stroke-linecap="round" fill="none"/>`
+      + `<rect x="196" y="96" width="8" height="216" rx="4" fill="${INK}"/><path d="M92 106 H196 V150 H92 L74 128 Z" fill="#f5d33f"/><path d="M204 164 H308 L326 186 L308 208 H204 Z" fill="#fff"/>` + aLines(104, 124, 70, 1, "#c9a51c") + aLines(222, 182, 70, 1) },
+    "c-pod": { bg: ["#2e2a5c", "#14112f"], shadow: "#000", draw:
+      `<circle cx="112" cy="170" r="46" fill="#86b2e6" stroke="#fff" stroke-width="7"/><circle cx="288" cy="170" r="46" fill="#f2a97e" stroke="#fff" stroke-width="7"/>`
+      + `<rect x="178" y="108" width="44" height="80" rx="22" fill="#fff"/><path d="M160 176 a40 40 0 0 0 80 0" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="196" y="216" width="8" height="24" rx="4" fill="#fff"/>`
+      + Array.from({ length: 17 }, (_, k) => { const h = [18, 34, 52, 28, 64, 40, 22, 48, 70, 44, 26, 58, 36, 50, 24, 38, 16][k]; return `<rect x="${78 + k * 15}" y="${296 - h / 2}" width="7" height="${h}" rx="3.5" fill="${["#f5d33f", "#eb9ab0", "#8cc79a", "#86b2e6"][k % 4]}"/>`; }).join("") },
+    "c-chat": { bg: ["#d9f4f0", "#6fc2bb"], draw:
+      aCard(58, 82, 196, 78, "#fff", 24) + aLines(82, 106, 140, 2) + `<path d="M88 158 L80 184 L114 158 Z" fill="#fff"/>`
+      + aCard(150, 178, 192, 78, INK, 24) + aLines(174, 202, 140, 2, "#4a4670") + `<path d="M312 254 L322 280 L286 254 Z" fill="${INK}"/>`
+      + aCard(70, 272, 150, 60, "#f5d33f", 22) + aLines(92, 290, 100, 2, "#c9a51c", 14) },
+    "c-round": { bg: ["#fde7ee", "#eb9ab0"], draw:
+      `<circle cx="200" cy="204" r="78" fill="#fff"/>` + aLines(160, 190, 80, 2)
+      + [[200, 92, "#86b2e6"], [312, 204, "#f5d33f"], [200, 316, "#8cc79a"], [88, 204, "#b7a3e6"]].map(([cx, cy, c]) => `<circle cx="${cx}" cy="${cy}" r="36" fill="${c}" stroke="#fff" stroke-width="7"/>`).join("") },
+  });
   const art = (key, wide) => { const a = ART[key]; if (!a) return ""; const id = `a-${key}`;
     return `<svg class="mk-art" viewBox="${wide ? "-90 0 580 400" : "0 0 400 400"}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><defs><linearGradient id="${id}-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a.bg[0]}"/><stop offset="1" stop-color="${a.bg[1]}"/></linearGradient><radialGradient id="${id}-l" cx=".78" cy=".2" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><filter id="${id}-s" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="${a.shadow || INK}" flood-opacity="${a.shadow ? ".45" : ".2"}"/></filter></defs><rect x="-100" width="600" height="400" fill="url(#${id}-g)"/><rect x="-100" width="600" height="400" fill="url(#${id}-l)"/><g filter="url(#${id}-s)">${a.draw}</g></svg>`; };
   // a listing: the provider's picture, who they are, what they offer, one thing people said, format and price
@@ -2564,44 +3611,65 @@
     $$("a", v).forEach((a) => a.addEventListener("click", () => { document.documentElement.classList.remove("reelv-on"); removeEventListener("keydown", onKey); }));
     wireOffers(); $("[data-x]", v).focus();
   }
+  // Marketplace: the offerings as a moving wall. No pictures: each offering is a plain card that leads with the person
+  // (face, name, what they do), then what they offer and who it's for, then the format and price. With nothing chosen,
+  // the cards drift past in three rows, alternating direction, slowly and without stopping; pointing at a row holds
+  // it still. Choosing a type (the chips), a topic or a search lays the matches out as a still grid instead.
   function Marketplace(q = {}) {
-    const items = marketItems(), cat = MARKET.find((c) => c.key === q.cat), sub = cat?.subs.find((x) => x.key === q.sub);
-    const term = (q.q || "").trim(), tl = term.toLowerCase();
+    const items = marketItems(), term = (q.q || "").trim(), tl = term.toLowerCase();
     const live = MARKET.map((c) => ({ ...c, subs: c.subs.filter((x) => items.some((y) => y.sub === x)) })).filter((c) => c.subs.length);
-    const search = `<form class="x-search mk-search" role="search"><input name="q" value="${esc(term)}" placeholder="e.g. mock interview, resume, PhD" aria-label="Search services"><button type="submit" class="x-go" aria-label="Search">${I.search}</button></form>`;
-    // the category row scrolls sideways, like Home's topics; picking one shows its subcategories below
-    const row = `<div class="trail chips mk-row"><button type="button" class="trail-btn l" aria-label="Scroll categories left" tabindex="-1" hidden>${I.chevL}</button>
-        <nav class="feed-topics" aria-label="Categories"><a href="#/market"${!cat && !term ? ' aria-current="page"' : ""}>All</a>${live.map((c) => `<a href="${href("/market", { cat: c.key })}"${cat?.key === c.key ? ' aria-current="page"' : ""}>${esc(c.name)}</a>`).join("")}</nav>
-        <button type="button" class="trail-btn r" aria-label="Scroll categories right" tabindex="-1" hidden>${I.chevR}</button></div>`;
-    const listings = (l) => (l.length ? `<div class="card-grid mk-list">${l.map(gigCard).join("")}</div>` : '<p class="note wp-empty">Nothing yet.</p>');
-    let body;
-    if (term) {
-      const hay = (x) => [x.o.name, x.o.area, x.o.for, x.o.format, ...(x.o.best || []), ...(x.o.reviews || []).map((t) => (typeof t === "string" ? t : t.theme)), x.head.author_name, x.head.author_description, x.cat.name, x.sub.name].join(" ").toLowerCase();
-      const words = tl.split(/\s+/).filter(Boolean), hits = items.filter((x) => words.every((w) => hay(x).includes(w)));
-      body = `<p class="mk-note">${hits.length ? `Results for “${esc(term)}”` : `Nothing for “${esc(term)}”.`} <a href="#/market">Clear</a></p>${hits.length ? listings(hits) : ""}`;
-    } else if (sub) {
-      body = `<nav class="mk-crumbs" aria-label="Breadcrumb"><a href="${href("/market", { cat: cat.key })}">${esc(cat.name)}</a><span aria-hidden="true">/</span><span>${esc(sub.name)}</span></nav>
-        <h2 class="mk-h">${esc(sub.name)}</h2>${listings(items.filter((x) => x.sub === sub))}`;
-    } else {
-      // subcategories as a staggered wall of illustrations, each with its name
-      const subs = (cat ? live.filter((c) => c.key === cat.key) : live).flatMap((c) => c.subs.map((x) => ({ c, x })));
-      const SHAPES = ["tall", "", "wide", "", "tall", "wide", ""];
-      body = `<div class="mk-wall">${subs.map(({ c, x }, k) => `<a class="mk-sub ${SHAPES[k % SHAPES.length]}" href="${href("/market", { cat: c.key, sub: x.key })}">
-            <span class="mk-sub-ph">${art(x.key)}</span>
-            <span class="mk-sub-n">${esc(x.name)}</span></a>`).join("")}</div>`;
+    const cat = live.find((c) => c.key === (q.cat || "").split(",")[0]) || null;
+    const sub = (cat ? cat.subs : []).find((x) => x.key === q.sub) || null;
+    // every link from here lands on the grid (browse=1); only the bare #/market address shows the opening screen
+    const mhref = (o = {}) => href("/market", { browse: 1, cat: ("cat" in o ? o.cat : cat?.key) || undefined, sub: ("sub" in o ? o.sub : sub?.key) || undefined, q: ("q" in o ? o.q : term) || undefined });
+    const hay = (x) => [x.o.name, x.o.area, x.o.for, x.o.format, ...(x.o.best || []), ...(x.o.reviews || []).map((t) => (typeof t === "string" ? t : t.theme)), x.head.author_name, x.head.author_description, x.cat.name, x.sub.name].join(" ").toLowerCase();
+    const words = tl.split(/\s+/).filter(Boolean);
+    const list = items.filter((x) => (!cat || x.cat.key === cat.key) && (!sub || x.sub === sub) && words.every((w) => hay(x).includes(w)));
+    const card = (x, ghost = false) => { const nm = x.head.author_name || x.head.author_description, price = /^\$/.test(x.o.price || "") ? `From ${x.o.price}` : x.o.price || "";
+      return `<a class="ofr" href="${href(`/writer/${encodeURIComponent(x.key)}`, { tab: "offerings" })}" data-gig="${x.key}:${x.i}"${ghost ? ' tabindex="-1" aria-hidden="true"' : ""}>
+        <span class="ofr-by">${personAv(nm, "svc-av", false, x.head.author_name ? x.head.author_photo : null)}<span><b>${esc(nm)}</b>${x.head.author_name && x.head.author_description ? `<small>${esc(x.head.author_description)}</small>` : ""}</span></span>
+        <span class="ofr-k">${esc(x.sub.name)}</span>
+        <span class="ofr-t">${esc(x.o.name)} <span>for ${esc(x.o.area.charAt(0).toLowerCase() + x.o.area.slice(1))}</span></span>
+        <span class="ofr-f"><span>${esc(x.o.format)}</span>${price ? `<b>${esc(price)}</b>` : ""}</span></a>`; };
+    const moving = !cat && !term && !q.browse;
+    const glide = (h) => { if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { go(h); return; } document.startViewTransition(() => { history.pushState(null, "", h); route(); }); };
+    // the opening screen: one search bar in the middle with a few ways to start, over the offerings drifting past
+    // out of focus behind it (four rows, dealt out in turn so neighbours differ, each laid out to loop without a seam)
+    const STARTS = [["Practice a product interview", "product interviews"], ["Get my resume reviewed", "resume review"], ["Apply to a PhD", "phd applications"], ["Find a mentor", "mentorship"], ["Switch careers", "career switch"], ["Review my portfolio", "portfolio"]];
+    const rows = [[], [], [], []];
+    if (moving) list.forEach((x, k) => rows[k % 4].push(x));
+    const wall = rows.filter((r) => r.length).map((r, k) => `<div class="mq${k % 2 ? " rev" : ""}" style="--t:${70 + k * 14}s"><div class="mq-track">${r.map((x) => card(x)).join("")}${[1, 2, 3].map(() => r.map((x) => card(x, true)).join("")).join("")}</div></div>`).join("");
+    if (moving) {
+      app.innerHTML = `<main class="wide market mk3 mk-open"><h1 class="vh">Marketplace</h1>
+        <div class="mq-wall" aria-hidden="true" inert>${wall}</div>
+        <div class="mk-ask">
+          <form class="x-search mk-search" role="search"><input name="q" placeholder="Search" aria-label="Search services" autocomplete="off"><button type="submit" class="x-go" aria-label="Search">${I.search}</button></form>
+          <nav class="mk-starts" aria-label="Start with">${STARTS.map(([label, qq]) => `<a href="${mhref({ q: qq })}">${esc(label)}</a>`).join("")}</nav>
+          <a class="mk-all" href="${mhref()}">Browse everything</a>
+        </div></main>`;
+      $(".mk-search", app).addEventListener("submit", (e) => { e.preventDefault(); const v = e.target.q.value.trim(); if (v) glide(mhref({ q: v })); });
+      $$(".mk-starts a, .mk-all", app).forEach((el) => el.addEventListener("click", (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); glide(el.getAttribute("href")); }));
+      return;
     }
-    app.innerHTML = `<main class="wide market">
-      <header class="x-hero mk-hero"><h1>Marketplace</h1>${search}</header>
-      ${row}${body}</main>`;
-    mountRows(app);
-    $(".mk-search", app).addEventListener("submit", (e) => { e.preventDefault(); go(href("/market", { q: e.target.q.value.trim() })); });
-    $$("[data-gig]", app).forEach((a) => a.addEventListener("click", (e) => {
+    app.innerHTML = `<main class="wide market mk3"><h1 class="vh">Marketplace</h1>
+      <header class="mk3-head">
+        <form class="x-search mk-search" role="search"><input name="q" value="${esc(term)}" placeholder="Search" aria-label="Search services"><button type="submit" class="x-go" aria-label="Search">${I.search}</button></form>
+        <nav class="feed-topics mk3-types" aria-label="Type"><a href="${mhref({ cat: "", sub: "" })}"${cat ? "" : ' aria-current="page"'}>All</a>${live.map((c) => `<a href="${mhref({ cat: c.key, sub: "" })}"${cat === c ? ' aria-current="page"' : ""}>${esc(c.name)}</a>`).join("")}</nav>
+        ${cat && cat.subs.length > 1 ? `<nav class="mk3-subs" aria-label="Topic"><a href="${mhref({ sub: "" })}"${sub ? "" : ' aria-current="true"'}>All</a>${cat.subs.map((x) => `<a href="${mhref({ sub: x.key })}"${sub === x ? ' aria-current="true"' : ""}>${esc(x.name)}</a>`).join("")}</nav>` : ""}
+      </header>
+      ${term || cat ? `<p class="mk-crit" aria-label="Searching on">${I.spark}<span class="mk-crit-n">${plural(list.length, "match", "matches")}</span>
+          ${words.map((w, k) => `<a class="mk-chip" href="${mhref({ q: words.filter((_, j) => j !== k).join(" ") })}" aria-label="Remove ${esc(w)}">${esc(w)}<i aria-hidden="true">×</i></a>`).join("")}
+          ${cat ? `<a class="mk-chip" href="${mhref({ cat: "", sub: "" })}" aria-label="Remove ${esc(cat.name)}">${esc(cat.name)}<i aria-hidden="true">×</i></a>` : ""}
+          ${sub ? `<a class="mk-chip" href="${mhref({ sub: "" })}" aria-label="Remove ${esc(sub.name)}">${esc(sub.name)}<i aria-hidden="true">×</i></a>` : ""}
+          <a class="mk-crit-x" href="#/market">Clear</a></p>` : ""}
+      ${list.length ? `<div class="ofr-grid">${list.map((x, k) => card(x).replace('class="ofr"', `class="ofr" style="--i:${Math.min(k, 11)}"`)).join("")}</div>` : '<p class="note wp-empty">Nothing yet.</p>'}
+      </main>`;
+    $(".mk-search", app).addEventListener("submit", (e) => { e.preventDefault(); go(mhref({ q: e.target.q.value.trim() })); });
+    $$("[data-gig]", app).forEach((el) => el.addEventListener("click", (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-      e.preventDefault(); const x = items.find((y) => `${y.key}:${y.i}` === a.dataset.gig); if (x) openGig(x, a);
+      e.preventDefault(); const x = items.find((y) => `${y.key}:${y.i}` === el.dataset.gig); if (x) openGig(x, el);
     }));
   }
-
-
 
   // Stories on a profile: a Cards / List switch, then the cards or a plain list
   function storiesView(stories, act, view) {
@@ -2639,7 +3707,7 @@
       : tab === "offerings"
       ? `<div class="wp-offers">${offerings.map((o, i) => offerCard(o, key, i)).join("")}</div>`
       : storiesView(stories, act, view);
-    app.innerHTML = `<main class="wide wprof"><div class="topbar">${backLink("#/", "Home")}</div>
+    app.innerHTML = `<main class="wide wprof"><div class="topbar">${smartBack("#/", "Home")}</div>
       <header class="wp-head">${personAv(name, "wpav", false, head.author_name ? head.author_photo : null)}
         <h1>${esc(name)}${head.author_school ? `<span class="wc-school">${esc(head.author_school)}</span>` : ""}${head.example ? '<span class="example">Example</span>' : ""}</h1>
         ${meta ? `<p class="wp-meta">${esc(meta)}</p>` : ""}${head.author_bio ? `<p class="wp-bio">${esc(head.author_bio)}</p>` : ""}

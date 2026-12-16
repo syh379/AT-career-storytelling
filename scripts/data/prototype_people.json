@@ -197,7 +197,26 @@
   },
   "kim": {
    "name": "Kim",
-   "bio": "I've changed majors once, and I'm thinking about it again."
+   "bio": "I've changed majors once, and I'm thinking about it again.",
+   "collections": [
+    {
+     "title": "Sophomore year on the Farm",
+     "note": "Changing majors, and the email that got me into a lab.",
+     "exclusive": "stanford",
+     "stories": [
+      {
+       "title": "Changing my major felt like admitting a year was wasted",
+       "why": "",
+       "added": "2026-12-12"
+      },
+      {
+       "title": "I emailed a professor I'd never met, and she wrote back",
+       "why": "Most of us never send the email.",
+       "added": "2026-12-06"
+      }
+     ]
+    }
+   ]
   },
   "lena": {
    "name": "Lena",
@@ -481,7 +500,26 @@
   },
   "priya": {
    "name": "Priya",
-   "bio": "I switched from biology to data after a research internship, and I write about learning in public."
+   "bio": "I switched from biology to data after a research internship, and I write about learning in public.",
+   "collections": [
+    {
+     "title": "From the lab to data",
+     "note": "How I got from a research lab to a data job.",
+     "exclusive": "stanford",
+     "stories": [
+      {
+       "title": "I spent three years in a lab before admitting I liked the spreadsheets more",
+       "why": "The part I wish someone had told me in year one.",
+       "added": "2026-12-14"
+      },
+      {
+       "title": "My first job offer came from the company I researched least",
+       "why": "",
+       "added": "2026-12-09"
+      }
+     ]
+    }
+   ]
   },
   "ravi": {
    "name": "Ravi",
@@ -545,7 +583,26 @@
   },
   "tomas": {
    "name": "Tomás",
-   "bio": "I turned down a consulting offer to build something with a friend."
+   "bio": "I turned down a consulting offer to build something with a friend.",
+   "collections": [
+    {
+     "title": "Starting up after Stanford",
+     "note": "Turning down the safe offer, and what building with a friend took.",
+     "exclusive": "stanford",
+     "stories": [
+      {
+       "title": "I turned down a consulting offer to build something with a friend",
+       "why": "",
+       "added": "2026-12-13"
+      },
+      {
+       "title": "Starting a company with your best friend, honestly",
+       "why": "",
+       "added": "2026-12-05"
+      }
+     ]
+    }
+   ]
   },
   "alex": {
    "offerings": [
@@ -656,6 +713,11 @@
    "label": "Berkeley Exclusive",
    "who": "UC Berkeley students and alumni",
    "domain": "berkeley.edu"
+  },
+  "stanford": {
+   "label": "Stanford Exclusive",
+   "who": "Stanford students and alumni",
+   "domain": "stanford.edu"
   }
  },
  "_collections_note": "writers[key].collections: stories a writer groups together (matched by title). exclusive: a key into exclusives; only verified members of that school can open the collection."
