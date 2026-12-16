@@ -457,7 +457,7 @@
     if (a === "story") return storyById(b)?.title || "Story";
     if (a === "writer") { const st = allStories().find((x) => x.seed_author_key === decodeURIComponent(b)); return st ? byline(st).primary : "Writer"; }
     if (a === "collections" && b && b !== "passages") return collections().find((c) => c.id === b)?.title || "Collection";
-    return { collections: "Collections", library: "Library", market: "Marketplace", me: "Profile", write: "Create" }[a] || "Back";
+    return { collections: "Collections", activity: "Activity", library: "Activity", market: "Marketplace", me: "Profile", write: "Create" }[a] || "Back";
   }
   // a back button to the previous page on the trail, or to the given page when there's none
   const smartBack = (fallback, label, cls = "") => {
@@ -482,9 +482,9 @@
     else if (a === "story" && b) { const s = storyById(b); active = s?.mine ? "me" : "home"; StoryView(b, q); }
     else if (a === "write") { active = "write"; Write(q); }
     else if (a === "market") { active = "market"; Marketplace(q); }
-    else if (a === "me" && (q.tab === "saved" || q.tab === "highlights")) { active = "library"; Library({ tab: q.tab }); }
+    else if (a === "me" && (q.tab === "saved" || q.tab === "highlights")) { active = "activity"; Library({ tab: q.tab }); }
     else if (a === "me") { active = "me"; Me(q); }
-    else if (a === "library") { active = "library"; Library(q); }
+    else if (a === "library" || a === "activity") { active = "activity"; Library(q); }
     else if (a === "collections" && b === "passages") Passages();
     else if (a === "collections" && b) CollectionPage(b);
     else if (a === "collections") CollectionsIndex();
@@ -509,7 +509,7 @@
         <a href="#/" class="brand" aria-label="Applied Teaming, home">${logo()}</a>
         <div class="navtabs">
           <a href="#/" class="navtab"${cur(active === "home")}>${I.home}<span class="navtab-label">Home</span></a>
-          <a href="#/library" class="navtab"${cur(active === "library")}>${I.shelf}<span class="navtab-label">Library</span></a>
+          <a href="#/activity" class="navtab"${cur(active === "activity")}>${I.shelf}<span class="navtab-label">Activity</span></a>
           <a href="#/market" class="navtab"${cur(active === "market")}>${I.market}<span class="navtab-label">Marketplace</span></a>
           <a href="#/write" class="navtab"${cur(active === "write")}>${I.plus}<span class="navtab-label">Create</span></a>
         </div>
@@ -1026,6 +1026,9 @@
     const passes = groups.map(commOf).map((m) => `<a class="xpass${group === m.g ? " on" : ""}"${xAttr(m.g)} href="${fhref({ x: group === m.g ? undefined : m.g.id, tag: undefined })}">
         <span class="xp-k">Members only</span><b>${I.lock}${esc(m.name)}</b><small>${esc(m.g.who)}</small>
         <span class="xp-foot">${faces(m.people)}<span class="xp-n">${plural(m.people.length, "member")}${m.fresh ? `<em>${m.fresh} new</em>` : ""}</span></span></a>`).join("");
+    const leanTo = (() => { const lean = new Map(); [...new Set([...(S.opened || []), ...(S.saved || []), ...(S.hl || []).map((h) => h.story_id)])].map(storyById).filter(Boolean).forEach((st) => st.tags.forEach((t) => lean.set(t, (lean.get(t) || 0) + 1))); return [...lean.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => t); })();
+    const pinKeys = () => (S.pinned || [...groups.map((g) => `x:${g.id}`), ...leanTo.map((t) => `tag:${t}`)]).filter((k) => (k.startsWith("x:") ? groups.some((g) => g.id === k.slice(2)) : SEED.themes.includes(k.slice(4))));
+    const PIN_ICON = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3v2H7v-2l3-3Z"/><path d="M12 15v5"/></svg>';
     const banner = (() => {
       if (tag) { const sts = allStories().filter((st) => !st.mine && st.tags.includes(tag)), people = [...new Map(sts.map((st) => [st.seed_author_key || st.id, byline(st)])).values()];
         return `<header class="cm-head"><h2><span aria-hidden="true">#</span>${esc(tag)}</h2><span class="xp-foot">${faces(people, 8)}<span class="xp-n">${plural(sts.length, "story", "stories")} · ${plural(people.length, "writer")}</span></span></header>`; }
@@ -1044,6 +1047,11 @@
     const heat = (x) => (act.get(x.id)?.highlights || 0) + 3 * (act.get(x.id)?.comments || 0);
     const trending = allStories().filter((x) => heat(x) > 0 && (!(tag || group) || ((!group || !!inGroup(x)) && (!tag || x.tags.includes(tag))))).sort((a, b) => heat(b) - heat(a)).slice(0, 5);
 
+    // Trending: the title leads; under it the writer's face (their name is its label) and the story's topics (top level only)
+    const trendList = `<ol class="fd-trend">${trending.map((st) => { const b = byline(st), paths = (st.tags || []).slice(0, 3).map((t) => ({ t, sb: null }));
+      return `<li><a class="tr-t" href="#/story/${st.id}"><b>${esc(st.title)}</b></a>
+        <div class="tr-m">${st.seed_author_key ? `<a class="tr-av" href="#/writer/${encodeURIComponent(st.seed_author_key)}" aria-label="${esc(b.primary)}" title="${esc(b.primary)}">${avatar(b.primary, "sm", b.photo)}</a>` : `<span class="tr-av" title="${esc(b.primary)}">${avatar(b.primary, "sm", b.photo)}</span>`}
+          <nav class="tr-tags" aria-label="Topics">${paths.map((pp) => pathPill(pp)).join("")}</nav></div></li>`; }).join("")}</ol>`;
     // one search, never swapped: on wide screens it heads the side column with Trending, and the column stays put while the
     // feed scrolls beside it; on narrow ones it sits under the greeting and sticks to the top on its own
     cleanups.push(() => {});
@@ -1077,6 +1085,7 @@
       app.innerHTML = `<main class="home topicpage${inFun ? " in-x" : ""}"${group ? xAttr(group) : ""}>
         <div class="topbar tp-top">${smartBack("#/", "Home")}</div>
         <header class="cm-head tp-head${group ? " x" : ""}">
+          <button type="button" class="tp-pin" data-pin="${group ? `x:${group.id}` : `tag:${esc(tag)}`}" aria-pressed="${pinKeys().includes(group ? `x:${group.id}` : `tag:${tag}`)}">${PIN_ICON}<span>${pinKeys().includes(group ? `x:${group.id}` : `tag:${tag}`) ? "Pinned" : "Pin"}</span></button>
           ${group ? `<span class="xp-k">Members only</span>` : ""}
           <h1>${group ? I.lock : '<span aria-hidden="true">#</span>'}${esc(name)}${tSub ? `<span class="tp-path"><i aria-hidden="true">/</i>${esc(tSub.name)}</span>` : ""}</h1>
           ${group ? `<small>${esc(group.who)}</small>` : TOPIC_SUB[tag] ? `<small>${esc(TOPIC_SUB[tag])}</small>` : ""}
@@ -1087,19 +1096,26 @@
         <div class="fd-feed">${panel}</div>
         <aside class="fd-side">
           ${searchForm("fd-search")}
-          <section class="fd-trendsec"${trending.length ? "" : " hidden"}><h2>Trending${tag ? ` in ${esc(tag)}` : group ? ` in ${esc(group.label.replace(/ Exclusive$/i, ""))}` : ""}</h2><ol class="fd-trend">${trending.map((x) => `<li><a href="#/story/${x.id}"><b>${esc(x.title)}</b><small>${esc(byline(x).primary)}<span>${HL_ICON}${act.get(x.id)?.highlights || 0}</span><span>${CM_ICON}${act.get(x.id)?.comments || 0}</span></small></a></li>`).join("")}</ol></section>
+          <section class="fd-trendsec"${trending.length ? "" : " hidden"}><h2>Trending${tag ? ` in ${esc(tag)}` : group ? ` in ${esc(group.label.replace(/ Exclusive$/i, ""))}` : ""}</h2>${trendList}</section>
         </aside></main>`;
       $(".fd-search", app).addEventListener("submit", (e) => { e.preventDefault(); go(fhref({ q: e.target.q.value.trim() || undefined })); });
       mountRows(app); wireFeed();
+      $("[data-pin]", app).addEventListener("click", (e) => {
+        const k = e.currentTarget.dataset.pin, cur = pinKeys();
+        S.pinned = cur.includes(k) ? cur.filter((x) => x !== k) : [...cur, k];
+        save(); const y = scrollY; route(); scrollTo(0, y);
+      });
       return;
     }
     // Topics of interest: what this reader's own reading, saving and highlighting leans toward, as cards beside the feed
-    const mineIds = [...new Set([...(S.opened || []), ...(S.saved || []), ...(S.hl || []).map((h) => h.story_id)])], lean = new Map();
-    mineIds.map(storyById).filter(Boolean).forEach((st) => st.tags.forEach((t) => lean.set(t, (lean.get(t) || 0) + 1)));
-    const interests = [...lean.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3).map(([t]) => {
+    const passCard = (g) => { const m = commOf(g); return `<a class="xpass"${xAttr(m.g)} href="${fhref({ x: m.g.id, tag: undefined })}">
+        <span class="xp-k">Members only</span><b>${I.lock}${esc(m.name)}</b><small>${esc(m.g.who)}</small>
+        <span class="xp-foot">${faces(m.people)}<span class="xp-n">${plural(m.people.length, "member")}${m.fresh ? `<em>${m.fresh} new</em>` : ""}</span></span></a>`; };
+    const topicCard = (t) => {
       const sts = allStories().filter((st) => !st.mine && st.tags.includes(t)), people = [...new Map(sts.map((st) => [st.seed_author_key || st.id, byline(st)])).values()], fresh = sts.filter((st) => !seen.has(st.id)).length;
       return `<a class="tcard" href="${fhref({ tag: t, x: undefined })}"><b><span aria-hidden="true">#</span>${esc(t)}</b>${TOPIC_SUB[t] ? `<small>${esc(TOPIC_SUB[t])}</small>` : ""}<span class="xp-foot">${faces(people, 4)}<span class="xp-n">${plural(people.length, "member")}${fresh ? `<em>${fresh} new</em>` : ""}</span></span></a>`;
-    }).join("");
+    };
+    const pinned = pinKeys().map((k) => (k.startsWith("x:") ? passCard(groups.find((g) => g.id === k.slice(2))) : topicCard(k.slice(4)))).join("");
     app.innerHTML = `<main class="home home2" aria-label="Home">
       <header class="fd-top">${searchForm("fd-search")}</header>
       <div class="trail chips fd-topicrow"><button type="button" class="trail-btn l" aria-label="Scroll topics left" tabindex="-1" hidden>${I.chevL}</button>
@@ -1115,8 +1131,8 @@
           <a class="fd-more" href="${href("/", { view: "all" })}">All stories</a>
         </div>
         <aside class="fd-side">
-          ${passes || interests ? `<section class="fd-passes fd-stack" aria-label="Topics">${passes}${interests}</section>` : ""}
-          <section class="fd-trendsec"${trending.length ? "" : " hidden"}><h2>Trending${tag ? ` in ${esc(tag)}` : group ? ` in ${esc(group.label.replace(/ Exclusive$/i, ""))}` : ""}</h2><ol class="fd-trend">${trending.map((x) => `<li><a href="#/story/${x.id}"><b>${esc(x.title)}</b><small>${esc(byline(x).primary)}<span>${HL_ICON}${act.get(x.id)?.highlights || 0}</span><span>${CM_ICON}${act.get(x.id)?.comments || 0}</span></small></a></li>`).join("")}</ol></section>
+          ${pinned ? `<section class="fd-passes fd-stack" aria-label="Pinned"><h2 class="fd-pin-h">Pinned</h2>${pinned}</section>` : ""}
+          <section class="fd-trendsec"${trending.length ? "" : " hidden"}><h2>Trending${tag ? ` in ${esc(tag)}` : group ? ` in ${esc(group.label.replace(/ Exclusive$/i, ""))}` : ""}</h2>${trendList}</section>
         </aside></main>`;
     $(".fd-search", app).addEventListener("submit", (e) => { e.preventDefault(); const v = e.target.q.value.trim(); go(readPath(v) || fhref({ q: v || undefined })); });
     mountRows(app); wireFeed();
@@ -1124,7 +1140,7 @@
     // mid-animation: every point in the stack belongs to exactly one card (no gaps), so nothing flickers.
     const stack = $(".fd-stack", app), trend = $(".fd-trendsec", app);
     if (stack && matchMedia("(min-width: 961px) and (hover: hover)").matches) {
-      const cards = [...stack.children], last = cards.length - 1, FULL = 58;
+      const cards = $$(":scope > a", stack), last = cards.length - 1, FULL = 58;
       let active = -1, raf = 0, py = 0, strip = FULL, squeeze = 0, lastH = 0, sizeT = 0;
       stack.classList.add("js");
       const full = cards.map((c) => c.offsetHeight); // each card's whole height, measured before anything is squeezed
@@ -1144,7 +1160,7 @@
         // it starts once the For you / Following row has scrolled off the top, then closes over the next 160px
         const tabsEl = $(".fd-tabs", app), from = tabsEl ? tabsEl.getBoundingClientRect().bottom + scrollY : 0;
         const p = Math.min(1, Math.max(0, (scrollY - from) / 160));
-        const top = parseFloat(getComputedStyle(stack.parentElement).top) || 48, room = innerHeight - top - (trend ? trend.offsetHeight : 0) - 72;
+        const top = parseFloat(getComputedStyle(stack.closest(".fd-side")).top) || 48, room = innerHeight - top - (trend ? trend.offsetHeight : 0) - 72 - 24;
         const FOOT = 36;                                                                 // the front card keeps this much below its title, so it still reads as a card
         const want = Math.max(28, Math.min(44, Math.floor((room - FOOT) / cards.length))); // the strip height that fits
         const need = FULL * last + full[last] > room;                                    // only squeeze when it doesn't fit as is
@@ -1158,15 +1174,23 @@
         stack.style.setProperty("--pad", `${Math.max(0, lastH - strip).toFixed(1)}px`);
         lay();
       };
+      // which card the pointer is over, in the layout as it stands
+      const under = () => { const e = extraOf(active), top = (i) => i * strip + (i > active ? e : 0); for (let i = 0; i < last; i++) if (py < top(i + 1)) return i; return last; };
+      // Going down, each open card is tall, so the next change is a long way off and it reads as smooth. Going up, the
+      // cards above are only thin strips, so crossing them would open and close a card every few pixels. So an upward
+      // change waits for the pointer to settle on a strip; sweeping up past several opens only the one you stop on.
+      let upT = 0, upTo = -1;
       const pick = () => {
         raf = 0;
-        const e = extraOf(active), top = (i) => i * strip + (i > active ? e : 0);
-        let idx = last;
-        for (let i = 0; i < last; i++) if (py < top(i + 1)) { idx = i; break; }
-        if (idx !== active) { active = idx; lay(); }
+        const idx = under();
+        if (idx === active) { clearTimeout(upT); upT = 0; upTo = -1; return; }
+        if (active < 0 || idx > active) { clearTimeout(upT); upT = 0; upTo = -1; active = idx; lay(); return; }
+        if (idx === upTo && upT) return;        // still on the same strip: let its wait run out
+        clearTimeout(upT); upTo = idx;
+        upT = setTimeout(() => { upT = 0; upTo = -1; const now = under(); if (now !== active) { active = now; lay(); } }, 110);
       };
       stack.addEventListener("mousemove", (ev) => { py = ev.clientY - stack.getBoundingClientRect().top; if (!raf) raf = requestAnimationFrame(pick); });
-      stack.addEventListener("mouseleave", () => { cancelAnimationFrame(raf); raf = 0; active = -1; lay(); });
+      stack.addEventListener("mouseleave", () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(upT); upT = 0; upTo = -1; active = -1; lay(); });
       stack.addEventListener("focusin", (ev) => { const i = cards.indexOf(ev.target.closest("a")); if (i >= 0 && i !== active) { active = i; lay(); } });
       stack.addEventListener("focusout", (ev) => { if (!stack.contains(ev.relatedTarget) && !stack.matches(":hover")) { active = -1; lay(); } });
       listen(window, "scroll", fit, { passive: true });
@@ -3005,10 +3029,11 @@
     const weekOf = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; };
     const weekKey = (t) => { const d = weekOf(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
     const wkSel = /^\d{4}-\d{2}-\d{2}$/.test(week) ? week : "";
-    const lhref = (c, g, w = wkSel) => href("/library", { color: c || undefined, topic: g || undefined, q: term || undefined, week: w || undefined });
+    const lhref = (c, g, w = wkSel) => href("/activity", { color: c || undefined, topic: g || undefined, q: term || undefined, week: w || undefined });
     let simSrc = null; // what Find similar would search on: the highlights in view
-    const searchForm = `<form class="x-search lib-search" role="search"><input name="q" value="${esc(term)}" placeholder="Search" aria-label="Search your library"><button type="submit" class="x-go" aria-label="Search">${I.search}</button></form>`;
+    const searchForm = `<form class="x-search lib-search" role="search"><input name="q" value="${esc(term)}" placeholder="Search" aria-label="Search activity"><button type="submit" class="x-go" aria-label="Search">${I.search}</button></form>`;
     let sideSearch = false; // true once the side column has taken the search
+    let moreDays = null; // days not yet drawn: added as the page scrolls near the end
     let heat = null; // the band across the top: every color's highlights over time, stacked
     const mineC = S.comments.filter((c) => !c.parent_id);
     const items = S.hl.map((h) => { const st = storyById(h.story_id); const text = st?.chapters[h.c]?.paragraphs[h.p]?.slice(h.start ?? 0, h.end ?? undefined) || ""; return { h, st, text, color: colorOf(h.color), id: `${h.story_id}:${h.c}:${h.p}:${h.start}` }; })
@@ -3038,19 +3063,26 @@
       const topics = [...n].sort((p, q) => q[1] - p[1] || p[0].localeCompare(q[0])).slice(0, 6);
       const on = topics.some(([g]) => g === topic) ? topic : "", list = (on ? all.filter((x) => (x.st.tags || []).includes(on)) : all).filter((x) => !wkSel || weekKey(Date.parse(x.h.at || "") || Date.now()) === wkSel);
       const moveTo = (x) => `<span class="lg-move" role="group" aria-label="Color">${pal.map((c) => `<button type="button" data-recolor="${x.id}" data-to="${c.key}" aria-label="${esc(c.name)}" aria-pressed="${c.key === x.color.key}" style="--sw:${c.swatch}"></button>`).join("")}</span>`;
-      const one = (x) => `<li class="lg-i" style="--sw:${x.color.swatch}">
-          <div class="lg-b"><a class="lg-q" href="#/story/${x.st.id}?open=${x.h.c}:${x.h.p}">${esc(x.text)}</a>
-            ${x.notes.map((c) => `<p class="lg-cm"><b>${(c.kind && KIND[c.kind]) || "Comment"}</b>${esc(c.body)}</p>`).join("")}</div></li>`;
+      // Activity: what the reader did, newest first, under the day it happened. One entry per story per day: its cover
+      // and title, then the lines in story order as plain text with a small dot of their color, and any comment
+      // under the line it was made on. Three lines show; the rest open under "N more".
       const cover = (st, cls) => `<span class="${cls} ${st.banner ? "has-img" : toneOf(st.id)}"${st.banner ? ` style="background-image:url('${esc(st.banner)}')"` : ""}></span>`;
-      const byStory = new Map();
-      list.forEach((x) => { if (!byStory.has(x.st.id)) byStory.set(x.st.id, []); byStory.get(x.st.id).push(x); });
-      const block = ([id, xs]) => { const st = xs[0].st, b = byline(st);
-        return `<article class="ls" id="ls-${id}" data-ts="${xs.map((x) => Date.parse(x.h.at || "") || Date.now()).join(",")}"><a class="ls-head" href="#/story/${id}">${cover(st, "ls-cv")}<span class="ls-id"><b>${esc(st.title)}</b><small>${postedAt(xs[0].h.at)}</small></span></a>
-          <ol class="lg-l">${xs.map(one).join("")}</ol></article>`; };
-      const yr0 = new Date().getFullYear(), monthOf = (x) => { const d = new Date(x.h.at || Date.now()); return d.toLocaleString("en-US", d.getFullYear() === yr0 ? { month: "long" } : { month: "long", year: "numeric" }); };
-      const blocks = [...byStory], FIRST = 5, key = `${lk}:${on}`;
-      // month labels sit on the rail where the month changes
-      const laid = (bs, prev) => { let m = prev; return bs.map((b) => { const k = monthOf(b[1][0]), lab = k !== m ? `<h3 class="lt-m">${esc(k)}</h3>` : ""; m = k; return lab + block(b); }).join(""); };
+      const cm = (c) => `<p class="act-cm">${avatar(S.profile.name || "You", "sm")}<span>${esc(c.body)}</span></p>`;
+      const line = (x) => `<li style="--sw:${x.color.swatch}"><a class="act-q" href="#/story/${x.st.id}?open=${x.h.c}:${x.h.p}">${esc(x.text)}</a>${x.notes.map(cm).join("")}</li>`;
+      const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
+      const dayName = (t) => { const d = new Date(t), k = dayKey(t), y = new Date(Date.now() - 864e5);
+        return k === dayKey(Date.now()) ? "Today" : k === dayKey(y.getTime()) ? "Yesterday" : d.toLocaleString("en-US", d.getFullYear() === new Date().getFullYear() ? { weekday: "short", month: "short", day: "numeric" } : { month: "short", day: "numeric", year: "numeric" }); };
+      const tsOf = (x) => Date.parse(x.h.at || "") || Date.now();
+      const days = new Map();
+      list.forEach((x) => { const k = dayKey(tsOf(x)); if (!days.has(k)) days.set(k, { t: tsOf(x), by: new Map() }); const g = days.get(k).by; if (!g.has(x.st.id)) g.set(x.st.id, []); g.get(x.st.id).push(x); });
+      const entry = (xs) => { const st = xs[0].st, o = [...xs].sort((p, q) => p.h.c - q.h.c || p.h.p - q.h.p || (p.h.start ?? 0) - (q.h.start ?? 0)), SHOW = 3;
+        return `<li class="act"><a href="#/story/${st.id}" class="act-cvl" tabindex="-1" aria-hidden="true">${cover(st, "act-cv")}</a><div class="act-b">
+          <a class="act-t" href="#/story/${st.id}">${esc(st.title)}</a>
+          <ol class="act-l">${o.slice(0, SHOW).map(line).join("")}</ol>
+          ${o.length > SHOW ? `<details class="act-more"><summary><span class="act-n">${o.length - SHOW} more</span><span class="act-less">Less</span></summary><ol class="act-l">${o.slice(SHOW).map(line).join("")}</ol></details>` : ""}</div></li>`; };
+      const dayList = [...days.values()].sort((p, q) => q.t - p.t), FIRST = 6, key = `${lk}:${on}`;
+      moreDays = { rest: dayList.slice(FIRST), html: (dd) => dayHtml(dd) };
+      const dayHtml = (dd) => `<section class="act-day"><h3>${esc(dayName(dd.t))}</h3><ol class="act-list">${[...dd.by.values()].map(entry).join("")}</ol></section>`;
       // the pattern
       const maxN = Math.max(1, ...topics.map(([, k]) => k));
       const yr = new Date().getFullYear(), months = new Map();
@@ -3073,17 +3105,17 @@
       body = `<div class="lg wide2" style="--sw:${lens ? lens.swatch : "#b9b7c9"}">${switcher(lk, on)}
         ${lens ? `<header class="lg-h"><input class="lg-title" value="${esc(lens.name)}" data-rename="${lens.key}" aria-label="Color name" spellcheck="false">${lens.key === IMPORTANT.key ? "" : `<button type="button" class="lg-del" data-dellens="${lens.key}" aria-label="Delete ${esc(lens.name)}">${TRASH}</button>`}</header>` : ""}
         ${all.length ? `<div class="lg-cols"><div class="lg-main">${on ? `<p class="lg-on"><span aria-hidden="true">#</span>${esc(on)}<a href="${lhref(lk, "")}">Clear</a></p>` : ""}${wkSel ? `<p class="lg-on">Week of ${esc(new Date(`${wkSel}T00:00:00`).toLocaleString("en-US", { month: "short", day: "numeric" }))}<a href="${lhref(lk, on, "")}">Clear</a></p>` : ""}
-          <div class="lt">${blocks.length ? "" : empty}${laid(blocks.slice(0, FIRST), null)}
-          ${blocks.length > FIRST ? `<details class="lg-rest" data-fold="${esc(key)}"${libOpen.has(key) ? " open" : ""}><summary><span class="lg-n">${blocks.length - FIRST} more stories</span><span class="lg-less">Less</span></summary>${laid(blocks.slice(FIRST), monthOf(blocks[FIRST - 1][1][0]))}</details>` : ""}</div></div>${side}</div>` : empty}</div>`;
+          <div class="act-feed">${dayList.length ? "" : empty}${dayList.slice(0, FIRST).map(dayHtml).join("")}
+</div></div>${side}</div>` : empty}</div>`;
     }
     app.innerHTML = `<main class="wide wprof library">
-      <h1 class="vh">Library</h1>
+      <h1 class="vh">Activity</h1>
       ${heat?.layers.length ? `<section class="lh hm" aria-label="Highlights over time"><h2 class="lh-h">Highlights</h2><div class="hm-grid"></div></section>` : ""}
       ${sideSearch ? "" : `<div class="lib-bar">${searchForm}</div>`}
-      ${term ? `<p class="fd-found">Results for “${esc(term)}” <a href="${href("/library", { tab: t === "highlights" ? undefined : t, color: color || undefined, topic: topic || undefined })}">Clear</a></p>` : ""}
+      ${term ? `<p class="fd-found">Results for “${esc(term)}” <a href="${href("/activity", { tab: t === "highlights" ? undefined : t, color: color || undefined, topic: topic || undefined })}">Clear</a></p>` : ""}
       ${body}<div class="sheet-host"></div></main>`;
     const again = () => { const y = scrollY; Library({ tab: t, color, topic, q, week }); scrollTo(0, y); };
-    $(".lib-search", app).addEventListener("submit", (e) => { e.preventDefault(); go(href("/library", { tab: t === "highlights" ? undefined : t, color: color || undefined, topic: topic || undefined, q: e.target.q.value.trim() || undefined })); });
+    $(".lib-search", app).addEventListener("submit", (e) => { e.preventDefault(); go(href("/activity", { tab: t === "highlights" ? undefined : t, color: color || undefined, topic: topic || undefined, q: e.target.q.value.trim() || undefined })); });
     // The band: a heatmap. A row for each color, a square for each week (Monday to Sunday); the more highlights in
     // that color that week, the deeper the square. Months are marked along the bottom. In a color, its row keeps its
     // color and the rest go grey. Clicking a square picks its week: the column is outlined and the list below
@@ -3108,6 +3140,17 @@
       el.addEventListener("focusin", (e) => { const c = e.target.closest(".hm-wk"); light(c ? c.dataset.i : null); });
       el.addEventListener("focusout", () => light(null));
     })();
+    // the timeline keeps going: when the end comes near, the next days are added
+    if (moreDays?.rest.length) {
+      const feed = $(".act-feed", app), end = document.createElement("div");
+      end.className = "act-end"; feed.after(end);
+      const io = new IntersectionObserver((es) => {
+        if (!es.some((e) => e.isIntersecting)) return;
+        feed.insertAdjacentHTML("beforeend", moreDays.rest.splice(0, 6).map(moreDays.html).join(""));
+        if (!moreDays.rest.length) { io.disconnect(); end.remove(); }
+      }, { rootMargin: "600px 0px" });
+      io.observe(end); cleanups.push(() => io.disconnect());
+    }
     // Find similar, from the highlights in view: the same panel the reader opens
     let simTimer = 0;
     const closeSim = () => { clearTimeout(simTimer); const h = $(".sheet-host", app); if (h) h.innerHTML = ""; };
