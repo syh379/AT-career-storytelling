@@ -1,0 +1,433 @@
+/* Prototype 2: one page. A mic, what you said, what it found. Plain system type, one ink, one accent. */
+:root{--ink:#0b0829;--bg:#f7f6f3;--card:#fff;--mute:#6f6d7d;--line:#e3e1da;--accent:#4f8052;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:6px}
+
+.top{position:fixed;inset:0 0 auto 0;z-index:3;padding:22px 28px;pointer-events:none}
+.brand{pointer-events:auto;display:inline-flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:600;font-size:16px;letter-spacing:-.01em}
+
+.stage{min-height:100%;max-width:860px;margin:0 auto;padding:120px 28px 200px;display:flex;flex-direction:column}
+
+/* what was said */
+.say{margin:0;font-weight:500;letter-spacing:-.022em;line-height:1.16;font-size:clamp(30px,4.6vw,52px);text-wrap:pretty;min-height:1.16em;transition:font-size .35s ease}
+.say[data-len="mid"]{font-size:clamp(26px,3.7vw,42px)}
+.say[data-len="long"]{font-size:clamp(22px,3vw,34px);line-height:1.22}
+.say mark{background:none;color:inherit;box-shadow:inset 0 -.14em 0 var(--accent);padding-bottom:.02em}
+.say .soft{color:var(--mute)}
+.caret{display:inline-block;width:.06em;height:.9em;margin-left:.08em;background:var(--ink);vertical-align:-.08em;animation:caret 1.1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;min-height:32px}
+.tags span{padding:7px 12px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);background:var(--card);font-size:13.5px;font-weight:500;line-height:1;animation:in .35s ease both}
+@keyframes in{from{opacity:0}to{opacity:1}}
+
+/* the mic and what others asked */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;align-items:center;gap:26px;padding:0 28px 44px;pointer-events:none}
+.dock>*{pointer-events:auto}
+.mic{position:relative;width:76px;height:76px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;transition:background .2s,width .3s,height .3s}
+.mic:hover{background:#1c1750}
+.mic::after{content:"";position:absolute;inset:-9px;border-radius:50%;box-shadow:0 0 0 1.5px var(--ink);opacity:0}
+.asked{max-width:560px;min-height:3.1em;text-align:center;font-size:15.5px;line-height:1.5;color:var(--mute);transition:opacity .45s ease,color .2s;text-wrap:balance}
+.asked:hover{color:var(--ink)}
+.asked.out{opacity:0}
+
+body[data-phase="idle"] .stage{display:none}
+body[data-phase="idle"] .dock{top:0;justify-content:center;padding-bottom:0}
+body[data-phase="listening"] .mic{background:var(--accent)}
+body[data-phase="listening"] .mic::after{box-shadow:0 0 0 1.5px var(--accent);animation:ring 1.8s ease-out infinite}
+@keyframes ring{0%{opacity:.7;transform:scale(.9)}100%{opacity:0;transform:scale(1.22)}}
+body:not([data-phase="idle"]) .asked{display:none}
+body[data-phase="matching"] .mic,body[data-phase="results"] .mic{width:52px;height:52px}
+body[data-phase="matching"] .mic svg,body[data-phase="results"] .mic svg{width:20px;height:20px}
+body[data-phase="matching"] .dock,body[data-phase="results"] .dock{align-items:flex-end;padding:0 28px 28px}
+body.playing .dock{bottom:74px}
+
+/* once it has looked, the question steps back and what it found takes the page */
+body[data-phase="matching"] .say,body[data-phase="results"] .say{font-size:clamp(19px,2.2vw,24px);line-height:1.3;letter-spacing:-.012em;font-weight:500}
+body[data-phase="matching"] .tags,body[data-phase="results"] .tags{margin-top:14px}
+.found{margin-top:40px}
+.count{display:flex;flex-wrap:wrap;gap:6px 26px;margin:0;font-size:15px;color:var(--mute)}
+.count b{font-weight:600;font-size:26px;letter-spacing:-.02em;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:2px}
+.count i{font-style:normal}
+.seek{height:2px;margin-top:22px;background:var(--line);overflow:hidden;border-radius:2px}
+.seek i{display:block;height:100%;width:30%;background:var(--ink);animation:seek 1.2s ease-in-out infinite}
+@keyframes seek{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+
+.list{list-style:none;margin:24px 0 0;padding:0;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;column-gap:18px;align-items:start;padding:20px 0;border-bottom:1px solid var(--line);animation:in .5s ease both;animation-delay:calc(var(--i) * 90ms)}
+.play{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px var(--ink);transition:background .15s,color .15s}
+.play:hover,.row.on .play{background:var(--ink);color:#fff}
+.rb{cursor:pointer;min-width:0}
+.rb b{display:block;font-size:18.5px;font-weight:600;letter-spacing:-.012em;line-height:1.25}
+.rb p{margin:5px 0 0;font-size:15.5px;line-height:1.45;color:var(--ink);opacity:.82}
+.rb span{display:block;margin-top:8px;font-size:13.5px;color:var(--mute)}
+.rk{padding-top:3px;font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.rtext{grid-column:2/-1;margin-top:16px;max-height:220px;overflow:auto;font-size:16.5px;line-height:1.6;color:var(--mute);scrollbar-width:thin}
+.rtext span{transition:color .25s}
+.rtext span.at{color:var(--ink)}
+.rtext em{font-style:normal;font-weight:600;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;margin-right:8px;color:inherit}
+.rtext span:has(em){display:block;margin-top:8px}
+.rtext span:has(em):first-child{margin-top:0}
+
+/* what's playing */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:4;background:var(--card);box-shadow:0 -1px 0 var(--line)}
+.player[hidden]{display:none}
+.pl-bar{height:3px;background:var(--line)}
+.pl-bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .2s linear}
+.pl-in{max-width:860px;margin:0 auto;padding:13px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.pl-now{min-width:0}
+.pl-now b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-now span{font-size:13px;color:var(--mute)}
+.pl-ctl{display:flex;align-items:center;gap:6px;flex:none}
+.pl-ctl button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center}
+.pl-ctl button:hover{background:var(--bg)}
+.pl-ctl .pl-play{background:var(--ink);color:#fff}
+.pl-ctl .pl-play:hover{background:#1c1750}
+
+/* typing goes here; it's never seen */
+.keys{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0}
+
+@media (max-width:640px){
+  .top{padding:16px 18px}.stage{padding:84px 18px 190px}.dock{padding:0 18px 34px}
+  .row{grid-template-columns:40px minmax(0,1fr);column-gap:14px}.play{width:40px;height:40px}
+  .rk{grid-column:2;padding-top:8px}.rtext{grid-column:1/-1}
+  body[data-phase="matching"] .dock,body[data-phase="results"] .dock{padding:0 18px 20px}
+  .pl-in{padding:11px 18px}
+}
+@media (prefers-reduced-motion:reduce){.mic::after,.caret,.seek i{animation:none}.row,.tags span{animation:none}}
+
+/* after a search: the question, its pills and the counts sit as one tidy block */
+.tags span{display:inline-flex;align-items:center;height:30px;padding:0 12px;line-height:1}
+body[data-phase="matching"] .ask,body[data-phase="results"] .ask{padding-bottom:22px;border-bottom:1px solid var(--line)}
+body[data-phase="matching"] .say,body[data-phase="results"] .say{max-width:720px;min-height:0}
+body[data-phase="matching"] .tags,body[data-phase="results"] .tags{margin-top:14px;gap:6px;min-height:0}
+body[data-phase="matching"] .tags span,body[data-phase="results"] .tags span{height:26px;padding:0 10px;font-size:12.5px;background:none;color:var(--mute);animation:none}
+body[data-phase="matching"] .found,body[data-phase="results"] .found{margin-top:22px}
+.count{align-items:baseline}
+.list{margin-top:20px}
+
+/* words fade in as they're said; an underline draws itself under what it recognizes */
+.say .w{animation:word .42s cubic-bezier(.2,.6,.3,1) both}
+@keyframes word{from{opacity:0}to{opacity:1}}
+.say mark{box-shadow:none;background:linear-gradient(var(--accent),var(--accent)) no-repeat 0 100%/100% .13em;animation:under .5s cubic-bezier(.2,.6,.3,1) both;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@keyframes under{from{background-size:0 .13em}to{background-size:100% .13em}}
+.say{transition:font-size .5s cubic-bezier(.2,.6,.3,1),line-height .5s}
+.tags span{animation:in .5s ease both}
+body[data-phase="matching"] .say .w,body[data-phase="results"] .say .w,body[data-phase="matching"] .say mark,body[data-phase="results"] .say mark{animation:none}
+@media (prefers-reduced-motion:reduce){.say .w,.say mark{animation:none}}
+
+/* calmer: words simply appear, underlines are just there, nothing blinks or pulses */
+.say .w,.say mark,.tags span{animation:none}
+.say mark{background-size:100% .1em}
+.say{transition:none}
+.say .soft{color:var(--mute);opacity:.7}
+body[data-phase="listening"] .mic::after{animation:none;opacity:.35;transform:scale(1.05)}
+
+.qs{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:560px;min-height:3.1em}
+.qs[hidden]{display:none}
+.qs button{text-align:center;font-size:15.5px;line-height:1.45;color:var(--mute);text-wrap:balance}
+.qs button:hover{color:var(--ink)}
+.asked[hidden]{display:none}
+
+/* one question, and a shuffle beside it */
+.q{display:flex;align-items:center;justify-content:center;gap:10px;max-width:640px}
+.q .asked{max-width:540px;min-height:0;font-size:17px;line-height:1.45;color:var(--ink);transition:opacity .16s ease}
+.q .asked:hover{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.q .asked.out{opacity:0}
+.shuffle{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--mute);transition:background .15s,color .15s}
+.shuffle:hover{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.dock{gap:22px}
+body:not([data-phase="idle"]) .q{display:none}
+@media (max-width:640px){.q .asked{font-size:16px}}
+
+/* the topic grid: tiles sized by how many people ask; a topic opens onto the topics inside it */
+.map{width:min(640px,100%)}
+.map-head{height:30px;display:flex;align-items:center}
+.map-back{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px 0 4px;border-radius:999px;font-size:14px;font-weight:600;color:var(--ink)}
+.map-back:hover{background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.map-back[hidden]{display:none}
+.tiles{position:relative;height:236px;margin:0 -3px}
+.tile{position:absolute;display:flex;align-items:flex-start;justify-content:flex-start;text-align:left;padding:11px 12px;border-radius:10px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);
+  font-size:13.5px;font-weight:500;line-height:1.2;color:var(--ink);overflow:hidden;
+  transition:left .38s cubic-bezier(.2,.7,.2,1),top .38s cubic-bezier(.2,.7,.2,1),width .38s cubic-bezier(.2,.7,.2,1),height .38s cubic-bezier(.2,.7,.2,1),opacity .3s ease,background .15s,color .15s,box-shadow .15s}
+.tile.l{font-size:15.5px}
+.tile.xl{font-size:18px;letter-spacing:-.01em;padding:14px 15px}
+.tile.s{font-size:12.5px;padding:9px 10px}
+.tile:hover{box-shadow:inset 0 0 0 1px #c8c8d0}
+.tile[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:none}
+.tiles.still .tile{transition:none}
+body:not([data-phase="idle"]) .map{display:none}
+.dock{gap:18px}
+@media (max-width:640px){.tiles{height:290px}.tile{padding:9px 10px;font-size:12.5px}.tile.l{font-size:14px}.tile.xl{font-size:16px;padding:11px 12px}}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}}
+.tile{background:color-mix(in srgb,var(--accent) var(--heat,4%),var(--card))}
+.tile[aria-pressed="true"]{background:var(--ink)}
+
+/* nothing moves when a question, topic or level changes: every piece has a fixed box */
+body[data-phase="idle"] .dock{gap:0}
+.q{position:relative;width:min(640px,100%);height:calc(2 * 1.45em + 4px);font-size:17px;margin:26px 0 20px;padding:0 48px;display:flex;align-items:center;justify-content:center}
+.q .asked{max-width:none;width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.shuffle{position:absolute;right:0;top:50%;transform:translateY(-50%)}
+.map-head{height:28px;margin-bottom:4px}
+.tile,.tile.l,.tile.xl,.tile.s{font-size:14.5px;letter-spacing:0;padding:12px 13px;line-height:1.25}
+@media (max-width:640px){
+  .q{height:calc(3 * 1.45em + 4px);font-size:16px;padding:0 40px;margin:22px 0 16px}
+  .q .asked{-webkit-line-clamp:3}
+  .tile,.tile.l,.tile.xl,.tile.s{font-size:13.5px;padding:10px 11px}
+}
+
+/* plain white page; tiles shade by popularity in the ink colour, not a warm tint */
+:root{--bg:#fff;--soft:#f3f3f5;--line:#e4e4e9}
+.pl-ctl button:hover{background:var(--soft)}
+.tile{background:color-mix(in srgb,var(--ink) calc(var(--heat,4%) * .45),#fff)}
+.tile[aria-pressed="true"]{background:var(--ink)}
+.tags span,.map-back:hover,.shuffle:hover{background:#fff}
+@media (max-width:640px){.q{font-size:15px;padding:0 36px}}
+
+/* pills, as in the first prototype: a light orange fill, dark text */
+.tags span,body[data-phase="matching"] .tags span,body[data-phase="results"] .tags span{background:rgb(164 199 149 / .32);box-shadow:none;color:var(--ink)}
+
+/* context: who is asking, on the right of the header */
+.top{display:flex;align-items:center;justify-content:space-between}
+.ctx{position:relative;pointer-events:auto}
+.ctx-btn{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 10px 0 12px;border-radius:999px;font-size:14px;font-weight:500;box-shadow:inset 0 0 0 1px var(--line);background:#fff}
+.ctx-btn:hover{box-shadow:inset 0 0 0 1px #c8c8d0}
+.ctx-btn svg{color:var(--mute)}
+.ctx-dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.ctx-btn.off{color:var(--mute)}
+.ctx-btn.off .ctx-dot{background:var(--line)}
+.ctx-menu{position:absolute;right:0;top:42px;width:320px;padding:6px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--line),0 12px 32px rgb(11 8 41 / .08)}
+.ctx-menu[hidden]{display:none}
+.ctx-row{display:flex;align-items:flex-start;border-radius:10px}
+.ctx-row:hover{background:var(--soft)}
+.ctx-pick{flex:1;min-width:0;text-align:left;padding:10px 10px 10px 30px;position:relative}
+.ctx-row.on .ctx-pick::before{content:"";position:absolute;left:11px;top:15px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.ctx-row.on:last-of-type .ctx-pick::before{background:var(--mute)}
+.ctx-pick b{display:block;font-size:14px;font-weight:600}
+.ctx-pick span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:3px;font-size:13px;line-height:1.4;color:var(--mute)}
+.ctx-edit{flex:none;margin:8px 6px 0 0;height:26px;padding:0 9px;border-radius:999px;font-size:12.5px;color:var(--mute)}
+.ctx-edit:hover{color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);background:#fff}
+.ctx-new{display:flex;align-items:center;gap:8px;width:100%;margin-top:4px;padding:10px 11px;border-top:1px solid var(--line);border-radius:0 0 10px 10px;font-size:14px;font-weight:500}
+.ctx-new:hover{background:var(--soft)}
+
+/* recording a context */
+.sheet{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:rgb(11 8 41 / .18)}
+.sheet[hidden]{display:none}
+.sheet-card{position:relative;width:min(520px,100%);padding:28px 24px 20px;border-radius:18px;background:#fff;box-shadow:0 20px 60px rgb(11 8 41 / .16);display:flex;flex-direction:column;align-items:center;gap:18px}
+.sheet-x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.sheet-x:hover{background:var(--soft);color:var(--ink)}
+.sheet-mic{width:60px;height:60px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;transition:background .2s}
+.sheet-mic.on{background:var(--accent);box-shadow:0 0 0 7px rgb(164 199 149 / .32)}
+.sheet-text{width:100%;resize:none;border:0;border-radius:12px;background:var(--soft);padding:14px 16px;font:400 16.5px/1.5 var(--sans);color:var(--ink)}
+.sheet-text:focus{outline:2px solid var(--ink);outline-offset:0}
+.sheet-text::placeholder{color:#a3a2ad}
+.sheet-foot{width:100%;display:flex;justify-content:flex-end;gap:8px}
+.sheet-save,.sheet-del{height:38px;padding:0 18px;border-radius:999px;font-size:14.5px;font-weight:600}
+.sheet-save{background:var(--ink);color:#fff}
+.sheet-save:disabled{opacity:.35;cursor:default}
+.sheet-del{margin-right:auto;color:var(--mute)}
+.sheet-del:hover{color:var(--ink)}
+@media (max-width:640px){.ctx-menu{width:min(320px,calc(100vw - 36px))}.ctx-btn{font-size:13.5px}}
+
+/* ---- the contexts page */
+body.on-cx .stage,body.on-cx .dock,body.on-cx .player,body.on-cx .ctx{display:none!important}
+.cx{max-width:1160px;margin:0 auto;padding:96px 28px 80px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:40px;align-items:start}
+.cx[hidden]{display:none}
+.cx-rail{position:sticky;top:96px;display:flex;flex-direction:column;gap:2px}
+.cx-item{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:10px;text-align:left;font-size:14.5px}
+.cx-item b{flex:1;min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cx-item span{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.cx-item:hover{background:var(--soft)}
+.cx-item.sel{background:var(--soft)}
+.cx-item.sel b{font-weight:600}
+.ctx-dot.off{background:var(--line)}
+.cx-new{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;margin-top:6px;border-radius:10px;font-size:14.5px;color:var(--mute)}
+.cx-new:hover{color:var(--ink);background:var(--soft)}
+.cx-head{display:flex;align-items:center;gap:10px}
+.cx-name{flex:1;min-width:0;border:0;padding:4px 0;font:600 30px/1.2 var(--sans);letter-spacing:-.02em;color:var(--ink);background:none}
+.cx-name::placeholder{color:var(--ink)}
+.cx-name:focus{outline:none;box-shadow:0 2px 0 var(--line)}
+.cx-use,.cx-del{flex:none;height:34px;padding:0 15px;border-radius:999px;font-size:14px;font-weight:500}
+.cx-use{box-shadow:inset 0 0 0 1px var(--line)}
+.cx-use:hover{box-shadow:inset 0 0 0 1px #c8c8d0}
+.cx-use.on{background:rgb(164 199 149 / .32);box-shadow:none;cursor:default}
+.cx-del{color:var(--mute)}
+.cx-del:hover{color:var(--ink)}
+.cx-tags{display:flex;flex-wrap:wrap;gap:6px;min-height:26px;margin:12px 0 22px}
+.cx-tags span{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;background:rgb(164 199 149 / .32);font-size:12.5px;font-weight:500}
+.cx-add{display:flex;align-items:center;gap:10px;padding:8px;border-radius:999px;background:var(--soft);margin-bottom:18px}
+.cx-mic{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;transition:background .2s}
+.cx-mic svg{width:19px;height:19px}
+.cx-mic.on{background:var(--accent);box-shadow:0 0 0 5px rgb(164 199 149 / .32)}
+.cx-in{flex:1;min-width:0;border:0;background:none;font:400 15.5px/1.4 var(--sans);color:var(--ink);padding:0 4px}
+.cx-in:focus{outline:none}
+.cx-in::placeholder{color:#a3a2ad}
+.cx-go{flex:none;height:36px;padding:0 18px;border-radius:999px;background:var(--ink);color:#fff;font-size:14px;font-weight:600}
+.cx-go:disabled{opacity:.3;cursor:default}
+.cx-board{position:relative;min-height:440px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);background:radial-gradient(circle,#dcdce2 1px,transparent 1.2px) 0 0/22px 22px}
+.cx-empty{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mute);font-size:15px}
+.cx-main>.cx-empty{position:static;padding:80px 0}
+.memo{position:absolute;width:260px;padding:14px 14px 10px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px var(--line),0 1px 2px rgb(11 8 41 / .04);cursor:grab;user-select:none;transition:box-shadow .15s}
+.memo.lift{cursor:grabbing;z-index:2;box-shadow:0 0 0 1px #c8c8d0,0 10px 28px rgb(11 8 41 / .12)}
+.memo.playing{box-shadow:0 0 0 1.5px var(--ink)}
+.memo.new{animation:in .4s ease both}
+.memo-t{margin:0;font-size:15px;line-height:1.45;cursor:text;user-select:text;border-radius:6px}
+.memo-t mark{background:linear-gradient(var(--accent),var(--accent)) no-repeat 0 100%/100% .1em;color:inherit}
+.memo-t[contenteditable="true"],.memo-t[contenteditable="plaintext-only"]{outline:none;box-shadow:0 0 0 6px var(--soft);background:var(--soft)}
+.memo footer{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12.5px;color:var(--mute)}
+.memo footer span{flex:1}
+.memo-play{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
+.memo-play svg{width:13px;height:13px}
+.memo-play:hover,.memo.playing .memo-play{background:var(--ink);color:#fff;box-shadow:none}
+.memo-x{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--mute);opacity:0;transition:opacity .15s}
+.memo-x svg{width:15px;height:15px}
+.memo:hover .memo-x,.memo-x:focus-visible{opacity:1}
+.memo-x:hover{background:var(--soft);color:var(--ink)}
+.ctx-menu .ctx-edit{font-size:12.5px}
+@media (max-width:760px){
+  .cx{grid-template-columns:1fr;gap:18px;padding:80px 18px 60px}
+  .cx-rail{position:static;flex-direction:row;overflow-x:auto;gap:6px;scrollbar-width:none}
+  .cx-item,.cx-new{flex:none;height:34px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);margin:0}
+  .cx-item span{display:none}
+  .cx-name{font-size:24px}
+  .cx-board{background:none;box-shadow:none;min-height:0;display:flex;flex-direction:column;gap:10px}
+  .memo{position:static;width:auto;cursor:default}
+  .memo-x{opacity:1}
+  .cx-empty{position:static;padding:40px 0}
+}
+@media (max-width:760px){.cx{grid-template-columns:minmax(0,1fr)}.cx-rail,.cx-main{min-width:0}.cx-head{gap:6px}.cx-use,.cx-del{padding:0 12px}}
+
+/* the context as a kicker: a small label above the question, the way a paper marks a story's section */
+.kick{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0;font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:#2f5a3a}
+.kick svg{width:12px;height:12px;opacity:.7;transition:transform .15s}
+.kick[aria-expanded="true"] svg{transform:rotate(180deg)}
+.kick:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.kick.off{color:var(--mute)}
+.kick-row{height:22px;display:flex;justify-content:center;margin-top:26px}
+.kick-row+.q{margin-top:6px}
+.ask .kick{margin-bottom:10px}
+body[data-phase="matching"] .ask .kick,body[data-phase="results"] .ask .kick{margin-bottom:6px}
+body:not([data-phase="idle"]) .kick-row{display:none}
+.ctx-menu{position:fixed;z-index:6;top:0;left:0;width:320px}
+@media (max-width:640px){.kick-row{margin-top:22px}}
+
+/* the context in use is marked with a check, not a dot */
+.ctx-row.on .ctx-pick::before{display:none}
+.ctx-pick>svg{position:absolute;left:9px;top:11px;width:14px;height:14px;color:var(--ink)}
+.cx-item>svg{flex:none;width:14px;height:14px;color:var(--ink)}
+.cx-item b{flex:0 1 auto}
+.cx-item span{margin-left:auto}
+
+/* the context menu: names only, then New and Edit */
+.ctx-menu{width:240px}
+.ctx-pick{padding:9px 10px 9px 30px}
+.ctx-pick>svg{top:12px}
+.ctx-foot{display:flex;align-items:center;justify-content:space-between;margin-top:4px;padding:4px 0 0;border-top:1px solid var(--line)}
+.ctx-foot .ctx-new{width:auto;margin:0;border:0;border-radius:8px;padding:8px 10px;font-size:14px}
+.ctx-foot .ctx-edit{margin:0;height:auto;padding:8px 10px;border-radius:8px;font-size:14px;color:var(--mute);box-shadow:none;background:none}
+.ctx-foot .ctx-edit:hover{color:var(--ink);background:var(--soft);box-shadow:none}
+
+/* the context switch back in the top-right corner, as a plain label: no pill, no dot */
+.top .kick{pointer-events:auto;height:34px}
+body.on-cx .top .kick{display:none}
+
+/* tiles in shades of orange: the more people ask, the deeper the shade */
+.tile{background:hsl(29 96% 50% / calc(var(--heat,4%) * 2.1));box-shadow:none;color:hsl(22 80% 12%)}
+.tile:hover{box-shadow:inset 0 0 0 1px hsl(29 96% 50% / .45)}
+.tile[aria-pressed="true"]{background:#2f5a3a;color:#fff;box-shadow:none}
+
+/* a few faces of the people behind a topic, and how many more */
+.tile{flex-direction:column;justify-content:space-between}
+.faces{display:flex;align-items:center}
+.face{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;object-fit:cover;font:600 10.5px/1 var(--sans);font-style:normal;color:#fff;box-shadow:0 0 0 2px #fff}
+.face+.face{margin-left:-6px}
+.faces b{margin-left:7px;font-size:12px;font-weight:600;color:hsl(22 60% 30%)}
+.tile[aria-pressed="true"] .faces b{color:#fff}
+.tile[aria-pressed="true"] .face{box-shadow:0 0 0 2px #2f5a3a}
+@media (max-width:640px){.face{width:20px;height:20px;font-size:10px}.faces b{font-size:11.5px}}
+
+/* faces in the tile's own oranges; the count is one more circle */
+.faces .face.more{width:auto;min-width:22px;padding:0 6px;margin-left:-6px;border-radius:999px;background:#fff;color:hsl(22 70% 30%);font-size:10.5px;font-weight:600}
+.tile[aria-pressed="true"] .faces .face.more{color:hsl(24 88% 34%)}
+@media (max-width:640px){.faces .face.more{min-width:20px;font-size:10px;padding:0 5px}}
+.faces .face.more{width:22px;min-width:0;padding:0;border-radius:50%;font-size:9px;letter-spacing:-.02em}
+.tile[aria-pressed="true"] .face{box-shadow:0 0 0 2px #fff}
+@media (max-width:640px){.faces .face.more{width:20px;font-size:8.5px}}
+
+/* people without a photo get the default a real profile would have: a light grey circle with their initial */
+.faces i.face{background:#ececf0;color:#55536a}
+
+/* more topics below: the grid scrolls inside its box, the next band peeks in, and the edges fade */
+.tiles{overflow-x:hidden;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:none}
+.tiles::-webkit-scrollbar{display:none}
+.tiles.scrolls{overflow-y:auto}
+.tiles.fade-b{-webkit-mask-image:linear-gradient(#000 calc(100% - 46px),transparent);mask-image:linear-gradient(#000 calc(100% - 46px),transparent)}
+.tiles.fade-t{-webkit-mask-image:linear-gradient(transparent,#000 30px);mask-image:linear-gradient(transparent,#000 30px)}
+.tiles.fade-t.fade-b{-webkit-mask-image:linear-gradient(transparent,#000 30px,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(transparent,#000 30px,#000 calc(100% - 46px),transparent)}
+@media (max-width:640px){.tiles{height:360px}}
+
+/* the landing page scrolls as a page, tied to the scroll so nothing snaps: the question fades as the topics rise
+   into the space it held, and the mic stays near the top (just under the header), settling a little smaller */
+.hero{display:flex;flex-direction:column;align-items:center;width:100%}
+body[data-phase="idle"] .hero{display:contents}
+body[data-phase="idle"] .dock{position:relative;inset:auto;z-index:auto;justify-content:flex-start;padding:clamp(90px,17vh,170px) 28px clamp(90px,17vh,170px);pointer-events:auto}
+body[data-phase="idle"] .mic{position:sticky;top:86px;z-index:4;transform:scale(calc(1 - var(--p,0) * .18));transform-origin:50% 0;box-shadow:0 0 0 calc(var(--p,0) * 8px) rgb(255 255 255 / .9)}
+body[data-phase="idle"] .q{opacity:calc(1 - var(--p,0) * 1.6)}
+.top{position:fixed}
+.top::before{content:"";position:absolute;inset:0;z-index:-1;background:#fff;opacity:0}
+body[data-phase="idle"] .top::before{opacity:var(--p,0)}
+/* the dissolve: the foot of the screen fades to white, and lifts as you near the end */
+.veil{position:fixed;left:0;right:0;bottom:0;height:150px;z-index:2;pointer-events:none;background:linear-gradient(rgb(255 255 255 / 0),#fff 85%);opacity:0}
+body[data-phase="idle"] .veil{opacity:var(--veil,1)}
+body.on-cx .veil{display:none}
+/* first arrival: the grid comes in softly under the mic */
+body[data-phase="idle"] .map{animation:arrive .7s .1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes arrive{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.tiles,.tiles.scrolls{overflow:visible}
+.tiles.fade-b,.tiles.fade-t{-webkit-mask-image:none;mask-image:none}
+@media (max-width:640px){body[data-phase="idle"] .dock{padding:88px 18px 88px}.mic-top{width:40px;height:40px;margin:-20px 0 0 -20px}.veil{height:120px}}
+@media (prefers-reduced-motion:reduce){body[data-phase="idle"] .map{animation:none}}
+@media (max-width:640px){body[data-phase="idle"] .mic{top:70px}}
+
+/* tiles in the dark green of appliedteaming.com: the same gradient as its cards; less-asked topics lift a little toward
+   its leaf green, so the most popular are the deepest. Chosen tile: the site's button green */
+.tile{--lift:calc((14 - var(--heatn,8)) * 1.9%);
+  background:linear-gradient(165deg,color-mix(in srgb,rgb(79 128 82) var(--lift),rgb(26 59 45)) 0%,color-mix(in srgb,rgb(79 128 82) var(--lift),rgb(18 42 31)) 46%,color-mix(in srgb,rgb(79 128 82) var(--lift),rgb(13 33 24)) 100%);
+  color:#fff;box-shadow:none}
+.tile:hover{box-shadow:inset 0 0 0 1px rgb(255 255 255 / .28)}
+.tile[aria-pressed="true"]{background:rgb(79 128 82);color:#fff}
+.tile .face{box-shadow:0 0 0 2px rgb(18 42 31)}
+.tile[aria-pressed="true"] .face{box-shadow:0 0 0 2px rgb(79 128 82)}
+.faces .face.more,.tile[aria-pressed="true"] .faces .face.more{color:rgb(18 42 31)}
+.tile-n{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+
+/* down the page the tiles lighten toward the site's leaf green: the deepest are what most people ask about */
+.tile[aria-pressed="true"]{background:#fff;color:rgb(13 33 24);box-shadow:inset 0 0 0 1.5px rgb(13 33 24)}
+.tile[aria-pressed="true"] .face{box-shadow:0 0 0 2px #fff}
+.tile[aria-pressed="true"] .faces .face.more{background:rgb(13 33 24);color:#fff}
+
+/* the holographic orb (holo-mic-orb.js) is the mic; its palette runs through the page */
+holo-mic-orb.mic,body[data-phase="listening"] holo-mic-orb.mic,holo-mic-orb.mic:hover{background:none;color:inherit;width:auto;height:auto;border-radius:50%}
+holo-mic-orb.mic::after{display:none}
+body[data-phase="idle"] holo-mic-orb.mic{box-shadow:0 0 0 calc(var(--p,0) * 8px) rgb(255 255 255 / .9)}
+.say mark{background:linear-gradient(90deg,#e9b27f,#a4c795 50%,#8b9be0) no-repeat 0 100%/100% .13em}
+.memo-t mark{background:linear-gradient(90deg,#e9b27f,#a4c795 50%,#8b9be0) no-repeat 0 100%/100% .1em}
+.tags span,body[data-phase="matching"] .tags span,body[data-phase="results"] .tags span{background:rgb(164 199 149 / .32)}
+
+/* tiles: deep pine at the top, easing to sage platinum further down; each carries a soft glow of one orb colour */
+.tile{background:
+    radial-gradient(130% 110% at 100% 0%,color-mix(in srgb,var(--tint) 62%,transparent) 0%,transparent 62%),
+    linear-gradient(165deg,color-mix(in srgb,#e6ece2 var(--lift),#1e3527) 0%,color-mix(in srgb,#f6f9f3 var(--lift),#122018) 100%);
+  color:#fff}
+.tile[data-lt="true"]{color:#1e3527}
+.tile .face{box-shadow:0 0 0 2px color-mix(in srgb,#eef3ea var(--lift),#1a2d22)}
+.tile .faces .face.more{background:#fff;color:#1e3527}
+.tile[data-lt="true"] .faces .face.more{background:#1e3527;color:#fff}
+.tile:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tint) 80%,transparent)}
+.tile[aria-pressed="true"]{background:radial-gradient(130% 110% at 100% 0%,color-mix(in srgb,var(--tint) 45%,transparent) 0%,transparent 62%),#fff;color:#1e3527;box-shadow:inset 0 0 0 1.5px #1e3527}
+.tile[aria-pressed="true"] .face{box-shadow:0 0 0 2px #fff}
+.tile[aria-pressed="true"] .faces .face.more{background:#1e3527;color:#fff}
+.tile[data-lt="true"]{background:radial-gradient(130% 110% at 100% 0%,color-mix(in srgb,var(--tint) 70%,transparent) 0%,transparent 66%),linear-gradient(165deg,color-mix(in srgb,#e6ece2 var(--lift),#1e3527) 0%,color-mix(in srgb,#fbfcf9 var(--lift),#122018) 100%)}

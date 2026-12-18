@@ -3,33 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Applied Teaming (prototype)</title>
-  <!-- Frontend-only prototype of the app: no sign-in, no Supabase, no server. Seed data comes from data.js
-       (built by scripts/build-prototype-data.js); everything you do here is kept in this browser's localStorage. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..600&family=Playfair+Display:ital@0;1&family=Lora:ital@0;1&family=Space+Grotesk&family=Nunito:ital@0;1&family=Oswald&family=Caveat&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap">
+  <title>unnamed</title>
+  <!-- Prototype 2: say what you want to hear, then listen to the people who have been there. Frontend only.
+       Stories come from data.js (the same seed the first prototype uses, now at v1.html) plus the voices in voices.js. -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='320 230 600 600'%3E%3Cpolygon points='360,410 712,245 712,597 360,752' fill='%230b0829'/%3E%3Cpolygon points='538,465 881,311 881,662 538,816' fill='none' stroke='%230b0829' stroke-width='18'/%3E%3C/svg%3E">
-  <!-- The app's own stylesheets, copied from src/ (same order the app loads them), then the prototype's additions. -->
-  <link rel="stylesheet" href="css/globals.css">
-  <link rel="stylesheet" href="css/write-profile.css">
-  <link rel="stylesheet" href="css/buttons.css">
-  <link rel="stylesheet" href="css/sidebar.css">
-  <link rel="stylesheet" href="css/skeleton.css">
-  <link rel="stylesheet" href="css/editorial.css">
-  <link rel="stylesheet" href="css/home.css">
-  <link rel="stylesheet" href="css/feed.css">
-  <link rel="stylesheet" href="css/collections.css">
-  <link rel="stylesheet" href="css/reader.css">
-  <link rel="stylesheet" href="css/owner.css">
-  <link rel="stylesheet" href="css/looks.css">
-  <link rel="stylesheet" href="css/tell.css">
-  <link rel="stylesheet" href="css/proto.css?v=352">
+  <link rel="stylesheet" href="css/listen.css?v=37">
 </head>
 <body>
   <div id="app"></div>
-  <div id="nav"></div>
   <script src="data.js?v=22"></script>
-  <script src="app.js?v=353"></script>
+  <script src="holo-mic-orb.js?v=1"></script>
+  <script src="voices.js?v=2"></script>
+  <script src="listen.js?v=44"></script>
 </body>
 </html>
