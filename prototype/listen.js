@@ -57,17 +57,21 @@
   const sentences = (p) => p.match(/[^.!?]+[.!?]+["')\]]*|\S[^.!?]*$/g)?.map((s) => s.trim()).filter(Boolean) || [p];
   const LIB = [
     ...window.VOICES.map((v) => { const segs = v.turns ? v.turns.map(([who, text]) => ({ who, text })) : v.text.flatMap((p) => sentences(p).map((text) => ({ text })));
-      return { ...v, segs, people: v.turns ? [...new Set(v.turns.map((t) => t[0]))] : [v.who], hot: 40 }; }),
+      return { ...v, on: v.on || [], segs, people: v.turns ? [...new Set(v.turns.map((t) => t[0]))] : [v.who], hot: 40 }; }),
     ...window.SEED.stories.map((s) => { const paras = s.chapters.flatMap((c) => c.paragraphs).slice(0, 12), body = paras.join(" ").toLowerCase(), head = `${s.title} ${s.dek || ""} ${(s.tags || []).join(" ")} ${s.author_description || ""}`.toLowerCase();
       const on = CONCEPTS.filter(([, , re]) => re.test(head) || (body.match(new RegExp(re.source, "g")) || []).length >= 3).map(([k]) => k);
-      return { id: s.id, who: s.author_name || s.author_description, role: s.author_name ? s.author_description : "", kind: "story", title: s.title, gist: s.dek || "", on,
+      return { id: s.id, aff: s.author_affiliation || "", who: s.author_name || s.author_description, role: s.author_name ? s.author_description : "", kind: "story", title: s.title, gist: s.dek || "", on,
         segs: paras.flatMap((p) => sentences(p).map((text) => ({ text }))), people: [s.author_name || s.author_description], hot: window.SEED.highlights.filter((h) => h.story_id === s.id).length }; }),
   ];
   LIB.forEach((v) => { v.secs = Math.max(30, Math.round(wordsOf(v.segs) / 2.6)); });
   const mins = (secs) => Math.max(1, Math.round(secs / 60));
   const KIND = { note: "Note", story: "Story", conversation: "Conversation" };
 
-  function match(text, context) {
+  // what to listen to for a question: only what's about it (search.js), and nothing when nothing is
+  const SEARCHED = window.SEARCH?.index(LIB), weightOf = new Map(CONCEPTS.map(([k, , , w]) => [k, w]));
+  const match = (text, context, must) => SEARCHED ? window.SEARCH.search(SEARCHED, text, { context, must, spansIn, conceptsIn, weight: (k) => weightOf.get(k) || 0 }) : nearby(text, context);
+  // who's near a topic, loosely, for the faces on its card
+  function nearby(text, context) {
     const keys = conceptsIn(text), weight = new Map(CONCEPTS.map(([k, , , w]) => [k, w]));
     const also = context ? conceptsIn(context).filter((k) => !keys.includes(k)) : [];
     const words = text.toLowerCase().match(/[a-z]{4,}/g) || [];
@@ -94,7 +98,7 @@
   const TAXONOMY = [["Job Search", false, [["Resumes", false], ["Cover letters", false], ["Applicant tracking systems", false], ["Behavioral interviews", false], ["Technical interviews", false], ["Case interviews", false], ["Networking", false], ["Cold outreach", false], ["Referrals", false], ["AI-assisted applications", true], ["Mass applying", true], ["Application strategy", true], ["Salary negotiation", false], ["Offer evaluation", false], ["Rejection", false], ["Ghosting", false], ["Job scams", false]]], ["Early Career", false, [["Internships", true], ["Freshman internships", true], ["Return offers", false], ["Apprenticeships", false], ["Fellowships", false], ["Rotational programs", false], ["Co-ops", false], ["Gap years", false], ["First 90 days", false], ["Entry-level skill inflation", true]]], ["Tech Careers", false, [["Software engineering", false], ["Data analysis", false], ["Data science", false], ["Data engineering", false], ["Databases", false], ["Machine learning", true], ["AI engineering", true], ["Cybersecurity", false], ["Product management", false], ["UX design", false], ["UI design", false], ["IT support", false], ["Cloud computing", false], ["DevOps", false], ["Game development", false], ["Quality assurance", false]]], ["Engineering Careers", false, [["Mechanical engineering", false], ["Civil engineering", false], ["Electrical engineering", false], ["Chemical engineering", false], ["Aerospace engineering", false], ["Biomedical engineering", false]]], ["Business Careers", false, [["Investment banking", false], ["Corporate finance", false], ["Accounting", false], ["Consulting", false], ["Marketing", false], ["Sales", false], ["Operations", false], ["Supply chain", false], ["Human resources", false], ["Recruiting", false], ["Project management", false], ["Real estate", false]]], ["Healthcare Careers", false, [["Nursing", false], ["Pre-med", false], ["Physician assistant", false], ["Physical therapy", false], ["Radiology technology", false], ["Pharmacy", false], ["Dental hygiene", false], ["Medical assisting", false], ["Emergency medical services", false], ["Mental health counseling", false], ["Public health", false]]], ["Skilled Trades", true, [["Electrical", false], ["Plumbing", false], ["HVAC", false], ["Welding", false], ["Carpentry", false], ["Construction", false], ["Automotive repair", false], ["Trucking", false], ["Lineworking", false], ["Elevator mechanics", false], ["Trade business ownership", true]]], ["Science Careers", false, [["Lab research", false], ["PhD programs", false], ["Biotech", false], ["Environmental science", false], ["Data-driven research", false]]], ["Climate Careers", false, [["Solar installation", false], ["Wind energy", false], ["Energy efficiency", false], ["Sustainability consulting", false], ["Climate tech", false]]], ["Law Careers", false, [["Law school", false], ["LSAT", false], ["Paralegal work", false], ["Corporate law", false], ["Public interest law", false]]], ["Public Service Careers", false, [["Federal government", false], ["State government", false], ["Local government", false], ["Policy", false], ["Nonprofits", false], ["Teaching", false], ["Military", false], ["Law enforcement", false], ["Firefighting", false], ["Foreign service", false]]], ["Creative Careers", false, [["Acting", false], ["Music performance", false], ["Music production", false], ["Ceramics", false], ["Woodworking", false], ["Graphic design", false], ["Illustration", false], ["Animation", false], ["Writing", false], ["Filmmaking", false], ["Video editing", false], ["Photography", false], ["Fashion design", false], ["Architecture", false], ["Interior design", false]]], ["Media Careers", false, [["Journalism", false], ["Public relations", false], ["Podcasting", false], ["Broadcasting", false], ["Social media management", false]]], ["Hospitality Careers", false, [["Culinary arts", false], ["Restaurant management", false], ["Hotel management", false], ["Event planning", false], ["Travel industry", false]]], ["Fitness Careers", false, [["Personal training", false], ["Athletic coaching", false], ["Sports management", false], ["Yoga instruction", false]]], ["Entrepreneurship", true, [["Small business", false], ["Startups", false], ["Fundraising", false], ["Side hustles", true], ["Gig stacking", true], ["Freelancing", false], ["Solo consulting", false], ["Content creation", false], ["Creator economy", false], ["E-commerce", false], ["Dropshipping", false], ["Franchising", false]]], ["Personal Brand", false, [["LinkedIn profile", false], ["Portfolio", false], ["Personal website", false], ["Thought leadership", false], ["Online presence", false]]], ["Skill Building", false, [["AI literacy", true], ["Certifications", false], ["Bootcamps", false], ["Online courses", false], ["Microcredentials", false], ["Public speaking", false], ["Business writing", false], ["Critical thinking", false], ["Excel", false], ["Coding fundamentals", false], ["Foreign languages", false]]], ["Higher Education", false, [["College ROI", true], ["Choosing a major", false], ["Graduate school", false], ["MBA", false], ["Community college", false], ["Trade school", false], ["Scholarships", false], ["Study abroad", false]]], ["Leadership", false, [["First-time management", false], ["People management", false], ["Delegation", false], ["Giving feedback", false], ["Executive communication", false], ["Stakeholder management", false], ["Mentoring others", false], ["Cross-functional collaboration", false]]], ["Workplace Life", false, [["Office etiquette", false], ["Managing up", false], ["Remote work", false], ["Hybrid work", false], ["Return to office", false], ["Performance reviews", false], ["Promotions", false], ["Layoffs", true], ["Job security", true], ["Job hopping", true], ["Job hugging", true], ["Workplace slang", true], ["Coworker conflict", false], ["Generational differences", false]]], ["Wellbeing", false, [["Burnout", true], ["Boundaries", false], ["Work-life balance", false], ["Imposter syndrome", false], ["Career anxiety", true], ["AI anxiety", true], ["Quiet quitting", false], ["Loneliness at work", false]]], ["Identity at Work", false, [["First-generation professionals", false], ["Women in tech", false], ["Neurodiversity", false], ["Disability accommodations", false], ["LGBTQ+ professionals", false], ["Immigrant professionals", false], ["Code-switching", false]]], ["Working Abroad", false, [["Work visas", false], ["H-1B", false], ["OPT", false], ["Digital nomad visas", false], ["Teaching English abroad", false], ["International relocation", false]]], ["Personal Finance", false, [["Salary", false], ["Benefits", false], ["Retirement saving", false], ["Budgeting", false], ["Student loan repayment", false], ["Cost of living", false], ["Housing", true], ["Relocation", false], ["Delayed milestones", true]]], ["Career Direction", false, [["Choosing a career", false], ["Career switching", false], ["Finding purpose", false], ["Mentorship", false], ["Informational interviews", false], ["Career assessments", false], ["AI career coaching", true], ["Social media career advice", true], ["Parental involvement", true]]]];
   const ASKED_IN = {"Case interviews": ["What was the case interview really testing?","How do you prepare for a case interview?"],"Networking": ["What jobs never show up at the career fair?","How do you recruit when nobody in your family has done it before?"],"Cold outreach": ["How do you email a professor you've never met?"],"Resumes": ["What does an engineering manager look for in a new grad's resume?"],"Offer evaluation": ["Should I do a PhD or take the offer?","Was the offer everyone wanted worth it?","Should I take the first offer after a layoff?"],"AI-assisted applications": ["Is it okay to use AI tools during an internship?"],"Internships": ["I'm applying to software internships and I'm scared of what AI means for them. What do people really think?","What do managers look for in interns now?","Is it still worth applying to big tech?","What did your first internship actually look like day to day?"],"Freshman internships": ["What can a freshman realistically get for a first internship?"],"Software engineering": ["Is software engineering still a safe bet?","What does a forward deployed engineer do all day?"],"Data science": ["I study econ and data science but don't want to be a data scientist or an economist. What else is there?"],"Product management": ["What does a product manager do in a normal week?","How did people get into product out of school?","How do you go from support tickets to product manager?","What changed for PMs this year?","What does product look like in healthcare right now?"],"UX design": ["What does a UX researcher do all day?","How did you get hired without screenshots in your portfolio?"],"Consulting": ["What is consulting actually like for the first two years?","How did you leave consulting without a plan?"],"Sales": ["How did a philosophy major end up in startup sales?","What does a first sales hire at a startup actually do?"],"Operations": ["What does strategy and operations actually mean?"],"Nursing": ["How did a nurse become a UX researcher?"],"Lab research": ["How do you pick a lab?","What's it like to spend three years in a lab and then leave?"],"PhD programs": ["Should I do a PhD or take the offer?","Is a PhD worth it if I'm not sure I want to be a professor?","How do you ask your advisor to change topics?","How did you decide to leave academia?"],"Ceramics": ["What should I make next on the wheel?","How did you get better at pottery without a teacher?","Is a weekend pottery class worth it?"],"Startups": ["What is it like to work at a big startup?","What is it like to start a company with your best friend?","What did the first year of a startup really look like?"],"Side hustles": ["How do people make time for a hobby with a full-time job?"],"Choosing a major": ["I'm a freshman thinking about econ, and everyone takes econometrics. Is it that important?","Should I take statistics before econometrics?","Should I change my major after one year?","Did changing your major feel like wasting a year?"],"Graduate school": ["What was it like to step out of recruiting to apply to grad school?","How do you explain a PhD to family who wanted you working?"],"Mentoring others": ["What have you learned from mentoring students?","What would you tell someone one year behind you?"],"Layoffs": ["I just got laid off. How do people spend their next two months?","Should I rest first or start applying right away?","How do you tell people you were laid off?"],"Promotions": ["What would you tell yourself before turning down a promotion?"],"AI anxiety": ["I'm applying to software internships and I'm scared of what AI means for them. What do people really think?","Is software engineering still a safe bet?"],"Career anxiety": ["What do you wish you had known when you felt behind?"],"First-generation professionals": ["How do you recruit when nobody in your family has done it before?","How did you explain an internship to parents who wanted something else for you?"],"Work visas": ["What paperwork should international students sort out before a first internship?"],"OPT": ["What paperwork should international students sort out before a first internship?","How do you pick a major when your visa depends on it?"],"Budgeting": ["How do you budget after a layoff?","How many months should I plan for?"],"Career switching": ["What is it like to switch careers at thirty?","How did you know it was time to switch?"],"Finding purpose": ["What would you tell yourself at twenty-two?","Find me a note to a younger self."],"Mentorship": ["How did you find a mentor in college?","What did a mentor say that changed how you work?","What's the best advice an advisor ever gave you?"],"Parental involvement": ["How did you tell your parents you weren't taking the job?","How did you explain an internship to parents who wanted something else for you?"]};
   // where nobody's question has been written yet, a few in the shape people ask them
-  const KEEP_CASE = /^(?:[A-Z]{2,}|[A-Z]-|LinkedIn|Excel|E-commerce|H-1B|LGBTQ|UX |UI |IT |AI |MBA|OPT|LSAT|HVAC|PhD)/;
+  const KEEP_CASE = /^(?:BookTok|DJ|[A-Z]{2,}|[A-Z]-|LinkedIn|Excel|E-commerce|H-1B|LGBTQ|UX |UI |IT |AI |MBA|OPT|LSAT|HVAC|PhD)/;
   const lc = (x) => (KEEP_CASE.test(x) ? x : x[0].toLowerCase() + x.slice(1));
   const AS_WORK = { Electrical: "electrical work", Construction: "construction work", Lineworking: "line work", Military: "the military", Teaching: "teaching", Writing: "writing for a living" };
   function askFor(cat, x) {
@@ -111,10 +115,13 @@
   // popular tiles stay deep pine; past the middle they turn to light sage pastels (no muddy greys in between)
   const liftOf = (i, n) => { const f = i / Math.max(1, n - 1); return Math.round(f <= 0.5 ? f * 30 : 78 + (f - 0.5) * 30); };
   const TINTS = ["#a4c795", "#e9b27f", "#8b9be0", "#f0cb7c", "#7fb27f"]; // the orb's sage, amande, periwinkle, honey, fern
-  const TOPICS = TAXONOMY.map(([name, hot, subs]) => {
+  const topicsOf = (tax) => tax.map(([name, hot, subs]) => {
     const kids = subs.map(([x, star]) => ({ name: x, hot: star, n: countOf(x, star), qs: [...(ASKED_IN[x] || []), ...askFor(name, x)], subs: anglesFor(name, x) })).sort((p, q) => q.n - p.n);
     return { name, hot, subs: kids, n: Math.min(99, Math.round(kids.reduce((m, k) => m + k.n, 0) * (hot ? 1.3 : 1) / 2.2)) };
   }).sort((p, q) => q.n - p.n);
+  // two sides to Explore: work, where it opens, and life; the topics shown are the side chosen
+  const SIDES = { work: topicsOf(TAXONOMY), life: topicsOf(window.LIFE_TAXONOMY || []) }, ALL_TOPICS = [...SIDES.work, ...SIDES.life];
+  let side = "work", TOPICS = SIDES.work;
   const qsOf = (t) => t.subs.flatMap((x) => x.qs);
   let open = -1, mid = -1, sub = -1; // the topic opened, the sub-topic opened inside it, and the angle chosen in that
 
@@ -141,6 +148,7 @@
   const birdVars = (c) => (c ? varsOf(kindOf(c)) : NO_BIRD);
   const BIRDS = [["#e9b27f", "#f6dcc0", "#b9783f"], ["#a4c795", "#dcebd4", "#5f8a52"], ["#8b9be0", "#d5dcf5", "#5361a8"], ["#f0cb7c", "#f8e6bd", "#b78d34"], ["#7fb27f", "#cfe3cf", "#4f7f52"]];
   const I = {
+    reply: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v7a4 4 0 0 0 4 4h9"/><path d="m15 11 4 4-4 4"/></svg>',
     keyboard: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 9.6h.01M10 9.6h.01M13.5 9.6h.01M17 9.6h.01M6.5 12.6h.01M17 12.6h.01M10 12.6h4M8 15.2h8"/></svg>',
     sparkles: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5l1.7 4.8 4.8 1.7-4.8 1.7L11 17.5l-1.7-4.8L4.500 11l4.800-1.700zM18.500 3v4M20.500 5h-4M18.500 17v4M20.500 19h-4"/></svg>',
     trash: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V4.6h5V7M6.4 7l.9 12.4h9.4L17.6 7M10.2 10.8v5.2M13.8 10.8v5.2"/></svg>',
@@ -198,7 +206,7 @@
       </div></div><span class="perch"><span class="flock" aria-hidden="true"></span><holo-mic-orb class="mic" size="104" source="mic" label-start="Speak" label-stop="Done"></holo-mic-orb><button type="button" class="kick bird" aria-haspopup="true" aria-expanded="false" hidden><span class="sr"></span>${BIRD}</button><button type="button" class="reply-to"></button><span class="mic-name">Record</span></span>
       <div class="q"><button type="button" class="asked"></button><button type="button" class="shuffle" aria-label="Shuffle">${I.shuffle}</button><button type="button" class="type-q" aria-label="Type">${I.keyboard}</button></div>
       <div class="air-acts"><button type="button" class="air-start"><i></i>Start</button><button type="button" class="air-x">Cancel</button></div></div>
-      <nav class="map" aria-label="Topics"><div class="map-head"><span class="map-here">Explore</span><button type="button" class="map-back" hidden>${I.back}<span></span></button><span class="map-sub"></span><button type="button" class="map-go" hidden>Search</button></div><div class="tiles"></div><button type="button" class="see-more map-more" hidden>More</button></nav>
+      <nav class="map" aria-label="Topics"><div class="map-head"><span class="map-here">Explore</span><div class="map-side" role="tablist" aria-label="Explore"><button type="button" role="tab" data-side="work" aria-selected="true">Work</button><button type="button" role="tab" data-side="life" aria-selected="false">Life</button></div><button type="button" class="map-back" hidden>${I.back}<span></span></button><span class="map-sub"></span><button type="button" class="map-go" hidden>Search</button></div><div class="tiles"></div><button type="button" class="see-more map-more" hidden>More</button></nav>
     </div>
     <textarea class="keys" aria-label="Ask" rows="1" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>
     <footer class="player" hidden>
@@ -270,9 +278,9 @@
     findTimers.forEach(clearTimeout);
     if ((phase === "results" || phase === "matching") && said.trim() && !aired) {
       if (phase === "matching") show();
-      turns.push({ said: said.trim(), results, found: foundEl.innerHTML, tags: tagsEl.innerHTML });
+      hidePop(true); turns.push(turnNow());
     } else turns = [];
-    paintThread();
+    paintThread(); toNow();
     said = interim = ""; keys.value = ""; tagsEl.innerHTML = ""; foundEl.innerHTML = ""; born = []; underBorn = new Map(); sizeFor = 0;
     if (more) said = keys.value = more.text;
     setRr(""); setPhase("listening"); paint(); keys.focus({ preventScroll: true });
@@ -316,7 +324,7 @@
   // one question at a time: from the chosen topic, or from everything people asked
   const pool = () => {
     if (airOpen) return AIR_ITEMS.map((x) => x.qs[0]);
-    if (open < 0) return ctxQs().length ? ctxQs() : [...new Set([...ASKED, ...Object.values(ASKED_IN).flat()])];
+    if (open < 0) return side === "life" ? window.LIFE_ASKED || qsOf(TOPICS[0]) : ctxQs().length ? ctxQs() : [...new Set([...ASKED, ...Object.values(ASKED_IN).flat()])];
     if (mid < 0) return qsOf(TOPICS[open]);
     const m = TOPICS[open].subs[mid];
     return sub < 0 ? [...new Set([...m.subs.flatMap((a) => a.qs), ...(ASKED_IN[m.name] || [])])] : m.subs[sub].qs;
@@ -346,9 +354,18 @@
     const step = Math.min(20, 1200 / Math.max(1, text.length));
     askedEl.setAttribute("aria-label", text);
     askedEl.innerHTML = [...text].map((c, i) => `<span class="ch" aria-hidden="true" style="--d:${Math.round(i * step)}ms">${esc(c)}</span>`).join("");
+    fitAsked();
+  }
+  // the bar keeps its size: a long question is set a little smaller until all of it fits, a third line as a last resort
+  function fitAsked() {
+    const s = askedEl.style; s.fontSize = s.lineHeight = s.webkitLineClamp = "";
+    const fits = () => askedEl.scrollHeight <= askedEl.clientHeight + 1, base = parseFloat(getComputedStyle(askedEl).fontSize);
+    for (const px of [base - 1, base - 2, base - 3]) { if (fits()) return; s.fontSize = `${px}px`; }
+    if (!fits()) { s.webkitLineClamp = "3"; s.lineHeight = "1.18"; }
   }
 
   // ---- finding: the counts climb while it looks, then the pieces arrive
+  let askAs = "", askMust = "", asked = "", focus = ""; // asked: what the shown results were searched as // a follow-up searched as more than it says ("Is anyone worried?" about what came before)
   let pathCtx = ""; // the topic and sub-topic an angle was opened from, so its matches take in the whole sub-topic
   // ---- finding: everyone who has said something drifts in a field; the people who speak to the question light up one
   // by one, then gather into a row. Three numbers climb as they're found: people, perspectives (the pieces), minutes
@@ -374,7 +391,7 @@
   let draft = null;
   function editAir() {
     aired = true; turns = []; paintThread(); setPhase("results"); setRr("edit"); micEl.setAttribute("label-start", "Add more");
-    const to = airMeta?.who || airMeta?.chat, topics = TOPICS.map((t) => t.name).sort();
+    const to = airMeta?.who || airMeta?.chat, topics = ALL_TOPICS.map((t) => t.name).sort();
     if (!topics.includes(draft.topic)) topics.push(draft.topic);
     foundEl.innerHTML = `<div class="ed">${to ? `<p class="ed-to">${$(".air-said").innerHTML}</p>` : `<label class="ed-topic"><select aria-label="Topic">${topics.map((t) => `<option${t === draft.topic ? " selected" : ""}>${esc(t)}</option>`).join("")}</select>${I.back}</label>
       <textarea class="ed-title" rows="1" aria-label="Title" maxlength="120">${esc(draft.title)}</textarea>`}
@@ -423,11 +440,11 @@
     const few = SMALL.matches ? 6 : 10, h = new Date().getHours(), hello = h < 5 || h >= 18 ? "evening" : h < 12 ? "morning" : "afternoon";
     const pills = (list) => { const l = rrAll || list.length <= few + 1 ? list : list.slice(0, few); return `<div class="rr-pills">${l.map((x) => `<button type="button" class="rr-pill" data-n="${esc(x.name)}">${esc(x.name)}</button>`).join("")}${l.length < list.length ? '<button type="button" class="rr-more">More</button>' : ""}</div>`; };
     // what they talk about already comes first
-    const mine = rrT ? [] : myTopics(myStories()).map((t) => TOPICS.find((x) => x.name === t.name)).filter(Boolean);
+    const mine = rrT ? [] : myTopics(myStories()).map((t) => ALL_TOPICS.find((x) => x.name === t.name)).filter(Boolean);
     $(".rr-box").innerHTML = (rrT ? `<button type="button" class="rr-back">${I.back}<span>${rrM ? esc(rrT.name) : "Topics"}</span></button>` : "")
       + (rrM ? `<div class="rr-q"><h2>${esc(rrQ)}</h2><button type="button" class="rr-shuf" aria-label="Another">${I.shuffle}</button></div>`
         : rrT ? `<h2>${esc(rrT.name)}</h2>${pills(rrT.subs)}`
-        : `<h2>Good ${hello}, ${ME}</h2><p>What do you want to talk about?</p>${pills([...mine, ...TOPICS.filter((t) => !mine.includes(t))])}`);
+        : `<h2>Good ${hello}, ${ME}</h2><p>What do you want to talk about?</p>${pills([...mine, ...ALL_TOPICS.filter((t) => !mine.includes(t))])}`);
     if (!STILL.matches) [...$(".rr-box").children].forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 460, delay: i * 70, easing: "cubic-bezier(.2,.7,.2,1)", fill: "backwards" }));
     if (focus) $(".rr-box .rr-shuf, .rr-box .rr-pill")?.focus({ preventScroll: true });
     flock(rrM ? 11 : rrT ? 8 : 5);
@@ -441,7 +458,7 @@
     if (on(".rr-shuf")) { const l = startsFor(rrT, rrM); rrQ = l[(l.indexOf(rrQ) + 1) % l.length]; return drawRec(true); }
     if (!b) return;
     rrAll = false;
-    if (!rrT) rrT = TOPICS.find((t) => t.name === b.dataset.n); else { rrM = rrT.subs.find((m) => m.name === b.dataset.n); rrQ = startsFor(rrT, rrM)[0]; }
+    if (!rrT) rrT = ALL_TOPICS.find((t) => t.name === b.dataset.n); else { rrM = rrT.subs.find((m) => m.name === b.dataset.n); rrQ = startsFor(rrT, rrM)[0]; }
     window.scrollTo(0, 0); drawRec(true);
   });
 
@@ -526,20 +543,31 @@
   }
   // ---- the conversation: each earlier question, with who answered it, above the one being asked now
   let turns = [];
+  const turnNow = () => ({ said: said.trim(), results, asked, focus, found: foundEl.innerHTML, tags: tagsEl.innerHTML });
+  // what an earlier search said, to read back: its summary as plain text
+  const sumText = (html) => { const d = document.createElement("div"); d.innerHTML = html; return d.querySelector(".brief-sum p")?.textContent.trim() || ""; };
+  // the one in front sits at the top, the thread above it a scroll up
+  const toNow = (smooth) => { const th = $(".thread"); if (!th || th.hidden) return window.scrollTo(0, 0);
+    requestAnimationFrame(() => window.scrollTo({ top: Math.max(0, th.getBoundingClientRect().bottom + window.scrollY - 72), behavior: smooth ? "smooth" : "auto" })); };
   function paintThread() {
     const el = $(".thread");
     el.hidden = !turns.length;
     el.innerHTML = turns.map((t, i) => {
       const ppl = []; t.results.forEach((v) => (v.people || [v.who]).forEach((p) => { if (!ppl.includes(p)) ppl.push(p); }));
-      return `<li class="turn" style="--i:${turns.length - 1 - i}"><p>${esc(t.said)}</p><button type="button" class="turn-a" data-turn="${i}"><span class="turn-faces">${ppl.slice(0, 5).map((p) => `<b>${faceOf(p)}</b>`).join("")}</span>${ppl.length} ${ppl.length === 1 ? "person" : "people"} · ${t.results.length} ${t.results.length === 1 ? "perspective" : "perspectives"}</button></li>`;
+      const sum = sumText(t.found);
+      return `<li class="turn" style="--i:${turns.length - 1 - i}"><p>${esc(t.said)}</p>${sum ? `<p class="turn-sum">${esc(sum)}</p>` : ""}<button type="button" class="turn-a" data-turn="${i}"><span class="turn-faces">${ppl.slice(0, 5).map((p) => `<b>${faceOf(p)}</b>`).join("")}</span>${ppl.length} ${ppl.length === 1 ? "person" : "people"} · ${t.results.length} ${t.results.length === 1 ? "perspective" : "perspectives"}</button></li>`;
     }).join("");
   }
-  // back to an earlier answer: everything after it is let go
+  // back to an earlier search: nothing is let go; the one in front joins the thread, and the earlier one comes forward
   function back(i = turns.length - 1) {
-    const t = turns[i]; turns = turns.slice(0, i);
+    const t = turns[i]; hidePop(true);
+    const cur = phase === "results" && said.trim() ? turnNow() : null;
+    turns = turns.filter((_, k) => k !== i); if (cur) turns.push(cur);
     clearTimeout(quiet); clearTimeout(saying); if (rec) { try { rec.abort(); } catch {} rec = null; }
-    said = t.said; interim = ""; keys.value = ""; results = t.results; born = []; underBorn = new Map();
-    setPhase("results"); paint(); tagsEl.innerHTML = t.tags; foundEl.innerHTML = t.found; paintThread(); window.scrollTo(0, 0);
+    said = t.said; interim = ""; keys.value = ""; results = t.results; asked = t.asked || t.said; focus = t.focus || ""; born = []; underBorn = new Map();
+    setPhase("results"); paint(); tagsEl.innerHTML = t.tags; foundEl.innerHTML = t.found; paintThread();
+    picks = new Map(); const bs = $(".brief-sum", foundEl); if (bs) bs.outerHTML = sumOf(); $$(".row", foundEl).forEach((r) => { r.hidden = false; });
+    toNow();
   }
   document.addEventListener("click", (e) => { const b = e.target.closest(".turn-a"); if (b) { stopPlaying(); back(Number(b.dataset.turn)); } });
   // finding, quietly: a thin line fills as it goes, and each person shows up in a row as their piece is found. The pace
@@ -548,7 +576,7 @@
     setPhase("matching"); paint(); paintCrumbs();
     // a follow-up is heard against the conversation so far (not the context), and among equally good matches what
     // hasn't been heard yet comes first
-    results = match(said, turns.length ? turns.map((t) => t.said).join(" ") : pathCtx || ctxText(ctxNow())); pathCtx = "";
+    asked = [askAs || said, askMust].filter(Boolean).join(" "); focus = askMust; results = match(asked, turns.length ? turns.map((t) => t.said).join(" ") : pathCtx || ctxText(ctxNow()), askMust); pathCtx = ""; askAs = askMust = "";
     if (turns.length) { const heard = new Set(turns.flatMap((t) => t.results.map((v) => v.id || v.title))); results = results.map((v, i) => [v, i + (heard.has(v.id || v.title) ? 2.5 : 0)]).sort((a, b) => a[1] - b[1]).map(([v]) => v); }
     findTimers.forEach(clearTimeout); findTimers = [];
     const later = (ms, fn) => findTimers.push(setTimeout(fn, ms));
@@ -561,7 +589,7 @@
     const set = (k, n) => { const b = $(`[data-n="${k}"]`, foundEl); b.textContent = n; const w = b.nextElementSibling; w.textContent = n === 1 ? w.dataset.one : w.dataset.many; };
     let t = still ? 0 : 160 + Math.random() * 260, secs = 0;
     const ppl = new Set(), n = results.length;
-    bar.style.width = "8%";
+    bar.style.width = "8%"; if (!n) set("mins", 0);
     results.forEach((v, i) => {
       later(t, () => {
         secs += v.secs; (v.people || [v.who]).forEach((p) => { ppl.add(p); const k = shown.indexOf(p); if (k >= 0) who[k].classList.add("on"); });
@@ -576,6 +604,8 @@
   function show() {
     setPhase("results"); paintCrumbs();
     $(".seek2", foundEl)?.remove(); $$(".who", foundEl).forEach((el) => el.classList.add("on"));
+    if (!results.length) { $(".count", foundEl)?.remove(); $(".gather", foundEl)?.remove(); return foundEl.insertAdjacentHTML("beforeend", '<p class="none">Nothing on this yet.</p>'); }
+    picks = new Map(); foundEl.insertAdjacentHTML("beforeend", briefOf()); if (turns.length) toNow(true);
     foundEl.insertAdjacentHTML("beforeend", `<ol class="list">${results.map((v, i) => `<li class="row" data-i="${i}" style="--i:${i}">
         <button type="button" class="play" data-play="${i}" aria-label="Play ${esc(v.title)}">${I.play}</button>
         <div class="rb" data-play="${i}"><b>${esc(v.title)}</b>${v.gist ? `<p>${esc(v.gist)}</p>` : ""}<span>${esc(v.who)}${v.role ? ` · ${esc(v.role)}` : ""}</span></div>
@@ -583,6 +613,82 @@
         <div class="rtext" hidden>${v.segs.map((s, k) => `<span data-s="${k}">${s.who ? `<em>${esc(s.who)}</em>` : ""}${esc(s.text)} </span>`).join("")}</div></li>`).join("")}</ol>`);
   }
 
+  // ---- what they said, in short: who answered and how they feel, a few of their own lines (brief.js); then ways to
+  // narrow who you hear from (where they work, how far along, how they feel), and questions to go on with
+  // the summary of everyone first; its last line names where they come from, and each of those is a word to tap to hear
+  // only from there (any number of them), which re-tells the summary and trims the list
+  let picks = new Map();
+  const shownNow = () => results.filter((v) => window.BRIEF.fits(v, picks));
+  const lowerFirst = (t) => (/^([A-Z0-9]{2,}|PhD|B2B)/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
+  const andList = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0] || "");
+  function footOf(k) {
+    const g = window.BRIEF.backgrounds(results)[0], n = results.length;
+    const count = k === n ? `${n} perspective${n === 1 ? "" : "s"}` : `${k} of ${n} perspectives`;
+    if (!g) return `— ${count}`;
+    const on = picks.get(g.key) || new Set();
+    const word = (x) => `<button type="button" class="pov" data-k="${g.key}" data-v="${esc(x.val)}" aria-pressed="${on.has(x.val)}">${esc(lowerFirst(x.val))}</button>`;
+    return `— ${count} in ${andList(g.items.map(word))}`;
+  }
+  const sumOf = () => { const list = shownNow(); return window.BRIEF.summary(asked || said, list, window.SEARCH.tokens, (t) => window.SEARCH.partsOf(t, spansIn), (v) => results.indexOf(v), focus, footOf(list.length)); };
+  const FOLLOW = { ai: ["How is AI changing it?", "AI"], recruiting: ["How does it change hiring?", "hiring"],
+    future: ["Is anyone worried?", "worried"], day: ["What's a normal day like?", "day to day"], mentors: ["Who helped them?", "mentor"], startup: ["What about at startups?", "startup"],
+    intern: ["What about interns?", "internship"], layoff: ["What about after a layoff?", "laid off"], family: ["What did their families think?", "family"],
+    switch: ["Did anyone change direction?", "career change"], better: ["How did they get better?", "getting better"], product: ["What about PMs?", "product manager"],
+    swe: ["What about engineers?", "software engineer"], phd: ["What about grad school?", "grad school"], hobby: ["What about outside work?", "hobby"] };
+  function followsOf() {
+    const q0 = asked || said, already = conceptsIn(q0), have = new Set(results), out = [];
+    const words = new Set(window.SEARCH.partsOf(q0, spansIn).flatMap((p) => p.terms)), repeats = (t) => window.SEARCH.tokens(t).some((w) => words.has(w)); // nothing that repeats the question
+    // offered only when it changes what you'd hear: someone new, or someone else first
+    const tryOne = (q, as, must) => { if (out.length >= 2 || out.some((x) => x.q === q)) return; const r = match(as, q0, must); if (r.length && (r.some((v) => !have.has(v)) || r.length < results.length)) out.push({ q, as, must }); };
+    // narrower: what else these answers are about, asked about this
+    const near = new Map(); results.forEach((v) => (v.on || []).forEach((k) => { if (!already.includes(k) && FOLLOW[k] && !repeats(FOLLOW[k][1])) near.set(k, (near.get(k) || 0) + 1); }));
+    [...near].sort((a, b) => b[1] - a[1]).forEach(([k]) => tryOne(FOLLOW[k][0], q0, FOLLOW[k][1]));
+    // beside it: what they're tagged with that wasn't asked
+    const tags = new Map();
+    results.forEach((v) => (v.tags || []).forEach((t) => { if ((t.split(" ").length > 1 || t.length > 5) && !repeats(t)) tags.set(t, (tags.get(t) || 0) + 1); }));
+    [...tags].sort((a, b) => b[1] - a[1]).forEach(([t]) => tryOne(`What about ${t.toLowerCase()}?`, t));
+    return out;
+  }
+  function briefOf() {
+    const fs = followsOf();
+    // read down: the summary (narrowed from its own last line), then where to go next, then everything
+    return `<section class="brief" aria-label="In short">${sumOf()}</section>
+      ${fs.length ? `<div class="go-on">${fs.map((f) => `<button type="button" class="fu" data-as="${esc(f.as)}" data-must="${esc(f.must || "")}">${I.reply}<span>${esc(f.q)}</span></button>`).join("")}</div>` : ""}`;
+  }
+  let popFor = null, popT = 0;
+  function hidePop(now) {
+    const go = () => { $(".src-pop", foundEl)?.remove(); popFor?.classList.remove("on"); popFor = null; };
+    clearTimeout(popT); if (now) go(); else popT = setTimeout(go, 220);
+  }
+  function srcPop(el) {
+    clearTimeout(popT); if (popFor === el) return; hidePop(true);
+    const box = el.closest(".brief"); if (!box) return;
+    popFor = el; el.classList.add("on");
+    const pop = document.createElement("div"); pop.className = "src-pop"; pop.setAttribute("role", "group"); pop.setAttribute("aria-label", "Sources");
+    pop.innerHTML = el.dataset.src.split(",").map(Number).filter((i) => results[i]).map((i) => { const v = results[i];
+      return `<button type="button" class="sp" data-play="${i}">${I.play}<span><b>${esc(v.title)}</b><small>${esc(v.who)}${v.role ? ` · ${esc(v.role)}` : ""}</small></span></button>`; }).join("");
+    box.appendChild(pop);
+    const rs = el.getClientRects(), last = rs[rs.length - 1], b = box.getBoundingClientRect();
+    pop.style.top = `${last.bottom - b.top + 8}px`; pop.style.left = `${Math.max(12, Math.min(last.left - b.left, b.width - pop.offsetWidth - 12))}px`;
+  }
+  foundEl.addEventListener("mouseover", (e) => { const s = e.target.closest(".src"); if (s) return srcPop(s); if (e.target.closest(".src-pop")) clearTimeout(popT); });
+  foundEl.addEventListener("mouseout", (e) => { if (!popFor) return; const to = e.relatedTarget; if (!to || !(to.closest?.(".src") === popFor || to.closest?.(".src-pop"))) hidePop(); });
+  foundEl.addEventListener("focusin", (e) => { const s = e.target.closest(".src"); if (s) srcPop(s); });
+  foundEl.addEventListener("keydown", (e) => { if (e.key === "Escape" && popFor) { const s = popFor; hidePop(true); s.focus(); } else if ((e.key === "Enter" || e.key === " ") && e.target.closest(".src")) { e.preventDefault(); $(".src-pop .sp", foundEl)?.focus(); } });
+  document.addEventListener("click", (e) => { if (popFor && !e.target.closest(".src, .src-pop")) hidePop(true); });
+  foundEl.addEventListener("click", (e) => {
+    const s = e.target.closest(".src"); if (s) { if (popFor === s && e.pointerType !== "mouse") hidePop(true); else srcPop(s); return; }
+    const pov = e.target.closest(".pov");
+    if (pov) {
+      hidePop(true); const { k, v } = pov.dataset, vals = picks.get(k) || new Set();
+      if (vals.has(v)) vals.delete(v); else vals.add(v); picks.set(k, vals);
+      $(".brief-sum", foundEl).outerHTML = sumOf();
+      $$(".row", foundEl).forEach((r) => { r.hidden = !window.BRIEF.fits(results[+r.dataset.i], picks); });
+      $(`.pov[data-v="${CSS.escape(v)}"]`, foundEl)?.focus();
+      return;
+    }
+    const fu = e.target.closest(".fu"); if (fu) { stopPlaying(); askAs = fu.dataset.as; askMust = fu.dataset.must; sayFor($("span", fu).textContent); }
+  });
   // ---- listening: one piece at a time, a sentence (or a turn) at a time, then on to the next piece
   const synth = window.speechSynthesis;
   let voices = [], now = -1, seg = 0, paused = false, tts = !!synth, cur = null, segTimer = 0, segStart = 0, segLen = 0, barTimer = 0;
@@ -650,18 +756,24 @@
   // inside the button (so it still moves with the voice). Before recording, the mic is a play mark. --warm (0 to 1) is set by the page's CSS; holo-mic-orb.js stays as it came
   {
     const root = micEl.shadowRoot;
-    root.querySelector(".base").insertAdjacentHTML("afterend", '<span class="lit"></span>');
+    root.querySelector(".base").insertAdjacentHTML("afterend", '<span class="life"></span><span class="lit"></span>');
     root.querySelector(".halo").insertAdjacentHTML("beforeend", "<i></i>");
     root.querySelector(".icon").insertAdjacentHTML("beforeend", '<svg class="go" width="44" height="44" viewBox="0 0 24 24"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.68.93l10.2-6.4a1.1 1.1 0 0 0 0-1.86L9.68 4.67A1.1 1.1 0 0 0 8 5.6Z" fill="currentColor"/></svg>');
     root.append(Object.assign(document.createElement("style"), { textContent: `
       .lit{position:absolute;inset:0;border-radius:50%;opacity:min(1,var(--warm,0) * 1.5);background:var(--haze)}
       .base{opacity:min(1,(1 - var(--warm,0)) * 20)}
+      /* Life: milk into coffee. The pearl clouds the whole orb a little at a time, and two long, very soft drifts carry it
+         further, unevenly, as the layer turns a little; under them the pine gives way too, so no dark edge is left */
+      .life{position:absolute;inset:-1px;border-radius:50%;opacity:min(1,var(--life,0) * 5);transform:rotate(calc((1 - var(--life,0)) * -50deg));
+        background:radial-gradient(circle at 34% 24%,rgb(255 250 240 / .9) 0%,rgb(255 250 240 / 0) 42%),linear-gradient(calc(110deg + var(--life,0) * 160deg),#efc79c 0%,#f3d9a0 48%,#bfd7ae 100%);
+        -webkit-mask-image:linear-gradient(rgb(0 0 0 / calc(min(1,var(--life,0) * 2.6) * .6)),rgb(0 0 0 / calc(min(1,var(--life,0) * 2.6) * .6))),radial-gradient(ellipse 130% 75% at 18% 82%,#000 calc(var(--life,0) * 210% - 110%),transparent calc(var(--life,0) * 210% - 20%)),radial-gradient(ellipse 85% 140% at 88% 26%,#000 calc(var(--life,0) * 220% - 135%),transparent calc(var(--life,0) * 220% - 40%));mask-image:linear-gradient(rgb(0 0 0 / calc(min(1,var(--life,0) * 2.6) * .6)),rgb(0 0 0 / calc(min(1,var(--life,0) * 2.6) * .6))),radial-gradient(ellipse 130% 75% at 18% 82%,#000 calc(var(--life,0) * 210% - 110%),transparent calc(var(--life,0) * 210% - 20%)),radial-gradient(ellipse 85% 140% at 88% 26%,#000 calc(var(--life,0) * 220% - 135%),transparent calc(var(--life,0) * 220% - 40%))}
+      .base{opacity:min(1,(1 - var(--warm,0)) * 20,(1 - var(--life,0)) * 2.5)}
       button{overflow:visible}
       .halo i{position:absolute;inset:0;border-radius:50%;visibility:visible;background:#e2705f;opacity:var(--warm,0)}
       .halo{visibility:var(--halo,visible)}
-      button{background:color-mix(in srgb,transparent calc(max(0,var(--warm,0) - .95) * 2000%),color-mix(in srgb,#e2705f calc(var(--warm,0) * 100%),#e6ece2));box-shadow:0 8px 24px color-mix(in srgb,rgba(226,112,95,.22) calc(var(--warm,0) * 100%),rgba(30,53,39,.22))}
-      :host([theme="dark"]) button{background:color-mix(in srgb,transparent calc(max(0,var(--warm,0) - .95) * 2000%),color-mix(in srgb,#e2705f calc(var(--warm,0) * 100%),#1a2d22));box-shadow:0 8px 28px color-mix(in srgb,rgba(226,112,95,.22) calc(var(--warm,0) * 100%),rgba(0,0,0,.5))}
-      .icon{color:color-mix(in srgb,#fff calc(var(--warm,0) * 100%),currentColor);filter:var(--icon-fx,drop-shadow(0 0 4px rgba(255,255,255,.85)))}
+      button{background:color-mix(in srgb,transparent calc(max(0,var(--warm,0) - .95) * 2000%),color-mix(in srgb,#e2705f calc(var(--warm,0) * 100%),color-mix(in srgb,#efd9b4 calc(var(--life,0) * 100%),#e6ece2)));box-shadow:0 8px 24px color-mix(in srgb,rgba(226,112,95,.22) calc(var(--warm,0) * 100%),color-mix(in srgb,rgba(150,110,60,.2) calc(var(--life,0) * 100%),rgba(30,53,39,.22)))}
+      :host([theme="dark"]) button{background:color-mix(in srgb,transparent calc(max(0,var(--warm,0) - .95) * 2000%),color-mix(in srgb,#e2705f calc(var(--warm,0) * 100%),color-mix(in srgb,#efd9b4 calc(var(--life,0) * 100%),#1a2d22)));box-shadow:0 8px 28px color-mix(in srgb,rgba(226,112,95,.22) calc(var(--warm,0) * 100%),color-mix(in srgb,rgba(150,110,60,.2) calc(var(--life,0) * 100%),rgba(0,0,0,.5)))}
+      .icon{color:color-mix(in srgb,#fff calc(var(--warm,0) * 100%),color-mix(in srgb,#3a3656 calc(var(--life,0) * 100%),currentColor));filter:var(--icon-fx,drop-shadow(0 0 4px rgba(255,255,255,.85)))}
       :host([theme="dark"]) .icon{filter:var(--icon-fx,drop-shadow(0 1px 3px rgba(0,0,0,.55)))}
       .icon .stop{transform:scale(calc(1 + var(--warm,0) * 1.4))}
       svg.go{display:none}
@@ -736,9 +848,8 @@
     document.body.classList.add("air", "air-ready");
     enterHub();
   }
-  // ---- on air opens on an inbox. At the top are the conversations trending most, as cards like Explore's, the bigger the
-  // more people are in it; one opens to be listened to, and added to. Under them, the messages people left for you, each
-  // opening where it is
+  // ---- on air opens on an inbox: the messages people left for you, each opening where it is. The same question asked by
+  // many is one row, answered once; each says which story it follows, when it follows one
   let pick = null, offerView = "hub", talkAt = -1, talkFrom = "hub", hubY = 0, mapY = 0, sideX = 0;
   const FREE = { q: "", free: true };
   // every message stays: new until it's opened or played, then read, and replied to once something is sent back
@@ -749,8 +860,27 @@
     const seen = new Set(stored(READ)), sent = stored(AIRED);
     const all = window.ONAIR.asked.map((m) => { const mine = sent.find((x) => x.who === m.who && x.prompt === m.subject);
       const reply = mine ? { ago: agoOf(mine.at), text: mine.text } : m.reply || null;
-      return { ...m, q: m.subject, reply, read: !!(m.read || reply || seen.has(m.subject)) }; });
+      const also = window.ONAIR.also?.[m.subject], on = storyOf(window.ONAIR.about?.[m.subject]);
+      return { ...m, q: m.subject, reply, also, on, gist: window.ONAIR.gist?.[m.subject], n: 1 + (also ? also.people.length + also.more : 0), read: !!(m.read || reply || seen.has(m.subject)) }; });
     return all;
+  }
+  // a story's title, from the written ones or the recorded ones
+  const storyOf = (id) => { if (!id) return null; const x = window.SEED?.stories?.find((v) => v.id === id) || window.ONAIR.mine.find((v) => v.id === id); return x ? { id, title: x.title } : null; };
+  // the people asking, as a row of faces: the first, a couple of the others, and how many more
+  const facesOf = (m) => { const all = [m.who, ...(m.also?.people || []).map((p) => p.who)].slice(0, 3), rest = m.n - all.length;
+    return `<span class="vc-faces" aria-hidden="true">${all.map((w) => `<b class="who-face">${picOf(w)}</b>`).join("")}${rest > 0 ? `<b class="who-face vc-rest">+${rest}</b>` : ""}</span>`; };
+  const namesOf = (m) => m.n > 1 ? `<b>${esc(m.who)}</b> and ${m.n - 1} others` : `<b>${esc(m.who)}</b><small class="vc-from">${esc(m.from)}</small>`;
+  // the others asking it, as short memos under the first
+  const alsoOf = (m) => !m.also ? "" : `<div class="vc-also"><h4>Also asking<span>${m.n - 1}</span></h4><ul>${m.also.people.map((p) => `<li><b class="who-face">${picOf(p.who)}</b><div><header><span>${esc(p.who)}</span><small>${esc(p.from)}</small><i>${esc(whenOf(p.ago))}</i></header><p>${esc(p.said)}</p></div><button type="button" class="also-play" data-who="${esc(p.who)}" aria-label="Play">${I.play}</button></li>`).join("")}</ul>${m.also.more ? `<p class="vc-more"><span aria-hidden="true">${"<i></i>".repeat(Math.min(4, m.also.more))}</span>and ${m.also.more} more</p>` : ""}</div>`;
+  let alsoB = null;
+  function stopAlso() { const b = alsoB; if (!b) return; alsoB = null; b.innerHTML = I.play; b.setAttribute("aria-label", "Play"); b.closest("li")?.classList.remove("playing"); synth?.cancel(); }
+  function playAlso(b) {
+    const was = alsoB === b; stopAlso(); if (was) return; if (vm) pauseMail();
+    alsoB = b; b.innerHTML = I.pause; b.setAttribute("aria-label", "Pause"); b.closest("li").classList.add("playing");
+    const text = $("p", b.closest("li")).textContent, end = () => { if (alsoB === b) stopAlso(); };
+    if (!synth || !tts) return void setTimeout(end, estimate(text));
+    const u = new SpeechSynthesisUtterance(text), v = voiceFor(b.dataset.who); if (v) u.voice = v; u.onend = u.onerror = end;
+    synth.cancel(); synth.speak(u);
   }
   function markRead(i) {
     const m = mails[i]; if (!m || m.read) return;
@@ -770,17 +900,31 @@
   function paintHub() {
     mailAt = -1; setView("hub", "Talk"); setPick(FREE); myTurn(); clearSay();
     $(".hub").classList.remove("opened");
-    const msg = (i) => { const m = mails[i]; return `<article class="vc${m.read ? "" : " new"}" data-i="${i}">${memoOf(m, 34)}
-        <header><b class="who-face">${picOf(m.who)}</b><span>${esc(m.who)}${m.reply ? "<small>Replied</small>" : ""}<small>${esc(m.from)}</small></span><i class="st">${esc(whenOf(m.ago))}</i></header>
-        <button type="button" class="vc-open" aria-expanded="false">${esc(m.ask)}</button>
-        ${wordsOfMail(m)}${m.reply ? `<div class="vm-reply"><header><span>You</span><i>${esc(whenOf(m.reply.ago))}</i></header><p>${esc(m.reply.text)}</p></div>` : ""}</article>`; };
+    const msg = (i) => { const m = mails[i]; return `<article class="vc${m.read ? "" : " new"}${m.n >= 20 ? " big" : m.n >= 4 ? " mid" : ""}" data-i="${i}">${memoOf(m, 34)}
+        <button type="button" class="vc-back" aria-label="Back">${I.back}</button>
+        <button type="button" class="vc-open" aria-expanded="false"><span>${esc(m.ask)}</span>${m.gist ? `<span class="vc-gist"><b>${esc(m.gist.idea)}</b>${m.gist.points.map((p) => `<i>${esc(p)}</i>`).join("")}</span>` : ""}${m.on ? `<small class="vc-src">${I.reply}${esc(m.on.title)}</small>` : ""}</button>
+        <header>${facesOf(m)}<span class="vc-names">${namesOf(m)}${m.reply ? '<small class="vc-done">Replied</small>' : ""}</span><i class="st">${esc(whenOf(m.ago))}</i></header>
+        ${wordsOfMail(m)}${alsoOf(m)}${m.reply ? `<div class="vm-reply"><header><span>You</span>${m.n > 1 ? `<small>To ${m.n}</small>` : ""}<i>${esc(whenOf(m.reply.ago))}</i></header><p>${esc(m.reply.text)}</p></div>` : ""}</article>`; };
     const all = mails.map((_, i) => i); if (oldest) all.reverse();
-    const part = (name, list, n) => `<section class="sec"${list.length ? "" : " hidden"}><div class="sec-top"><h3>${name}</h3>${n}<button type="button" class="sort" aria-label="Sort by time, ${oldest ? "oldest" : "newest"} first">${oldest ? "Oldest" : "Newest"}${I.back}</button></div><div class="rows">${list.map(msg).join("")}</div></section>`;
+    const most = (list) => [...list].sort((a, b) => mails[b].n - mails[a].n || all.indexOf(a) - all.indexOf(b)); // unread: most asked first
+    const part = (name, list, n) => `<section class="sec"${list.length ? "" : " hidden"}><div class="sec-top"><h3>${name}</h3>${n}<button type="button" class="sort" aria-label="Sort by time, ${oldest ? "oldest" : "newest"} first">${oldest ? "Oldest" : "Newest"}${I.back}</button><span class="deck-nav"><button type="button" class="deck-prev" aria-label="Previous">${I.back}</button><button type="button" class="deck-next" aria-label="Next">${I.back}</button></span></div><div class="rows">${list.map(msg).join("")}</div></section>`;
     $(".hub").innerHTML = `<h2 class="sr">Messages</h2>
-      <div class="inbox${oldest ? " oldest" : ""}${allRead ? " all" : ""}"><div class="sec-top"><button type="button" class="to-map">Trending${I.back}</button><div class="talk-nav"><button type="button" class="side-prev" aria-label="Previous">${I.back}</button><button type="button" class="side-next talk-next" aria-label="Next">${I.back}</button></div></div>${cardsOf([TREND().length])}${part("Unread", all.filter((i) => !mails[i].read), '<span class="new-n" hidden></span>')}${part("Read", all.filter((i) => mails[i].read), "")}${all.filter((i) => mails[i].read).length > 3 ? '<button type="button" class="see-more read-more">More</button>' : ""}</div>`;
+      <div class="inbox all${oldest ? " oldest" : ""}"><div class="board deck">${part("Unread", all.filter((i) => !mails[i].read), '<span class="new-n" hidden></span>')}${part("Read", all.filter((i) => mails[i].read), "")}</div></div>`;
+    $$(".deck .rows").forEach((r) => { r.addEventListener("scroll", () => edgesOf(r), { passive: true }); edgesOf(r); });
     $(".read-more")?.addEventListener("click", (e) => { e.stopPropagation(); allRead = true; $(".inbox").classList.add("all"); $(".vc:nth-child(4) .vc-open", $$(".sec .rows")[1])?.focus({ preventScroll: true }); });
     paintNew(); fitList(); $(".inbox").scrollTop = hubY;
-    const row = $(".side .talk-row"); row.scrollLeft = sideX; row.addEventListener("scroll", paintSide, { passive: true }); paintSide();
+  }
+  // a deck fades on the side there's more to, and its arrows stop at its ends
+  function edgesOf(r) {
+    const x = r.scrollLeft, start = x < 4, end = x > r.scrollWidth - r.clientWidth - 4, top = $(".sec-top", r.parentNode);
+    r.classList.toggle("more-l", !start); r.classList.toggle("more-r", !end);
+    $(".deck-prev", top).disabled = start; $(".deck-next", top).disabled = end; $(".deck-nav", top).hidden = start && end;
+  }
+  // a card back in its deck, in view
+  function intoDeck(c) {
+    const r = c?.parentNode; if (!r?.classList.contains("rows")) return;
+    const x = c.offsetLeft - r.offsetLeft - 2; if (x < r.scrollLeft || x + c.offsetWidth > r.scrollLeft + r.clientWidth) r.scrollLeft = x;
+    $$(".deck .rows").forEach(edgesOf);
   }
   // what's on the page scrolls, down to just above the mic (and what's written over it)
   function fitList() { const el = $(".inbox"); if (!el) return; $(".hub").getAnimations?.().forEach((x) => x.cancel()); el.style.maxHeight = `${micTop() - 52 - el.getBoundingClientRect().top}px`; }
@@ -860,7 +1004,11 @@
     const step = e.target.closest(".talk-prev,.talk-next"); if (step) return openTalk(talkAt + (step.matches(".talk-prev") ? -1 : 1));
     if (e.target.closest(".talk-play")) return talk ? pauseTalk() : playTalk(talkK);
     const turn = e.target.closest(".say-t[data-k]"); if (turn && $(".turns.follow")) return playTalk(+turn.dataset.k); // while listening, any turn is a place to go to
+    if (e.target.closest(".vc-back")) return closeCard();
+    const dn = e.target.closest(".deck-prev,.deck-next"); if (dn) { const r = $(".rows", dn.closest(".sec")); r.scrollBy({ left: (r.clientWidth - 40) * (dn.matches(".deck-prev") ? -1 : 1), behavior: STILL.matches ? "auto" : "smooth" }); return; }
     if (e.target.closest(".sort")) { stopMail(); oldest = !oldest; hubY = 0; paintHub(); return $(".sec:not([hidden]) .sort").focus({ preventScroll: true }); }
+    const ap = e.target.closest(".also-play"); if (ap) return playAlso(ap);
+    if (e.target.closest(".vc-also")) return; // reading the others doesn't fold it away
     const c = e.target.closest(".vc"), i = c && +c.dataset.i; if (!c || onMemo(e, i)) return;
     if (mailAt !== i) openCard(i); else if (e.target.closest(".vc-open,.vc>header") || e.target === c) closeCard(); // its top folds it away again
   });
@@ -885,7 +1033,7 @@
     // one that's just been read fades from where it was, and opens up a place among the read
     if (moved) {
       const { card, ghost, from, before, h } = moved, ease = { duration: GROW, easing: "cubic-bezier(.33,1,.68,1)" };
-      const gone = { height: "0px", marginTop: "0px", paddingTop: "0px", paddingBottom: "0px", borderWidth: "0px", opacity: 0 };
+      const gone = { height: "0px", marginTop: "0px", paddingTop: "0px", paddingBottom: "0px", borderWidth: "0px", opacity: 0, ...($(".deck") ? { width: "0px", minWidth: "0px", paddingLeft: "0px", paddingRight: "0px", marginRight: "-14px" } : {}) };
       from.insertBefore(ghost, before && before.parentNode === from ? before : null); from.parentNode.hidden = false;
       ghost.animate([{ height: `${h}px`, opacity: 1 }, gone], { ...ease, fill: "forwards" }).onfinish = () => { ghost.remove(); from.parentNode.hidden = !$(".vc", from); };
       card.animate([gone, { height: `${card.offsetHeight}px`, opacity: 1 }], ease);
@@ -898,7 +1046,7 @@
   let moving = 0, moved = null;
   function openCard(i, now) {
     if (mailAt === i || !mails[i]) return;
-    stopMail();
+    stopMail(); stopAlso();
     regrow(() => { fold(mailAt); mailAt = i; $(".hub").classList.add("opened"); cardOf(i).classList.add("open"); $(".vc-open", cardOf(i)).setAttribute("aria-expanded", "true"); fitCard(); }, now);
     setPick(mails[i]); micEl.setAttribute("label-start", "Answer"); markRead(i); myTurn();
   }
@@ -916,8 +1064,8 @@
   }
   function closeCard() {
     if (mailAt < 0) return;
-    stopMail(); const i = mailAt;
-    regrow(() => { fold(i); $(".hub").classList.remove("opened"); mailAt = -1; });
+    stopMail(); stopAlso(); const i = mailAt;
+    regrow(() => { fold(i); $(".hub").classList.remove("opened"); mailAt = -1; intoDeck(cardOf(i)); });
     setPick(FREE); micEl.setAttribute("label-start", "Talk"); myTurn();
     $(".vc-open", cardOf(i)).focus({ preventScroll: true });
   }
@@ -925,12 +1073,13 @@
   function fitCard() {
     const c = cardOf(mailAt); if (!c) return;
     const p = $(".vm-text", c); p.style.maxHeight = "none";
-    p.style.maxHeight = `${Math.max(58, $(".inbox").clientHeight - 30 - (c.offsetHeight - p.offsetHeight))}px`; p.classList.toggle("long", p.scrollHeight > p.clientHeight + 2);
+    const also = $(".vc-also", c), under = also ? also.offsetHeight + 20 : 0; // the others asking it go below, and scroll into view
+    p.style.maxHeight = `${Math.max(58, $(".inbox").clientHeight - 30 - (c.offsetHeight - p.offsetHeight - under))}px`; p.classList.toggle("long", p.scrollHeight > p.clientHeight + 2);
   }
   // once it's been heard (or isn't playing), whose turn it is
   function myTurn() {
     const on = airReady && !vm && (offerView === "talk" ? !talk : mailAt >= 0), b = $(".reply-to");
-    if (on) b.textContent = offerView === "talk" ? "Add your perspective" : `Answer ${mails[mailAt].who}`;
+    if (on) b.textContent = offerView === "talk" ? "Add your perspective" : mails[mailAt].n > 1 ? `Answer all ${mails[mailAt].n}` : `Answer ${mails[mailAt].who}`;
     document.body.classList.toggle("my-turn", on);
   }
   $(".reply-to").addEventListener("click", (e) => { e.stopPropagation(); beginAir(); });
@@ -947,9 +1096,9 @@
     return true;
   }
   document.addEventListener("keydown", (e) => { if (airReady && offerView === "talk" && /^Arrow(Left|Right)$/.test(e.key)) { const i = talkAt + (e.key === "ArrowLeft" ? -1 : 1); if (TREND()[i]) openTalk(i); } });
-  document.addEventListener("keydown", (e) => { if (airReady && offerView === "hub" && mailAt >= 0 && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); const all = $$(".vc[data-i]"), x = all[all.indexOf(cardOf(mailAt)) + (e.key === "ArrowUp" ? -1 : 1)]; if (x) openCard(+x.dataset.i); } });
+  document.addEventListener("keydown", (e) => { if (airReady && offerView === "hub" && mailAt >= 0 && /^Arrow(Up|Down|Left|Right)$/.test(e.key)) { e.preventDefault(); const all = $$(".vc[data-i]"), x = all[all.indexOf(cardOf(mailAt)) + (/Up|Left/.test(e.key) ? -1 : 1)]; if (x) openCard(+x.dataset.i); } });
   function playMail(i, k) {
-    if (vm) { clearTimeout(vm.t); clearInterval(vm.tick); synth?.cancel(); }
+    stopAlso(); if (vm) { clearTimeout(vm.t); clearInterval(vm.tick); synth?.cancel(); }
     const c = cardOf(i), says = saysOf(mails[i]), total = lengthOf(mails[i]), me = vm = { i, k };
     if (k >= says.length) return stopMail();
     const before = says.slice(0, k).reduce((t, x) => t + estimate(x), 0), len = estimate(says[k]);
@@ -994,14 +1143,14 @@
   window.addEventListener("resize", () => { if (!airReady) return; if (offerView === "map" && $$(".talk-row").length !== (SMALL.matches ? 6 : 4)) paintMap(); fitList(); fitCard(); paintSide(); });
   function unreadyAir() {
     if (!airReady) return;
-    stopMail(); mailAt = -1; airReady = false; myTurn(); document.body.classList.remove("air", "air-ready"); micEl.setAttribute("label-start", "Speak"); sayEl.removeAttribute("aria-label");
+    stopMail(); stopAlso(); mailAt = -1; airReady = false; myTurn(); document.body.classList.remove("air", "air-ready"); micEl.setAttribute("label-start", "Speak"); sayEl.removeAttribute("aria-label");
     setPhase("idle");
   }
   function beginAir() {
     stopMail(); mailAt = -1; airReady = false; myTurn();
     document.body.classList.remove("air-ready"); micEl.setAttribute("label-start", "Speak"); sayEl.removeAttribute("aria-label");
     airMeta = { kind: pick.who ? "answer" : "thought", prompt: airPrompt, who: pick.who || null, chat: !!pick.n, about: ctx.on };
-    $(".air-said").innerHTML = `${pick.who ? `<b class="who-face">${picOf(pick.who)}</b>` : ""}${esc(pick.ask || airPrompt)}`;
+    $(".air-said").innerHTML = `${pick.who ? `<b class="who-face">${picOf(pick.who)}</b>` : ""}${esc(pick.ask || airPrompt)}${pick.n > 1 && pick.who ? `<small>To ${pick.n}</small>` : ""}`;
     setPhase("idle"); listen(true);
   }
   // an open message or conversation is answered straight away; otherwise it's something new, which starts with what about
@@ -1081,6 +1230,7 @@
   }
   const tilesEl = $(".tiles"), backEl = $(".map-back");
   function paintTrail() {
+    $(".map-side").hidden = airOpen || open >= 0;
     if (airOpen) { $(".map-here").hidden = true; backEl.hidden = false; $("span", backEl).textContent = "Go on air"; $(".map-sub").innerHTML = ""; $(".map-go").hidden = true; return; }
     $(".map-here").hidden = open >= 0; backEl.hidden = open < 0;
     $("span", backEl).textContent = open < 0 ? "" : TOPICS[open].name;
@@ -1094,7 +1244,7 @@
   const FACE = { Alex: "img/alex.jpg" };
   const peopleCache = new Map();
   function peopleOf(t) {
-    if (!peopleCache.has(t)) peopleCache.set(t, [...new Set(match((t.subs ? qsOf(t) : t.qs).join(" ")).flatMap((v) => v.people))].filter((p) => !/ and /.test(p)));
+    if (!peopleCache.has(t)) peopleCache.set(t, [...new Set(nearby((t.subs ? qsOf(t) : t.qs).join(" ")).flatMap((v) => v.people))].filter((p) => !/ and /.test(p)));
     return peopleCache.get(t);
   }
   function faces(t, k) {
@@ -1110,7 +1260,7 @@
       return { x: i % 2 ? W - w : 0, y: (a / 2) * h, w, h }; });
   }
   // a phone starts with the most asked few; More brings the rest of that level
-  const FEW = 6, opened = new Set(), levelOf = () => `${open}/${mid}`;
+  const FEW = 6, opened = new Set(), levelOf = () => `${side}/${open}/${mid}`;
   // the whole grid is laid out on the page, seven topics to a band, one band under another; the page scrolls
   const BAND = 7, bandH = () => (window.innerWidth <= 640 ? 360 : 236);
   // card colours come from holo-cards.js (light and dark ranges): popularity is the tile's rank, the name varies the hues
@@ -1137,6 +1287,16 @@
     st.background = st.background.split(was).join(now);
     st.border = "0"; return HOLO.styleToCss(st);
   };
+  // Life's cards, on either page: the light range flattened to solid colours, three neighbours of amande, honey, sage
+  // and fern (round again after fern) in that order; the least asked all come out nearly the same pearl
+  const LIFE_HUES = [[233, 178, 127], [240, 203, 124], [164, 199, 149], [127, 178, 127]]; // no periwinkle: greens, amande and honey only
+  const lifeCss = (i, n, name) => {
+    const p = n <= 1 ? 1 : 1 - i / (n - 1), base = mixRgb([248, 250, 246], [230, 236, 226], p), a = p <= 0.5 ? 0.02 + 0.66 * Math.pow(p, 1.25) : 0.297 + (p - 0.5) * 0.24; // past the middle it deepens only gently, to 0.42
+    let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const hex = (c) => `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+    const stops = [0, 1, 2].map((k) => hex(mixRgb(base, LIFE_HUES[(h + k) % LIFE_HUES.length], a)));
+    return `background:linear-gradient(115deg, ${stops[0]} 0%, ${stops[1]} 50%, ${stops[2]} 100%);border:0;box-shadow:0 0 0 1px rgba(11, 8, 41, 0.07);color:#0B0829;--holo-secondary:#3A3656`;
+  };
   import("./holo-cards.js?v=1").then((m) => { HOLO = m; drawTiles(); paintPf(); }).catch(() => {});
 
   let tileTurn = 0;
@@ -1160,7 +1320,7 @@
     const enter = () => {
       if (turn !== tileTurn) return;
       tilesEl.innerHTML = shown.map((t, i) => { const r = rects[i], a = r.w * r.h / (W * r.band);
-        return `<button type="button" class="tile${a > 0.2 ? " xl" : a > 0.1 ? " l" : a < 0.05 ? " s" : ""}" data-i="${i}" style="--heat:${Math.round(3 + 11 * (t.n / top))}%;--lift:${liftOf(i, items.length)}%;--tint:${TINTS[(i * 3 + (open < 0 ? 0 : open)) % TINTS.length]};${holoCss(i, items.length, t.name)}" data-tone="${theme === "dark" ? "light" : "dark"}" aria-pressed="${mid >= 0 && i === sub}"><span class="tile-n">${esc(t.name)}</span>${faces(t, few || r.w < 104 ? 1 : r.w < 150 ? 2 : 3)}</button>`; }).join("");
+        return `<button type="button" class="tile${a > 0.2 ? " xl" : a > 0.1 ? " l" : a < 0.05 ? " s" : ""}${!airOpen && side === "life" ? " life" : ""}" data-i="${i}" style="--heat:${Math.round(3 + 11 * (t.n / top))}%;--lift:${liftOf(i, items.length)}%;--tint:${TINTS[(i * 3 + (open < 0 ? 0 : open)) % TINTS.length]};${!airOpen && side === "life" ? lifeCss(i, items.length, t.name) : holoCss(i, items.length, t.name)}" data-tone="${!airOpen && side === "life" || theme === "dark" ? "light" : "dark"}" aria-pressed="${mid >= 0 && i === sub}"><span class="tile-n">${esc(t.name)}</span>${faces(t, few || r.w < 104 ? 1 : r.w < 150 ? 2 : 3)}</button>`; }).join("");
       const els = $$(".tile", tilesEl);
       els.forEach((el, n) => { place(el, rects[n]); if (!still) { el.classList.add("enter"); el.style.transitionDelay = `${Math.min(n * 45, 540)}ms`; } });
       if (still) return;
@@ -1228,6 +1388,14 @@
     paintTrail(); cycleAsked();
   });
   backEl.addEventListener("click", upLevel);
+  // work or life: the grid hands over to the other side's topics, and the questions under the mic follow
+  $(".map-side").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-side]"); if (!b || b.dataset.side === side) return;
+    side = b.dataset.side; TOPICS = SIDES[side]; open = mid = sub = -1;
+    document.body.classList.toggle("side-life", side === "life"); // the mic takes the side's colour (see listen.css)
+    $$(".map-side [data-side]").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    drawTiles(null, true); cycleAsked();
+  });
   // search from the third level: the angle picked, or everything under the sub-topic
   let from = null; // where in the topics a search started, so results can step back to it
   function searchHere() {
@@ -1257,7 +1425,7 @@
     crumbsEl.innerHTML = `<button type="button" data-lv="3" aria-label="Back">${I.back}</button><button type="button" data-lv="2">${esc(t.name)}</button><i>/</i><button type="button" data-lv="3">${esc(m.name)}</button>${from.sub >= 0 ? `<i>/</i><span>${esc(m.subs[from.sub].name)}</span>` : ""}`;
   }
   let resizeT = 0;
-  window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (phase === "idle") { tilesEl.classList.add("still"); drawTiles(); tilesEl.offsetWidth; tilesEl.classList.remove("still"); } }, 120); });
+  window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (phase === "idle") { fitAsked(); tilesEl.classList.add("still"); drawTiles(); tilesEl.offsetWidth; tilesEl.classList.remove("still"); } }, 120); });
   keys.addEventListener("input", () => { if (phase !== "listening" || airReady || rr) return; clearTimeout(saying); said = keys.value.replace(/\n/g, " "); interim = ""; paint(); });
   keys.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); if (phase === "listening") done(); } });
   document.addEventListener("keydown", (e) => {

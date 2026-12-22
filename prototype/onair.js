@@ -2,6 +2,7 @@
 //   ASKED: voicemails people left, newest first: who, where they're coming from, a subject (what it's kept under), the question
 //     they're asking, and what they said
 //     (read: already heard; reply: what was sent back)
+//   (ABOUT and ALSO, below: the story each follows, and who else is asking the same)
 //   TRENDING: conversations many people are in this week, most first: a short name, its place last week (0: new), the question, how many are asking
 //     it, and the conversation: [who, who they are (the first time they speak), what they said]
 window.ONAIR = {
@@ -132,4 +133,45 @@ window.ONAIR = {
     "Personal Finance": ["What did you do with your first real paycheck?", "What money mistake taught you the most?", "How did you pay off your debt?", "What do you and your friends never say about money?", "When did you finally feel okay about money?"],
     "Career Direction": ["When did you change your mind about what you wanted?", "What were you sure about at 20 that you aren't now?", "What did you try that turned out not to be for you?", "Who helped you decide?", "How did you know this was it?"],
   },
+};
+
+// ABOUT: the story a question follows up (by its subject), when it came from one
+window.ONAIR.about = {
+  "Starting on Monday": "4ed07116-f9aa-4ed1-a4f4-733bb2495316",
+  "Bad at this, or just new?": "o-quiet",
+  "Asking without looking lost": "o-quiet",
+  "Nobody writes back": "4470c9b9-52de-4a75-9363-64d814a85fe6",
+  "Charging for my work": "o-bowl",
+};
+// ALSO: everyone else asking the same thing, or close to it, kept with the first who asked: a few to hear, and how many more
+window.ONAIR.also = {
+  "Starting on Monday": { more: 21, people: [
+    { who: "Jae", from: "Starting at a startup", ago: "1 hr", said: "I start at a startup on Monday and I've never had a real job. What did you get wrong early that I could skip?" },
+    { who: "Rosa", from: "Nurse, new floor", ago: "Yesterday", said: "First week on a new floor, and I keep worrying I'll be the one who slows everyone down. What did you mess up early on, and did anyone notice?" }] },
+  "Bad at this, or just new?": { more: 38, people: [
+    { who: "Kofi", from: "Analyst, six months in", ago: "2 hr", said: "Six months in and I still feel behind everyone. How did you know if it was just being new, or the wrong job?" },
+    { who: "Lin", from: "New grad engineer", ago: "Yesterday", said: "Everyone says the first year is hard. How hard is normal? When did it start to feel like you knew what you were doing?" },
+    { who: "Sam", from: "First job in marketing", ago: "2 days", said: "Is it normal to feel like you're faking it for the whole first year?" }] },
+  "Nobody writes back": { more: 6, people: [
+    { who: "Ade", from: "Laid off in October", ago: "Yesterday", said: "Two months of applying and mostly silence. What did you actually do with your days?" }] },
+  "Taking the lower offer": { more: 2, people: [
+    { who: "Wren", from: "Choosing between two teams", ago: "Yesterday", said: "One team pays more. The other has a manager I'd learn a lot from. Did you ever pick the person over the money?" }] },
+  "Charging for my work": { more: 4, people: [
+    { who: "Meg", from: "Sells mugs at markets", ago: "6 days", said: "How did you price your first pieces? I keep undercharging and I know it." }] },
+};
+// GIST: what everyone asking it wants to know, in a line, and the threads running through what they said
+window.ONAIR.gist = {
+  "Starting on Monday": { idea: "What goes wrong in a first week", points: ["Small mistakes nobody warns about", "Whether anyone noticed", "Starting with no real job before"] },
+  "Telling my parents": { idea: "Changing course on people who paid for it", points: ["What to say first", "How they took it"] },
+  "Half my team is gone": { idea: "Caring again after layoffs around you", points: ["Feeling strange, not lucky", "Doing two people's work", "Staying or leaving"] },
+  "Taking the lower offer": { idea: "Less money, better people", points: ["A manager to learn from", "Whether it was right in hindsight"] },
+  "Bad at this, or just new?": { idea: "Telling new from wrong", points: ["How long feeling behind lasts", "Asking for help every day", "When it starts to click"] },
+  "Starting a trade at 34": { idea: "Starting a trade late, with a family", points: ["The first two years at home", "Taking a pay cut to start"] },
+  "Nobody writes back": { idea: "Getting through days of silence", points: ["An actual day with an empty inbox", "Months of applying, little back"] },
+  "Asking without looking lost": { idea: "Asking for help in a quiet office", points: ["Who to ask", "What to actually say"] },
+  "Something a manager did": { idea: "Small things good managers do", points: ["One habit worth borrowing", "Managing for the first time"] },
+  "Is the degree worth it?": { idea: "Deciding on law school", points: ["The cost", "What tipped it"] },
+  "Charging for my work": { idea: "Setting a first price", points: ["Picking a number", "Stopping undercharging"] },
+  "The gap on my resume": { idea: "Explaining a gap in interviews", points: ["What to say", "Time caring for family"] },
+  "Changing majors late": { idea: "Switching majors late", points: ["What it cost", "Biology to maps"] },
 };

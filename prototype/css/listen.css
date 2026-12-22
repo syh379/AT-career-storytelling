@@ -1526,10 +1526,9 @@ body.air-ready:not(.my-turn) .mic-name{display:block}
 
 /* Explore asks in one place: the prompt is what the bird on the mic suggests, a bubble above it, with another one and a
    keyboard beside it. Tap the bubble to ask it, the mic to say something else, the keyboard to type it */
-body[data-phase="idle"] .dock{padding-top:clamp(76px,12vh,128px)}
-body[data-phase="idle"] .q{order:-1;position:relative;width:min(560px,100%);height:auto;min-height:56px;margin:0 0 22px;padding:8px 8px 8px 20px;gap:2px;justify-content:flex-start;border-radius:22px;
+body[data-phase="idle"] .q{position:relative;width:min(560px,100%);height:auto;min-height:56px;margin:30px 0 0;padding:8px 8px 8px 20px;gap:2px;justify-content:flex-start;border-radius:22px;
   background:rgb(var(--page));box-shadow:0 0 0 1px var(--line),0 8px 24px rgb(11 8 41 / .06);line-height:1.45}
-body[data-phase="idle"] .q::after{content:"";position:absolute;left:calc(50% + 30px);bottom:-7px;width:13px;height:13px;transform:rotate(45deg);background:rgb(var(--page));box-shadow:1px 1px 0 0 var(--line);border-bottom-right-radius:3px}
+body[data-phase="idle"] .q::after{content:"";position:absolute;left:calc(50% - 6.5px);top:-7px;width:13px;height:13px;transform:rotate(45deg);background:rgb(var(--page));box-shadow:-1px -1px 0 0 var(--line);border-top-left-radius:3px}
 body[data-phase="idle"] .q .asked{flex:1;width:auto;text-align:left;font-size:16.5px;-webkit-line-clamp:2}
 body[data-phase="idle"] .q .asked:hover{text-decoration:none;color:var(--ink)}
 body[data-phase="idle"] .q:has(.asked:hover){box-shadow:0 0 0 1px #c8c8d0,0 8px 24px rgb(11 8 41 / .08)}
@@ -1538,11 +1537,10 @@ body[data-phase="idle"] .q:has(.asked:hover){box-shadow:0 0 0 1px #c8c8d0,0 8px 
 .type-q svg{width:19px;height:19px}
 body:not([data-phase="idle"]) .type-q{display:none}
 [data-theme="dark"] body[data-phase="idle"] .q{box-shadow:0 0 0 1px rgb(255 255 255 / .09),0 8px 24px rgb(0 0 0 / .3)}
-[data-theme="dark"] body[data-phase="idle"] .q::after{box-shadow:1px 1px 0 0 rgb(255 255 255 / .09)}
+[data-theme="dark"] body[data-phase="idle"] .q::after{box-shadow:-1px -1px 0 0 rgb(255 255 255 / .09)}
 body[data-phase="idle"] .map{margin-top:36px}
 @media (max-width:640px){
-  body[data-phase="idle"] .dock{padding-top:92px}
-  body[data-phase="idle"] .q{min-height:52px;margin-bottom:20px;padding:7px 6px 7px 16px}
+  body[data-phase="idle"] .q{min-height:52px;margin:24px 0 0;padding:7px 6px 7px 16px}
   body[data-phase="idle"] .q .asked{font-size:15.5px;-webkit-line-clamp:3}
   .q .shuffle,.type-q{width:34px;height:34px}
   body[data-phase="idle"] .map{margin-top:28px}
@@ -1560,3 +1558,497 @@ body[data-phase="idle"] .map{margin-top:36px}
 .vc.open{background:color-mix(in srgb,var(--ink) 3%,transparent)}
 .vc.new .vm-reply{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 @media (max-width:640px){.vc{padding-left:18px;padding-right:2px}.vc.new::before{left:4px;width:7px;height:7px}.vc.open{padding-left:18px}}
+
+/* the bubble keeps one size whatever the question (two lines, then an ellipsis), and its tail is a soft curve drawn as part of
+   the outline: a ring-coloured curve, with the same curve in the page colour 1px inside it covering the outline below */
+body[data-phase="idle"] .q{--ring:var(--line);height:64px;min-height:0;box-shadow:0 0 0 1px var(--ring),0 8px 24px rgb(11 8 41 / .06)}
+body[data-phase="idle"] .q:has(.asked:hover){--ring:#c8c8d0;box-shadow:0 0 0 1px var(--ring),0 8px 24px rgb(11 8 41 / .08)}
+[data-theme="dark"] body[data-phase="idle"] .q{--ring:rgb(255 255 255 / .09);box-shadow:0 0 0 1px var(--ring),0 8px 24px rgb(0 0 0 / .3)}
+[data-theme="dark"] body[data-phase="idle"] .q:has(.asked:hover){--ring:rgb(255 255 255 / .2)}
+body[data-phase="idle"] .q::before,body[data-phase="idle"] .q::after{content:"";position:absolute;left:calc(50% - 14px);width:28px;height:10px;transform:none;border-radius:0;box-shadow:none;
+  clip-path:path("M0 10C8 10 10.5 0 14 0S20 10 28 10Z")}
+body[data-phase="idle"] .q::before{top:-11px;background:var(--ring)}
+body[data-phase="idle"] .q::after{top:-10px;background:rgb(var(--page))}
+[data-theme="dark"] body[data-phase="idle"] .q::after{box-shadow:none}
+@media (max-width:640px){body[data-phase="idle"] .q{height:60px}body[data-phase="idle"] .q .asked{-webkit-line-clamp:2}}
+
+/* the profile: room under the bio, then a hairline, then the stories */
+.pf-head{margin-bottom:40px;padding-bottom:40px;border-bottom:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+@media (max-width:640px){.pf-head{margin-bottom:26px;padding-bottom:28px}}
+
+/* on wider screens the bubble widens, so most questions fit on one line */
+@media (min-width:960px){body[data-phase="idle"] .q{width:min(720px,100%);max-width:none}}
+@media (min-width:1280px){body[data-phase="idle"] .q{width:min(800px,100%)}}
+
+/* Messages: one row per question, however many asked it. Faces stack when there's more than one; the story it follows
+   sits beside the name; opened, the others asking it are under the first, each to play */
+.vc .who-face.many{position:relative;overflow:visible;background:none}
+.vc .who-face.many>img,.vc .who-face.many>span{width:100%;height:100%;border-radius:50%}
+.vc .who-face.many>i{position:absolute;right:-6px;bottom:-5px;width:58%;height:58%;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgb(var(--page));display:grid;place-items:center;background:var(--soft);font-style:normal;font-size:10px}
+.vc .who-face.many>i img{width:100%;height:100%;object-fit:cover}
+.vc>header small.vc-src{display:inline-flex;align-items:center;gap:4px}
+.vc>header small.vc-src svg{flex:none;opacity:.8}
+.vc:not(.open)>header small.vc-src~small.vc-from{display:none}
+.vc-also{display:none}
+.vc.open .vc-also{display:block;grid-area:a;margin-top:20px}
+.vc.open{grid-template-areas:"p n s f" "p o o f" ". w w ." ". x x ." ". a a ." ". r r ."}
+.vc-also h4{margin:0 0 6px;font-size:13px;font-weight:600;color:var(--mute)}
+.vc-also ul{margin:0;padding:0;list-style:none}
+.vc-also li{display:grid;grid-template-columns:28px minmax(0,1fr) 30px;column-gap:10px;align-items:start;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.vc-also li .who-face{grid-area:auto;width:28px;height:28px;font-size:12px;margin:1px 0 0;align-self:start}
+.vc-also header{display:flex;align-items:baseline;gap:8px;font-size:13.5px;line-height:1.35;min-width:0}
+.vc-also header span{font-weight:500}
+.vc-also header small{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12.5px;color:var(--mute)}
+.vc-also header i{margin-left:auto;flex:none;font-style:normal;font-size:12.5px;color:var(--mute)}
+.vc-also p{margin:2px 0 0;font-size:14.5px;line-height:1.45;color:var(--mute)}
+.vc-also li.playing p{color:var(--ink)}
+.also-play{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.also-play:hover,.vc-also li.playing .also-play{background:var(--ink);color:rgb(var(--page));box-shadow:none}
+.also-play svg{width:12px;height:12px}
+.vc-more{margin:0;padding:10px 0 0 38px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent);font-size:13.5px;color:var(--mute)}
+.vm-reply header small{margin-left:8px;font-size:12.5px;color:var(--mute)}
+.air-said small{display:block;margin-top:6px;font-size:14px;font-weight:400;color:var(--mute);letter-spacing:0}
+@media (max-width:640px){
+  .vc.open{grid-template-areas:"p n s f" "o o o o" "w w w w" "x x x x" "a a a a" "r r r r"}
+  .vc-also li{grid-template-columns:26px minmax(0,1fr) 30px}
+  .vc-also header small{display:none}
+}
+/* on a phone the story it follows gets its own line under the name, so it isn't cut away */
+@media (max-width:640px){
+  .vc>header>span:has(.vc-src){white-space:normal}
+  .vc>header small.vc-src{display:block;margin:1px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vc>header small.vc-src svg{display:inline;vertical-align:-1px;margin-right:4px}
+}
+
+/* a group, at a glance: a soft green pill beside the name, with the others' faces and how many more are asking */
+.vc em.grp{display:inline-flex;align-items:center;gap:6px;height:22px;margin-left:8px;padding:0 9px 0 3px;border-radius:999px;vertical-align:-5px;
+  background:color-mix(in srgb,#4f7a5a 15%,transparent);color:#2f5a3a;font-style:normal;font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.vc em.grp>span{display:flex}
+.vc em.grp .who-face{grid-area:auto;width:18px;height:18px;font-size:9px;margin:0;box-shadow:0 0 0 1.5px rgb(var(--page))}
+.vc em.grp .who-face+.who-face{margin-left:-6px}
+[data-theme="dark"] .vc em.grp{background:color-mix(in srgb,#8fbf8f 16%,transparent);color:#b9d8b4}
+.vc:not(.new):not(.open) em.grp{opacity:.8}
+.vc-also h4{display:flex;align-items:center;gap:7px}
+.vc-also h4 span{padding:3px 7px;border-radius:999px;background:color-mix(in srgb,#4f7a5a 15%,transparent);color:#2f5a3a;font-size:11.5px;line-height:1}
+[data-theme="dark"] .vc-also h4 span{background:color-mix(in srgb,#8fbf8f 16%,transparent);color:#b9d8b4}
+.vc-more{display:flex;align-items:center;gap:10px;padding-left:0}
+.vc-more>span{display:flex;width:28px;justify-content:flex-start}
+.vc-more i{flex:none;width:14px;height:14px;border-radius:50%;background:color-mix(in srgb,var(--ink) 16%,transparent);box-shadow:0 0 0 1.5px rgb(var(--page))}
+.vc-more i+i{margin-left:-7px}
+.vc.open .vc-more i{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ink) 3%,rgb(var(--page)))}
+@media (max-width:640px){
+  .vc>header>span:has(.grp){white-space:normal}
+  .vc em.grp{margin-left:6px;padding-right:8px}
+}
+/* the pill sits on the name's line without making the row taller */
+.vc>header>span:has(.grp){display:flex;align-items:center;min-width:0}
+.vc>header>span:has(.grp)>small{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vc em.grp{flex:none;height:20px;margin-top:-2px;margin-bottom:-2px;vertical-align:middle}
+@media (max-width:640px){.vc>header>span:has(.grp){flex-wrap:wrap}.vc>header>span:has(.grp)>small.vc-src{flex-basis:100%;margin-left:0}}
+
+/* ---- Messages as speech bubbles. Each message is its question, in a bubble whose tail points down at the people asking
+   it: their faces in a row, who they are, when, and play. Two across on a wide screen. Unread bubbles are honey; read
+   ones grey. One opens across the full width, its memo, words, the others asking, and any reply under the bubble */
+.inbox .rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 18px;padding:12px 0 6px;border:0}
+.inbox .rows>.vc,.inbox .rows>.vc:first-child{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"o o" "h p";align-items:center;column-gap:10px;
+  padding:0;border:0;border-radius:0;background:none;overflow:visible;cursor:pointer}
+.inbox .rows>.vc::before{content:none}
+.inbox .rows>.vc:not(.open):hover{background:none}
+/* the bubble */
+.inbox .rows .vc .vc-open{grid-area:o;position:relative;display:block;margin:0;padding:13px 16px 14px;border-radius:18px;text-align:left;white-space:normal;overflow:visible;
+  font-size:16px;font-weight:600;letter-spacing:-.01em;line-height:1.35;color:#0b0829;background:var(--honey);transition:filter .15s}
+.inbox .rows .vc .vc-open>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+.inbox .rows .vc .vc-open::after{content:"";position:absolute;left:18px;bottom:-9px;width:24px;height:10px;background:#f2e5c4;clip-path:path("M0 0C7 0 8 10 4 10C12 10 16 4 24 0Z")}
+[data-theme="dark"] .inbox .rows .vc .vc-open::after{background:#e6d3a3}
+.inbox .rows .vc:not(.open):hover .vc-open{filter:brightness(.97)}
+.inbox .rows .vc .vc-src{display:flex;align-items:center;gap:5px;margin-top:6px;font-size:12.5px;font-weight:400;letter-spacing:0;color:#5a5464;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inbox .rows .vc .vc-src svg{flex:none}
+.inbox .rows .vc:not(.new) .vc-open{background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--mute);font-weight:500}
+.inbox .rows .vc:not(.new) .vc-open::after{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.inbox .rows .vc:not(.new) .vc-src{color:var(--mute)}
+/* the people asking */
+.inbox .rows .vc>header{grid-area:h;display:flex;align-items:center;gap:8px;min-width:0;padding:12px 0 0 10px;font-size:13px;line-height:1.3;color:var(--mute)}
+.vc-faces{display:flex;flex:none}
+.inbox .rows .vc .vc-faces .who-face{grid-area:auto;display:inline-grid;width:26px;height:26px;margin:0;font-size:11px;box-shadow:0 0 0 2px rgb(var(--page))}
+.inbox .rows .vc .vc-faces .who-face+.who-face{margin-left:-8px}
+.inbox .rows .vc .vc-faces .vc-rest{width:auto;min-width:26px;padding:0 6px;border-radius:13px;font-size:11px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,rgb(var(--page)))}
+.vc-names{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vc-names b{font-weight:600;color:var(--ink)}
+.inbox .rows .vc:not(.new) .vc-names b{font-weight:500;color:var(--mute)}
+.inbox .rows .vc .vc-names small{margin-left:7px;font-size:12.5px;color:var(--mute)}
+.inbox .rows .vc:not(.open) .vc-from{display:none}
+.vc-done{color:#2f5a3a!important}
+[data-theme="dark"] .vc-done{color:#b9d8b4!important}
+.inbox .rows .vc .st{grid-area:auto;margin-left:auto;padding-left:4px;flex:none;font-size:12.5px;color:var(--mute);white-space:nowrap}
+.inbox .rows .vc .vm-play{grid-area:p;align-self:end;width:32px;height:32px;margin:0}
+.inbox .rows .vc:not(.open) :is(.vm-wave,.vm time,.vm-text,.vc-also,.vm-reply){display:none}
+.inbox .rows .vc:not(.open) .vm-play{color:var(--ink)}
+/* opened: across the full width, a soft panel, everything under the bubble */
+.inbox .rows>.vc.open{grid-column:1/-1;grid-template-areas:"o o" "h p" "w w" "x x" "a a" "r r";padding:16px 16px 18px;border-radius:22px;background:color-mix(in srgb,var(--ink) 3%,transparent);cursor:auto}
+.inbox .rows .vc.open .vc-open{font-size:20px;line-height:1.3;cursor:pointer}
+.inbox .rows .vc.open .vc-open>span{-webkit-line-clamp:unset;display:block}
+.inbox .rows .vc.open .vc-open::after{background:#f1e8cf}
+.inbox .rows .vc.open:not(.new) .vc-open::after,.inbox .rows .vc.open:not(.new) .vc-open{background:color-mix(in srgb,var(--ink) 7%,rgb(var(--page)))}
+.inbox .rows .vc.open:not(.new) .vc-open{color:var(--ink)}
+.inbox .rows .vc.open>header{cursor:pointer}
+.inbox .rows .vc.open .vm-wave{grid-area:w;width:min(300px,100% - 60px);margin:16px 0 0 10px}
+.inbox .rows .vc.open .vm time{grid-area:w;justify-self:start;align-self:center;margin:16px 0 0 calc(min(300px,100% - 60px) + 22px);font-size:13px}
+.inbox .rows .vc.open .vm-text{grid-area:x;margin:14px 0 0 10px;font-size:17px;line-height:1.5;color:var(--ink)}
+.inbox .rows .vc.open .vc-also{grid-area:a;margin:20px 0 0 10px}
+.inbox .rows .vc.open .vm-reply{grid-area:r;margin:18px 0 0 10px}
+.inbox .rows .vc.open :is(.who-face,.vm-play){margin-top:0;align-self:center}
+@media (max-width:640px){
+  .inbox .rows{grid-template-columns:minmax(0,1fr);gap:22px}
+  .inbox .rows .vc .vc-open{font-size:15.5px;padding:12px 14px 13px}
+  .inbox .rows>.vc.open{padding:14px 12px 16px;margin:0 -6px}
+  .inbox .rows .vc.open .vc-open{font-size:18px}
+  .inbox .rows .vc.open :is(.vm-wave,.vm-text,.vc-also,.vm-reply){margin-left:4px}
+  .inbox .rows .vc.open .vm time{margin-left:calc(min(300px,100% - 60px) + 16px)}
+}
+.inbox .rows{align-items:start}
+.inbox .rows>.vc:not(.open){align-content:start}
+
+/* ---- all of it on one board: a soft panel the bubbles gather on, wrapping like a cloud. The more people ask a question
+   the bigger its bubble, and the most asked come first, so where to start is plain. Read ones sit smaller, further down */
+.board{--board:color-mix(in srgb,var(--ink) 4%,rgb(var(--page)));padding:18px 20px 22px;border-radius:24px;background:var(--board)}
+[data-theme="dark"] .board{--board:color-mix(in srgb,var(--ink) 5%,rgb(var(--page)))}
+.board .sec-top{height:26px;padding:0 2px}
+.board .sec-top h3{font-size:14px}
+.board .sec+.sec{margin-top:26px}
+.board .rows{display:flex;flex-wrap:wrap;align-items:flex-start;gap:24px 16px;padding:12px 0 4px}
+.board .rows>.vc,.board .rows>.vc:first-child{flex:0 1 auto;max-width:min(100%,360px)}
+.board .rows>.vc.mid{max-width:min(100%,420px)}
+.board .rows>.vc.big{max-width:min(100%,480px)}
+.board .rows .vc .vc-faces .who-face{box-shadow:0 0 0 2px var(--board)}
+.board .rows .vc .vc-faces .vc-rest{background:color-mix(in srgb,var(--ink) 9%,var(--board))}
+/* sizes: one asking, a few, many */
+.board .rows .vc .vc-open{font-size:15px;padding:11px 14px 12px;border-radius:16px}
+.board .rows .vc.mid .vc-open{font-size:17px;padding:13px 16px 14px;border-radius:18px}
+.board .rows .vc.big .vc-open{font-size:21px;line-height:1.28;padding:16px 19px 17px;border-radius:21px}
+.board .rows .vc.big .vc-src{font-size:13px}
+.board .rows .vc.big .vc-faces .who-face{width:30px;height:30px}
+.board .rows .vc.big .vc-faces .vc-rest{min-width:30px;border-radius:15px;font-size:12px}
+.board .rows .vc.big>header{font-size:13.5px}
+/* read: quieter and smaller still */
+.board .sec~.sec .rows .vc:not(.open) .vc-open{font-size:14px;padding:9px 13px 10px;border-radius:14px}
+.board .sec~.sec .rows>.vc:not(.open){max-width:min(100%,320px)}
+.board .rows .vc:not(.new):not(.open) .vc-open,.board .rows .vc:not(.new):not(.open) .vc-open::after{background:color-mix(in srgb,var(--ink) 7%,var(--board))}
+/* opened: a white card lifted off the board, across its width */
+.board .rows>.vc.open{flex:1 1 100%;max-width:none;background:rgb(var(--page));box-shadow:0 1px 2px rgb(11 8 41 / .05),0 8px 28px rgb(11 8 41 / .07)}
+[data-theme="dark"] .board .rows>.vc.open{background:color-mix(in srgb,var(--ink) 7%,rgb(var(--page)));box-shadow:none}
+.board .rows .vc.open .vc-faces .who-face{box-shadow:0 0 0 2px rgb(var(--page))}
+.board .rows .vc.open .vc-open{font-size:21px;padding:15px 18px 16px;border-radius:20px}
+@media (max-width:640px){
+  .board{padding:12px 12px 16px;border-radius:20px;margin:0 -6px}
+  .board .rows{gap:20px 10px}
+  .board .rows .vc.big .vc-open{font-size:19px}
+  .board .rows .vc.open .vc-open{font-size:18px}
+  .board .rows>.vc.open{margin:0}
+}
+/* bubbles fill out each row of the board, so it reads as one even cloud rather than ragged lines */
+.board .rows>.vc,.board .rows>.vc:first-child,.board .rows>.vc.mid,.board .rows>.vc.big{flex:1 1 auto;max-width:100%}
+.board .rows>.vc:not(.open){min-width:min(100%,250px)}
+.board .rows>.vc.big:not(.open){flex-grow:1.6}
+.board .sec~.sec .rows>.vc:not(.open){max-width:100%}
+
+/* ---- between a board and an inbox: one list, newest first, each message a speech bubble from the face of whoever asked
+   it, like a chat. Who and when sit quietly under the bubble; play on the right. Unread bubbles are honey and read ones
+   grey and smaller, so what's waiting stands out without every row shouting */
+.inbox .board .rows{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:16px;padding:12px 0 4px}
+.inbox .board .rows>.vc,.inbox .board .rows>.vc:first-child,.inbox .board .rows>.vc.mid,.inbox .board .rows>.vc.big{flex:none;width:100%;max-width:none;min-width:0;
+  display:grid;grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"f o p" ". n n";column-gap:12px;align-items:center;padding:0;background:none;box-shadow:none}
+.inbox .board .rows>.vc>header{display:contents}
+/* the face: whoever asked first, and how many more, as a badge on it */
+.inbox .board .rows .vc .vc-faces{grid-area:f;position:relative;align-self:start;margin-top:2px;width:40px;height:40px}
+.inbox .board .rows .vc .vc-faces .who-face{width:40px;height:40px;margin:0;font-size:15px;box-shadow:none}
+.inbox .board .rows .vc .vc-faces .who-face:not(:first-child):not(.vc-rest){display:none}
+.inbox .board .rows .vc .vc-faces .vc-rest{position:absolute;right:-8px;bottom:-5px;width:auto;height:20px;min-width:20px;padding:0 6px;border-radius:10px;
+  font-size:10.5px;line-height:20px;display:block;text-align:center;background:#2f5a3a;color:#fff;box-shadow:0 0 0 2px var(--board)}
+[data-theme="dark"] .inbox .board .rows .vc .vc-faces .vc-rest{background:#b9d8b4;color:#0b0829}
+/* the bubble, its tail curling toward the face */
+.inbox .board .rows .vc .vc-open,.inbox .board .rows .vc.mid .vc-open,.inbox .board .rows .vc.big .vc-open{grid-area:o;justify-self:start;max-width:100%;
+  font-size:16.5px;line-height:1.35;padding:11px 16px 12px;border-radius:18px 18px 18px 6px}
+.inbox .board .rows .vc .vc-open::after{left:-7px;right:auto;top:auto;bottom:0;width:14px;height:14px;clip-path:path("M14 0V14H0C7 13 12 8 14 0Z")}
+.inbox .board .rows .vc .vc-open>span{-webkit-line-clamp:2}
+.inbox .board .rows .vc .vc-src,.inbox .board .rows .vc.big .vc-src{font-size:12.5px;margin-top:4px}
+/* who and when, quietly under it */
+.inbox .board .rows .vc .vc-names{grid-area:n;padding:6px 0 0 6px;font-size:12.5px;color:var(--mute)}
+.inbox .board .rows .vc .vc-names b{font-weight:600}
+.inbox .board .rows .vc .st{grid-area:n;justify-self:end;align-self:end;margin:0;padding:6px 0 0 12px;font-size:12px}
+.inbox .board .rows .vc .vm-play{grid-area:p;align-self:center;width:34px;height:34px}
+.inbox .board .rows .vc .vc-names{padding-right:90px}
+/* read: grey, a size down */
+.inbox .board .sec~.sec .rows .vc:not(.open) .vc-open{font-size:14.5px;padding:9px 14px 10px;border-radius:16px 16px 16px 5px}
+.inbox .board .sec~.sec .rows .vc:not(.open) .vc-faces,.inbox .board .sec~.sec .rows .vc:not(.open) .vc-faces .who-face:first-child{width:32px;height:32px;font-size:12px}
+.inbox .board .sec~.sec .rows .vc:not(.open) .vc-faces{margin-left:8px;margin-top:3px}
+.inbox .board .sec~.sec .rows .vc:not(.open) .vm-play{width:30px;height:30px}
+/* opened: lifted, with the memo and the rest under the bubble */
+.inbox .board .rows>.vc.open{grid-template-areas:"f o p" ". n n" ". w w" ". x x" ". a a" ". r r";padding:16px 16px 18px 14px;border-radius:22px;background:rgb(var(--page));box-shadow:0 1px 2px rgb(11 8 41 / .05),0 8px 28px rgb(11 8 41 / .07)}
+[data-theme="dark"] .inbox .board .rows>.vc.open{background:color-mix(in srgb,var(--ink) 7%,rgb(var(--page)));box-shadow:none}
+.inbox .board .rows .vc.open .vc-open{font-size:20px;padding:13px 18px 14px}
+.inbox .board .rows .vc.open .vc-faces .vc-rest{box-shadow:0 0 0 2px rgb(var(--page))}
+.inbox .board .rows .vc.open :is(.vm-wave,.vm-text,.vc-also,.vm-reply){margin-left:6px}
+.inbox .board .rows .vc.open .vm time{margin-left:calc(min(300px,100% - 60px) + 18px)}
+@media (max-width:640px){
+  .inbox .board .rows{gap:14px}
+  .inbox .board .rows>.vc,.inbox .board .rows>.vc:first-child,.inbox .board .rows>.vc.mid,.inbox .board .rows>.vc.big{grid-template-columns:36px minmax(0,1fr) auto;column-gap:10px}
+  .inbox .board .rows .vc .vc-faces,.inbox .board .rows .vc .vc-faces .who-face{width:34px;height:34px}
+  .inbox .board .rows .vc .vc-open,.inbox .board .rows .vc.mid .vc-open,.inbox .board .rows .vc.big .vc-open{font-size:15.5px;padding:10px 13px 11px}
+  .inbox .board .rows>.vc.open{grid-template-areas:"f o o" "n n p" "w w w" "x x x" "a a a" "r r r";padding:14px 12px 16px}
+  .inbox .board .rows .vc.open .vc-open{font-size:18px}
+  .inbox .board .rows .vc .vc-names{padding-right:70px}
+}
+.inbox .board .rows .vc .vc-faces{overflow:visible}
+.inbox .board .rows .vc .vc-open,.inbox .board .rows .vc.mid .vc-open,.inbox .board .rows .vc.big .vc-open{width:auto;justify-self:start}
+.inbox .board .rows .vc .vc-faces .who-face.vc-rest{width:auto;height:20px;min-width:20px;font-size:10.5px;line-height:20px;border-radius:10px}
+
+/* no panel behind the messages: the list sits straight on the page */
+.board,[data-theme="dark"] .board{--board:rgb(var(--page));padding:0;border-radius:0;background:none;margin:0}
+.inbox .board .rows>.vc.open{background:color-mix(in srgb,var(--ink) 3%,rgb(var(--page)));box-shadow:none}
+.inbox .board .rows .vc.open .vc-faces .vc-rest{box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 3%,rgb(var(--page)))}
+
+/* ---- Messages as decks to swipe through: Unread, then Read. Each card leads with the main idea behind everyone asking
+   it and the threads running through what they said; who's asking and when sit at its top. Opening one lays it out in
+   full, as before, with the rest of the decks set aside until you go back */
+.inbox .board.deck .sec .rows{flex-direction:row;align-items:stretch;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding:0 2px;
+  padding:10px 2px 6px;margin:0 -2px;scrollbar-width:none;overscroll-behavior-x:contain}
+.inbox .board.deck .sec .rows::-webkit-scrollbar{display:none}
+.inbox .board.deck .sec .rows.more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+.inbox .board.deck .sec .rows.more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px);mask-image:linear-gradient(90deg,transparent,#000 44px)}
+.inbox .board.deck .sec .rows.more-l.more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent,#000 44px,#000 calc(100% - 44px),transparent)}
+.inbox .board.deck .sec+.sec{margin-top:22px}
+/* the card */
+.inbox .board.deck .sec .rows>.vc:not(.open){flex:none;width:min(292px,82%);min-width:0;height:232px;scroll-snap-align:start;
+  display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"f n p" "f t p" "o o o";column-gap:10px;align-items:center;
+  padding:16px 16px 14px;border-radius:20px;background:var(--honey);color:#0b0829;--card:#f2e7c9;box-shadow:none;transition:filter .15s}
+.inbox .board.deck .sec~.sec .rows>.vc:not(.open){--card:color-mix(in srgb,var(--ink) 5%,rgb(var(--page)));background:var(--card);color:var(--ink)}
+.inbox .board.deck .sec .rows>.vc:not(.open):hover{filter:brightness(.98)}
+.inbox .board.deck .sec .rows>.vc:not(.open) .vc-faces{grid-area:f;align-self:center;margin:0;width:40px;height:40px}
+.inbox .board.deck .sec .rows>.vc:not(.open) .vc-faces .who-face:first-child{width:40px;height:40px;font-size:15px}
+.inbox .board.deck .sec .rows>.vc:not(.open) .vc-faces .who-face.vc-rest{box-shadow:0 0 0 2px var(--card)}
+.inbox .board.deck .sec .rows>.vc:not(.open) .vc-names{grid-area:n;align-self:end;padding:0;font-size:13.5px;color:inherit}
+.inbox .board.deck .sec .rows>.vc:not(.open) .vc-names b{color:inherit;font-weight:600}
+.inbox .board.deck .sec .rows>.vc:not(.open) .st{grid-area:t;justify-self:start;align-self:start;padding:1px 0 0;font-size:12.5px;color:inherit;opacity:.62}
+.inbox .board.deck .sec .rows>.vc:not(.open) .vm-play{grid-area:p;align-self:center;width:34px;height:34px;color:#0b0829;background:rgb(255 255 255 / .55)}
+.inbox .board.deck .sec~.sec .rows>.vc:not(.open) .vm-play{color:var(--ink);background:rgb(var(--page))}
+/* what they want to know: the main idea, then its threads, and the story it follows at the foot */
+.inbox .board.deck .sec .rows>.vc:not(.open) .vc-open{grid-area:o;align-self:stretch;justify-self:stretch;display:flex;flex-direction:column;width:auto;min-height:0;margin:14px 0 0;padding:0;
+  border-radius:0;background:none;color:inherit;font-size:inherit;font-weight:400;line-height:1.3;overflow:hidden}
+.inbox .board.deck .sec .rows>.vc:not(.open) .vc-open::after{content:none}
+.inbox .board.deck .sec .rows>.vc:not(.open) .vc-open>span:first-child{display:none}
+.inbox .board.deck .sec .rows>.vc:not(.open) .vc-gist{display:flex;flex-direction:column;gap:5px;min-height:0;overflow:hidden}
+.inbox .board.deck .sec .rows>.vc:not(.open) .vc-gist b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:3px;
+  font-size:18px;font-weight:650;letter-spacing:-.015em;line-height:1.25;text-wrap:pretty}
+.inbox .board.deck .sec .rows>.vc:not(.open) .vc-gist i{position:relative;display:block;padding-left:14px;font-style:normal;font-size:13.5px;line-height:1.35;opacity:.78;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inbox .board.deck .sec .rows>.vc:not(.open) .vc-gist i::before{content:"";position:absolute;left:2px;top:.6em;width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.55}
+.inbox .board.deck .sec .rows>.vc:not(.open) .vc-src{margin-top:auto;padding-top:8px;font-size:12.5px;color:inherit;opacity:.62}
+.inbox .board.deck .sec~.sec .rows>.vc:not(.open) .vc-gist b{font-weight:600}
+/* a question with no gist yet still shows the question */
+.inbox .board.deck .sec .rows>.vc:not(.open) .vc-open>span:first-child:has(+small),.inbox .board.deck .sec .rows>.vc:not(.open) .vc-open>span:only-child{display:-webkit-box;font-size:18px;font-weight:600}
+/* back, only once one's open */
+.vc-back{display:none}
+.inbox .board.deck .rows>.vc.open .vc-back{display:inline-flex;align-items:center;justify-content:center;grid-column:1/-1;justify-self:start;width:32px;height:32px;margin:-6px 0 8px -6px;
+  border-radius:50%;color:var(--mute)}
+.inbox .board.deck .rows>.vc.open .vc-back:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.inbox .board.deck .rows>.vc.open{grid-template-areas:"b b b" "f o p" ". n n" ". w w" ". x x" ". a a" ". r r"}
+.inbox .board.deck .rows>.vc.open .vc-back{grid-area:b}
+.inbox .board.deck .rows>.vc.open .vc-gist{display:none}
+/* opened: the card on its own, the decks set aside */
+.inbox .board.deck .sec .rows:has(>.vc.open){flex-direction:column;overflow:visible;scroll-snap-type:none;-webkit-mask-image:none;mask-image:none;padding-top:0}
+.inbox .board.deck .sec .rows:has(>.vc.open)>.vc:not(.open){display:none}
+.hub.opened .board.deck .sec:not(:has(.vc.open)),.hub.opened .board.deck .sec-top{display:none}
+/* the arrows, where there's a pointer to use them */
+.deck-nav{display:none}
+@media (hover:hover) and (pointer:fine){
+  .deck-nav:not([hidden]){display:inline-flex;gap:2px;margin-left:8px}
+  .sec:not([hidden])~.sec .deck-nav{margin-left:auto}
+  .deck-nav button{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;color:var(--ink)}
+  .deck-nav button:hover:not(:disabled){background:color-mix(in srgb,var(--ink) 6%,transparent)}
+  .deck-nav button:disabled{color:var(--mute);opacity:.45;cursor:default}
+  .deck-next svg{transform:scaleX(-1)}
+}
+@media (max-width:640px){
+  .inbox .board.deck .sec .rows>.vc:not(.open){width:min(280px,84%);height:224px;padding:14px 14px 12px}
+  .inbox .board.deck .sec .rows>.vc:not(.open) .vc-gist b{font-size:17px}
+  .inbox .board.deck .rows>.vc.open{grid-template-areas:"b b b" "f o o" "n n p" "w w w" "x x x" "a a a" "r r r"}
+}
+.inbox .board.deck .sec .rows>.vc:not(.open)>header{color:inherit}
+
+/* ---- Explore's two sides, Work and Life, over the topics: the header's tabs, a size down */
+.map-side{display:inline-flex;gap:2px}
+.map-side[hidden]{display:none}
+.map-side button{height:30px;padding:0 13px;border-radius:999px;font-size:14px;font-weight:500;color:var(--mute)}
+.map-side button:hover{color:var(--ink)}
+.map-side [aria-selected="true"]{background:var(--soft);color:var(--ink);font-weight:600}
+.map-head:has(.map-side:not([hidden])){height:34px;margin:0 0 10px;background:rgb(var(--page))}
+.map-head:has(.map-side:not([hidden])) .map-side{margin-left:-4px}
+
+/* a search with nothing about it */
+.found .none{margin:28px 0 0;font-size:15px;color:var(--mute)}
+
+/* ---- the answer in short, from the people in it: who answered and how they feel, a few of their own lines, then ways
+   to narrow who you hear from and questions to go on with */
+.brief{margin:26px 0 0}
+.brief-sum p{margin:0;font-size:17px;line-height:1.55;color:var(--ink);text-wrap:pretty}
+.brief-sum ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.brief-sum li{padding:1px 0 1px 14px;border-left:2px solid color-mix(in srgb,var(--ink) 14%,transparent);cursor:pointer}
+.brief-sum li:hover{border-left-color:#2f5a3a}
+[data-theme="dark"] .brief-sum li:hover{border-left-color:#b9d8b4}
+.bq{display:block;font-size:15.5px;line-height:1.45;color:var(--ink);text-wrap:pretty}
+.bw{display:block;margin-top:3px;font-size:13px;color:var(--mute)}
+.bw b{font-weight:600;color:var(--ink)}
+.narrow{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0}
+.nb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;font-size:13.5px;font-weight:500;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.nb small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.nb:hover{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 30%,transparent)}
+.nb[aria-pressed="true"]{background:#2f5a3a;color:#fff;box-shadow:none}
+.nb[aria-pressed="true"] small{color:rgb(255 255 255 / .75)}
+[data-theme="dark"] .nb[aria-pressed="true"]{background:#b9d8b4;color:#0b0829}
+[data-theme="dark"] .nb[aria-pressed="true"] small{color:rgb(11 8 41 / .65)}
+.go-on{display:flex;flex-wrap:wrap;gap:4px 18px;margin:14px 0 0}
+.fu{display:inline-flex;align-items:center;gap:6px;padding:4px 0;font-size:14.5px;font-weight:500;color:var(--ink)}
+.fu svg{color:var(--mute)}
+.fu:hover span{text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+.row[hidden]{display:none}
+@media (max-width:640px){.brief-sum p{font-size:16px}.bq{font-size:15px}.go-on{flex-direction:column;align-items:flex-start;gap:2px}}
+
+/* the summary in colour: a soft wash of the Life card shades (amande, honey, sage), its sparks at the corner, and the
+   quotes hung from sage rules with the speaker's name in pine */
+.brief-sum{position:relative;padding:18px 20px 18px 58px;border-radius:18px;color:#0b0829;
+  background:linear-gradient(115deg,#f4ebd9 0%,#f3eedb 50%,#e5eee0 100%);box-shadow:0 0 0 1px rgb(11 8 41 / .05)}
+.bs-mark{position:absolute;left:17px;top:15px}
+.brief-sum p,.brief-sum .bq{color:#0b0829}
+.brief-sum .bw{color:#3a3656}
+.brief-sum .bw b{color:#2f5a3a}
+.brief-sum li{border-left-color:#a4c795}
+.brief-sum li:hover{border-left-color:#2f5a3a}
+[data-theme="dark"] .brief-sum{color:var(--ink);background:linear-gradient(115deg,rgb(233 178 127 / .13) 0%,rgb(240 203 124 / .09) 50%,rgb(164 199 149 / .15) 100%);box-shadow:0 0 0 1px rgb(255 255 255 / .06)}
+[data-theme="dark"] .brief-sum p,[data-theme="dark"] .brief-sum .bq{color:var(--ink)}
+[data-theme="dark"] .brief-sum .bw{color:var(--mute)}
+[data-theme="dark"] .brief-sum .bw b{color:#b9d8b4}
+[data-theme="dark"] .brief-sum li{border-left-color:rgb(164 199 149 / .55)}
+[data-theme="dark"] .brief-sum li:hover{border-left-color:#b9d8b4}
+.fu svg{color:#2f5a3a}
+[data-theme="dark"] .fu svg{color:#b9d8b4}
+@media (max-width:640px){.brief-sum{padding:48px 16px 16px;border-radius:16px}.bs-mark{left:13px;top:12px}}
+
+/* ---- the summary, tidied: once it's there, the running count and the row of faces it came from step aside (it says
+   who answered itself). One panel holds what they said and the one way to narrow it; two questions to go on sit under
+   it; then the list. Quotes are one line of words with the speaker after them, not a second line each */
+.found:has(.brief) :is(.gather,.count){display:none}
+.found .brief{position:relative;margin:6px 0 0;padding:20px 24px 20px 60px;border-radius:18px;color:#0b0829;
+  background:linear-gradient(115deg,#f4ebd9 0%,#f3eedb 50%,#e5eee0 100%);box-shadow:0 0 0 1px rgb(11 8 41 / .05)}
+.found .brief-sum{position:static;padding:0;border-radius:0;background:none;box-shadow:none}
+.found .bs-mark{left:20px;top:18px}
+.found .brief-sum p{font-size:16.5px;line-height:1.55}
+.found .brief-sum ul{margin:14px 0 0;gap:12px}
+.found .brief-sum li{padding:0 0 0 13px}
+.found .bq{display:inline;font-size:15px;line-height:1.5}
+.found .bw{display:inline;margin:0;font-size:13px;color:#3a3656;white-space:nowrap}
+.found .bw::before{content:"— "}
+.found .brief .narrow{margin:16px 0 0;padding:14px 0 0;border-top:1px solid rgb(11 8 41 / .08)}
+.found .brief .nb{height:28px;padding:0 11px;font-size:13px;color:#0b0829;background:rgb(255 255 255 / .6);box-shadow:none}
+.found .brief .nb:hover{background:rgb(255 255 255 / .9)}
+.found .brief .nb small{color:#3a3656}
+.found .brief .nb[aria-pressed="true"]{background:#2f5a3a;color:#fff}
+.found .brief .nb[aria-pressed="true"] small{color:rgb(255 255 255 / .75)}
+.found .go-on{margin:14px 0 0 4px;gap:4px 22px}
+.found .list{margin-top:26px}
+[data-theme="dark"] .found .brief{color:var(--ink);background:linear-gradient(115deg,rgb(233 178 127 / .13) 0%,rgb(240 203 124 / .09) 50%,rgb(164 199 149 / .15) 100%);box-shadow:0 0 0 1px rgb(255 255 255 / .06)}
+[data-theme="dark"] .found .bw{color:var(--mute)}
+[data-theme="dark"] .found .brief .narrow{border-top-color:rgb(255 255 255 / .08)}
+[data-theme="dark"] .found .brief .nb{color:var(--ink);background:rgb(255 255 255 / .07)}
+[data-theme="dark"] .found .brief .nb:hover{background:rgb(255 255 255 / .12)}
+[data-theme="dark"] .found .brief .nb small{color:var(--mute)}
+[data-theme="dark"] .found .brief .nb[aria-pressed="true"]{background:#b9d8b4;color:#0b0829}
+@media (max-width:640px){
+  .found .brief{padding:16px 16px 16px;border-radius:16px}
+  .found .bs-mark{position:static;display:block;margin:0 0 8px -2px}
+  .found .brief-sum p{font-size:16px}
+  .found .bw{white-space:normal}
+  .found .go-on{margin-left:2px}
+}
+
+/* ---- the summary told, not quoted: each person's point with the number of its source, and the same number on that
+   piece in the list, so the account and where it came from stay tied together. A number plays its piece */
+.cite,.rn{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 4px;border-radius:6px;font-style:normal;font-size:11px;font-weight:600;line-height:1;
+  font-variant-numeric:tabular-nums;color:#2f5a3a;background:rgb(47 90 58 / .12)}
+.cite{margin:0 1px 0 4px;vertical-align:2px;cursor:pointer;transition:background .15s,color .15s}
+.cite:hover,.cite:focus-visible{background:#2f5a3a;color:#fff}
+.rn{margin:0 8px 0 0;vertical-align:2px}
+[data-theme="dark"] .cite,[data-theme="dark"] .rn{color:#b9d8b4;background:rgb(185 216 180 / .14)}
+[data-theme="dark"] .cite:hover,[data-theme="dark"] .cite:focus-visible{background:#b9d8b4;color:#0b0829}
+.found .brief-sum p{font-size:16.5px;line-height:1.65}
+.found .brief-sum p b{font-weight:600}
+@media (max-width:640px){.found .brief-sum p{font-size:16px;line-height:1.6}}
+
+/* the summary's source count, quietly under it */
+.found .drawn{display:block;margin:10px 0 0;font-size:13px;color:#3a3656}
+[data-theme="dark"] .found .drawn{color:var(--mute)}
+.found .brief-sum .nw{white-space:nowrap}
+
+/* ---- the summary's last line names where its people come from; each is a word to tap to hear only from there.
+   Picked ones fill in pine; tapping again lets go */
+.found .brief .drawn{line-height:1.9}
+.pov{display:inline;padding:1px 0;margin:0;border-radius:6px;font:inherit;color:#2f5a3a;font-weight:600;
+  text-decoration:underline;text-decoration-color:rgb(47 90 58 / .35);text-underline-offset:3px;transition:background .15s,color .15s}
+.pov:hover{background:rgb(47 90 58 / .1);box-shadow:0 0 0 2px rgb(47 90 58 / .1)}
+.pov[aria-pressed="true"]{padding:1px 4px;margin:0 1px;box-shadow:none;background:#2f5a3a;color:#fff;text-decoration:none}
+[data-theme="dark"] .pov{color:#b9d8b4;text-decoration-color:rgb(185 216 180 / .4)}
+[data-theme="dark"] .pov:hover{background:rgb(185 216 180 / .12);box-shadow:0 0 0 2px rgb(185 216 180 / .12)}
+[data-theme="dark"] .pov[aria-pressed="true"]{background:#b9d8b4;color:#0b0829}
+.found .brief .drawn{font-size:13.5px}
+
+/* Life tiles are pearl, so their "+N" is too: white with the secondary ink, not the Work tiles' dark green */
+.tile.life .faces .face.more,.tile.life[data-lt="true"] .faces .face.more,.tile.life[aria-pressed="true"] .faces .face.more{background:rgb(255 255 255 / .8);color:#3a3656}
+
+/* the themes heard in a question aren't shown: the question itself is enough */
+.tags{display:none !important}
+.cites .cite + .cite{margin-left:2px}
+
+/* ---- sources, underlined: each claim in the summary is underlined, and pointing at it (or tapping) lights it and
+   opens a small card of the pieces it comes from, each one to play */
+.found .brief{position:relative}
+.src{text-decoration:underline;text-decoration-color:rgb(47 90 58 / .32);text-decoration-thickness:1.5px;text-underline-offset:4px;
+  border-radius:3px;cursor:pointer;transition:background .15s,text-decoration-color .15s;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.src:hover,.src.on,.src:focus-visible{background:rgb(164 199 149 / .28);text-decoration-color:#2f5a3a;outline:none}
+[data-theme="dark"] .src{text-decoration-color:rgb(185 216 180 / .35)}
+[data-theme="dark"] .src:hover,[data-theme="dark"] .src.on,[data-theme="dark"] .src:focus-visible{background:rgb(185 216 180 / .14);text-decoration-color:#b9d8b4}
+.src-pop{position:absolute;z-index:5;width:min(340px,calc(100% - 24px));padding:6px;border-radius:14px;background:#fff;
+  box-shadow:0 1px 2px rgb(11 8 41 / .08),0 10px 30px -8px rgb(11 8 41 / .22);animation:pop-in .16s ease-out both}
+@keyframes pop-in{from{opacity:0;transform:translateY(-3px)}}
+.sp{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:10px;text-align:left;color:#0b0829}
+.sp:hover,.sp:focus-visible{background:#f3eedb;outline:none}
+.sp svg{flex:none;width:12px;height:12px;color:#2f5a3a}
+.sp span{display:grid;gap:1px;min-width:0}
+.sp b{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sp small{font-size:12px;color:#3a3656;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+[data-theme="dark"] .src-pop{background:#1d2a22;box-shadow:0 0 0 1px rgb(255 255 255 / .08),0 10px 30px -8px rgb(0 0 0 / .5)}
+[data-theme="dark"] .sp{color:var(--ink)}
+[data-theme="dark"] .sp:hover,[data-theme="dark"] .sp:focus-visible{background:rgb(255 255 255 / .07)}
+[data-theme="dark"] .sp svg{color:#b9d8b4}
+[data-theme="dark"] .sp small{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.src-pop{animation:none}}
+
+/* ---- the thread: each earlier search keeps its question and what it said, to read back a scroll up; tapping its
+   people brings it to the front, and the one that was there joins the thread */
+.turn{opacity:calc(1 - min(var(--i,0), 3) * .1)}
+.turn-sum{margin:6px 0 0 !important;font-size:14.5px !important;line-height:1.55 !important;font-weight:400 !important;color:#3a3656 !important;letter-spacing:0 !important}
+[data-theme="dark"] .turn-sum{color:var(--mute) !important}
+.thread{padding-bottom:22px;border-bottom:1px solid rgb(11 8 41 / .08)}
+[data-theme="dark"] .thread{border-bottom-color:rgb(255 255 255 / .08)}
+
+/* Life's mic: the pearl of Life's cards (amande, honey, sage) in place of the pine. Switching sides, it keeps time with
+   the tap: the new colour starts pouring in at once, slowly, like milk into coffee
+   (drawn in listen.js); nothing leaves the circle */
+@property --life{syntax:"<number>";inherits:true;initial-value:0}
+holo-mic-orb.mic{transition:transform .35s cubic-bezier(.2,.7,.2,1),--warm .35s ease,--life 3.4s cubic-bezier(.15,.5,.3,1)}
+holo-mic-orb.mic,body holo-mic-orb.mic{--icon-fx:none} /* a plain mark, no glow */
+body.side-life:not(.air):not(.air-ready):not(.air-open) holo-mic-orb.mic{--life:1}
+@media (prefers-reduced-motion:reduce){holo-mic-orb.mic{transition:--life .6s ease}}
+/* no hover glow or colour shift on the mic: it only lifts a little */
+holo-mic-orb.mic,holo-mic-orb.mic:hover,.perch:hover holo-mic-orb.mic{animation:none}
+holo-mic-orb.mic:not([listening]):hover,.perch:hover holo-mic-orb.mic:not([listening]){--halo:hidden}
+/* the Messages count is Haze, the on-air red (#E2705F, #ECA083, #DE7A84 melted together) */
+.waiting{background:linear-gradient(120deg,#d8604f,#c84d42 55%,#c4566a);color:#fff;font-weight:700}
