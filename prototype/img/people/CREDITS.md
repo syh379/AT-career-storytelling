@@ -1,0 +1,15 @@
+Placeholder photos from Unsplash, used under the [Unsplash License](https://unsplash.com/license). The people pictured have nothing to do with what's said beside them in the prototype.
+
+- `priya.jpg`: [amin naderloei](https://unsplash.com/photos/young-woman-with-long-brown-hair-outdoors-FJj9JnT-scY)
+- `mateo.jpg`: [Ernest Flowers](https://unsplash.com/photos/smiling-man-in-black-t-shirt-0pDEAsCT0Oo)
+- `hana.jpg`: [Cunyu 7](https://unsplash.com/photos/a-woman-standing-in-front-of-a-tree-bYPKdhZimic)
+- `theo.jpg`: [NEOM](https://unsplash.com/photos/a-person-standing-on-top-of-a-rocky-hill-gOqBe7ropxM)
+- `amara.jpg`: [Freddy Bwira Mishiki](https://unsplash.com/photos/smiling-girl-in-pink-and-white-stripe-shirt-62GTOD-oY0w)
+- `luis.jpg`: [Marcos Paulo Prado](https://unsplash.com/photos/man-in-black-crew-neck-shirt-0pOlBhSsF80)
+- `bea.jpg`: [Yuliia Martynovych](https://unsplash.com/photos/a-woman-with-a-smile-on-her-face-MhtlBW9CN-8)
+- `omar.jpg`: [Mario Klassen](https://unsplash.com/photos/men-wearing-a-black-eyeglasses-close-up-photography-t8yimzM2bEY)
+- `nell.jpg`: [amirreza momennia](https://unsplash.com/photos/a-woman-wearing-glasses-and-a-black-shirt-QuDxxWypu9U)
+- `ivy.jpg`: [Stuart Isaac Harrier](https://unsplash.com/photos/woman-with-shaved-undercut-in-white-tank-rPwCyHmpZik)
+- `sol.jpg`: [Jennie Razumnaya](https://unsplash.com/photos/paintbrushes-on-colorful-wooden-palette-rixN0q0IamQ)
+- `dana.jpg`: [Taylor Friehl](https://unsplash.com/photos/two-potted-plants-sit-on-a-sunlit-white-windowsill-xtVSnHNvtYI)
+- `kit.jpg`: [Mauro Lima](https://unsplash.com/photos/a-close-up-of-a-cat-looking-at-the-camera-KJHUTrSnQFE)

@@ -1,0 +1,373 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 250" width="1400" height="1000">
+<defs><radialGradient id="b-hi" cx=".3" cy=".22" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".6" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="b-lo" cx=".78" cy=".92" r=".75"><stop offset="0" stop-color="#0b2014" stop-opacity=".24"/><stop offset=".7" stop-color="#0b2014" stop-opacity=".04"/><stop offset="1" stop-color="#0b2014" stop-opacity="0"/></radialGradient><linearGradient id="b-wingtone" x1="0" y1="0" x2="1" y2=".7"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0b2014" stop-opacity=".24"/></linearGradient><radialGradient id="b-cheek"><stop offset="0" stop-color="#f6a088" stop-opacity="1"/><stop offset="1" stop-color="#f39a86" stop-opacity="0"/></radialGradient><linearGradient id="p-belly" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf6ee"/><stop offset="1" stop-color="#efe4d4"/></linearGradient></defs>
+<g id="bird-orange" transform="translate(10 4)">
+<g id="bird-orange-sound-marks" opacity="0" stroke="#efe3cf" stroke-width="1.8" stroke-linecap="round"><path d="M-3 14.6 L0.9 16.4"/><path d="M0.4 10.4 L3 14.2"/></g>
+    <g id="bird-orange-feet" fill="none" stroke="#ee8a3e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19.1 42 L18.4 46 M18.4 46 C16.6 46 15 47.1 14.6 49 M18.4 46 C17.6 46.8 17.1 48 17.2 49.4 M18.4 46 C19.6 46.4 20.4 47.5 20.3 49"/>
+      <path d="M27.6 41.8 L28 46.8 M28 46.8 C26.2 46.9 24.9 48.6 24.8 50.6 M28 46.8 C27.4 47.8 27.2 49.4 27.5 51 M28 46.8 C29.4 47.4 30.4 48.8 30.3 50.6"/></g>
+    <g id="bird-orange-body"><g id="bird-orange-head">
+      <g id="bird-orange-tail"><path d="M39 30 C40.6 26.6 43.2 24.4 46 24.2 C48.6 24 49.8 26 49 28.2 C48 30.8 45 32.6 42 33.2 Z" fill="#e9b27f"/><path d="M39 30 C40.6 26.6 43.2 24.4 46 24.2 C48.6 24 49.8 26 49 28.2 C48 30.8 45 32.6 42 33.2 Z" fill="url(#b-hi)"/><path d="M39 30 C40.6 26.6 43.2 24.4 46 24.2 C48.6 24 49.8 26 49 28.2 C48 30.8 45 32.6 42 33.2 Z" fill="url(#b-lo)"/></g>
+      <path d="M20.4 9.6 C19.2 7.4 19.6 5 21.6 4.4 C23.2 4 24.4 5.2 23.8 6.4" fill="none" stroke="#e9b27f" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M23 8.9 C13.5 8.9 6 17.5 6 27.5 C6 36 12.6 42.6 21.8 42.6 C30 42.6 36.5 40 40.5 36.2 C42.4 34.4 43.6 33 44 31.8 C41.4 25.4 38.6 20.4 35.6 16.2 C32.4 11.8 28.4 8.9 23 8.9 Z" fill="#e9b27f"/>
+      <path d="M23 8.9 C13.5 8.9 6 17.5 6 27.5 C6 36 12.6 42.6 21.8 42.6 C30 42.6 36.5 40 40.5 36.2 C42.4 34.4 43.6 33 44 31.8 C41.4 25.4 38.6 20.4 35.6 16.2 C32.4 11.8 28.4 8.9 23 8.9 Z" fill="url(#b-hi)"/><path d="M23 8.9 C13.5 8.9 6 17.5 6 27.5 C6 36 12.6 42.6 21.8 42.6 C30 42.6 36.5 40 40.5 36.2 C42.4 34.4 43.6 33 44 31.8 C41.4 25.4 38.6 20.4 35.6 16.2 C32.4 11.8 28.4 8.9 23 8.9 Z" fill="url(#b-lo)"/>
+      <g id="bird-orange-wing"><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="#b9783f"/><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="url(#b-wingtone)"/></g>
+      <ellipse cx="17.9" cy="26.6" rx="3.8" ry="2.8" fill="url(#b-cheek)"/>
+      <path d="M6.4 21.1 C4.8 22 2.9 23.2 1.5 24.1 C0.9 24.5 1 25.3 1.6 25.5 C3.6 26.4 5.6 27.1 7.5 27.4 C8.4 25.4 8.1 22.9 6.4 21.1 Z" fill="#e8823a"/>
+      <path d="M6.4 21.1 C4.8 22 2.9 23.2 1.5 24.1 C1.1 24.4 1.1 24.8 1.4 25 C3.7 24.6 6 24.4 8.1 24.6 C8 23.3 7.5 22.1 6.4 21.1 Z" fill="#f6a65a"/>
+      <path d="M2.4 23.8 C3.8 23 5 22.3 6 21.9" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".55" stroke-linecap="round"/>
+      <g id="bird-orange-eyes-open"><ellipse cx="13.9" cy="20.8" rx="2.4" ry="2.7" fill="#0b0f0c"/><circle cx="13.1" cy="19.7" r=".85" fill="#fff"/></g>
+      <path id="bird-orange-eyes-closed" opacity="0" d="M11.4 21.1 Q13.9 23.4 16.4 21.1" fill="none" stroke="#0b0f0c" stroke-width="1.2" stroke-linecap="round"/>
+    </g></g>
+</g>
+<g id="bird-green" transform="translate(80 4)">
+<g id="bird-green-sound-marks" opacity="0" stroke="#efe3cf" stroke-width="1.8" stroke-linecap="round"><path d="M-3 14.6 L0.9 16.4"/><path d="M0.4 10.4 L3 14.2"/></g>
+    <g id="bird-green-feet" fill="none" stroke="#ee8a3e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19.1 42 L18.4 46 M18.4 46 C16.6 46 15 47.1 14.6 49 M18.4 46 C17.6 46.8 17.1 48 17.2 49.4 M18.4 46 C19.6 46.4 20.4 47.5 20.3 49"/>
+      <path d="M27.6 41.8 L28 46.8 M28 46.8 C26.2 46.9 24.9 48.6 24.8 50.6 M28 46.8 C27.4 47.8 27.2 49.4 27.5 51 M28 46.8 C29.4 47.4 30.4 48.8 30.3 50.6"/></g>
+    <g id="bird-green-body"><g id="bird-green-head">
+      <g id="bird-green-tail"><path d="M39 30 C40.6 26.6 43.2 24.4 46 24.2 C48.6 24 49.8 26 49 28.2 C48 30.8 45 32.6 42 33.2 Z" fill="#a4c795"/><path d="M39 30 C40.6 26.6 43.2 24.4 46 24.2 C48.6 24 49.8 26 49 28.2 C48 30.8 45 32.6 42 33.2 Z" fill="url(#b-hi)"/><path d="M39 30 C40.6 26.6 43.2 24.4 46 24.2 C48.6 24 49.8 26 49 28.2 C48 30.8 45 32.6 42 33.2 Z" fill="url(#b-lo)"/></g>
+      <path d="M20.4 9.6 C19.2 7.4 19.6 5 21.6 4.4 C23.2 4 24.4 5.2 23.8 6.4" fill="none" stroke="#a4c795" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M23 8.9 C13.5 8.9 6 17.5 6 27.5 C6 36 12.6 42.6 21.8 42.6 C30 42.6 36.5 40 40.5 36.2 C42.4 34.4 43.6 33 44 31.8 C41.4 25.4 38.6 20.4 35.6 16.2 C32.4 11.8 28.4 8.9 23 8.9 Z" fill="#a4c795"/>
+      <path d="M23 8.9 C13.5 8.9 6 17.5 6 27.5 C6 36 12.6 42.6 21.8 42.6 C30 42.6 36.5 40 40.5 36.2 C42.4 34.4 43.6 33 44 31.8 C41.4 25.4 38.6 20.4 35.6 16.2 C32.4 11.8 28.4 8.9 23 8.9 Z" fill="url(#b-hi)"/><path d="M23 8.9 C13.5 8.9 6 17.5 6 27.5 C6 36 12.6 42.6 21.8 42.6 C30 42.6 36.5 40 40.5 36.2 C42.4 34.4 43.6 33 44 31.8 C41.4 25.4 38.6 20.4 35.6 16.2 C32.4 11.8 28.4 8.9 23 8.9 Z" fill="url(#b-lo)"/>
+      <g id="bird-green-wing"><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="#5f8a52"/><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="url(#b-wingtone)"/></g>
+      <ellipse cx="17.9" cy="26.6" rx="3.8" ry="2.8" fill="url(#b-cheek)"/>
+      <path d="M6.4 21.1 C4.8 22 2.9 23.2 1.5 24.1 C0.9 24.5 1 25.3 1.6 25.5 C3.6 26.4 5.6 27.1 7.5 27.4 C8.4 25.4 8.1 22.9 6.4 21.1 Z" fill="#e8823a"/>
+      <path d="M6.4 21.1 C4.8 22 2.9 23.2 1.5 24.1 C1.1 24.4 1.1 24.8 1.4 25 C3.7 24.6 6 24.4 8.1 24.6 C8 23.3 7.5 22.1 6.4 21.1 Z" fill="#f6a65a"/>
+      <path d="M2.4 23.8 C3.8 23 5 22.3 6 21.9" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".55" stroke-linecap="round"/>
+      <g id="bird-green-eyes-open"><ellipse cx="13.9" cy="20.8" rx="2.4" ry="2.7" fill="#0b0f0c"/><circle cx="13.1" cy="19.7" r=".85" fill="#fff"/></g>
+      <path id="bird-green-eyes-closed" opacity="0" d="M11.4 21.1 Q13.9 23.4 16.4 21.1" fill="none" stroke="#0b0f0c" stroke-width="1.2" stroke-linecap="round"/>
+    </g></g>
+</g>
+<g id="bird-blue" transform="translate(150 4)">
+<g id="bird-blue-sound-marks" opacity="0" stroke="#efe3cf" stroke-width="1.8" stroke-linecap="round"><path d="M-3 14.6 L0.9 16.4"/><path d="M0.4 10.4 L3 14.2"/></g>
+    <g id="bird-blue-feet" fill="none" stroke="#ee8a3e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19.1 42 L18.4 46 M18.4 46 C16.6 46 15 47.1 14.6 49 M18.4 46 C17.6 46.8 17.1 48 17.2 49.4 M18.4 46 C19.6 46.4 20.4 47.5 20.3 49"/>
+      <path d="M27.6 41.8 L28 46.8 M28 46.8 C26.2 46.9 24.9 48.6 24.8 50.6 M28 46.8 C27.4 47.8 27.2 49.4 27.5 51 M28 46.8 C29.4 47.4 30.4 48.8 30.3 50.6"/></g>
+    <g id="bird-blue-body"><g id="bird-blue-head">
+      <g id="bird-blue-tail"><path d="M39 30 C40.6 26.6 43.2 24.4 46 24.2 C48.6 24 49.8 26 49 28.2 C48 30.8 45 32.6 42 33.2 Z" fill="#8b9be0"/><path d="M39 30 C40.6 26.6 43.2 24.4 46 24.2 C48.6 24 49.8 26 49 28.2 C48 30.8 45 32.6 42 33.2 Z" fill="url(#b-hi)"/><path d="M39 30 C40.6 26.6 43.2 24.4 46 24.2 C48.6 24 49.8 26 49 28.2 C48 30.8 45 32.6 42 33.2 Z" fill="url(#b-lo)"/></g>
+      <path d="M20.4 9.6 C19.2 7.4 19.6 5 21.6 4.4 C23.2 4 24.4 5.2 23.8 6.4" fill="none" stroke="#8b9be0" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M23 8.9 C13.5 8.9 6 17.5 6 27.5 C6 36 12.6 42.6 21.8 42.6 C30 42.6 36.5 40 40.5 36.2 C42.4 34.4 43.6 33 44 31.8 C41.4 25.4 38.6 20.4 35.6 16.2 C32.4 11.8 28.4 8.9 23 8.9 Z" fill="#8b9be0"/>
+      <path d="M23 8.9 C13.5 8.9 6 17.5 6 27.5 C6 36 12.6 42.6 21.8 42.6 C30 42.6 36.5 40 40.5 36.2 C42.4 34.4 43.6 33 44 31.8 C41.4 25.4 38.6 20.4 35.6 16.2 C32.4 11.8 28.4 8.9 23 8.9 Z" fill="url(#b-hi)"/><path d="M23 8.9 C13.5 8.9 6 17.5 6 27.5 C6 36 12.6 42.6 21.8 42.6 C30 42.6 36.5 40 40.5 36.2 C42.4 34.4 43.6 33 44 31.8 C41.4 25.4 38.6 20.4 35.6 16.2 C32.4 11.8 28.4 8.9 23 8.9 Z" fill="url(#b-lo)"/>
+      <g id="bird-blue-wing"><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="#5361a8"/><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="url(#b-wingtone)"/></g>
+      <ellipse cx="17.9" cy="26.6" rx="3.8" ry="2.8" fill="url(#b-cheek)"/>
+      <path d="M6.4 21.1 C4.8 22 2.9 23.2 1.5 24.1 C0.9 24.5 1 25.3 1.6 25.5 C3.6 26.4 5.6 27.1 7.5 27.4 C8.4 25.4 8.1 22.9 6.4 21.1 Z" fill="#e8823a"/>
+      <path d="M6.4 21.1 C4.8 22 2.9 23.2 1.5 24.1 C1.1 24.4 1.1 24.8 1.4 25 C3.7 24.6 6 24.4 8.1 24.6 C8 23.3 7.5 22.1 6.4 21.1 Z" fill="#f6a65a"/>
+      <path d="M2.4 23.8 C3.8 23 5 22.3 6 21.9" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".55" stroke-linecap="round"/>
+      <g id="bird-blue-eyes-open"><ellipse cx="13.9" cy="20.8" rx="2.4" ry="2.7" fill="#0b0f0c"/><circle cx="13.1" cy="19.7" r=".85" fill="#fff"/></g>
+      <path id="bird-blue-eyes-closed" opacity="0" d="M11.4 21.1 Q13.9 23.4 16.4 21.1" fill="none" stroke="#0b0f0c" stroke-width="1.2" stroke-linecap="round"/>
+    </g></g>
+</g>
+<g id="bird-yellow" transform="translate(220 4)">
+<g id="bird-yellow-sound-marks" opacity="0" stroke="#efe3cf" stroke-width="1.8" stroke-linecap="round"><path d="M-3 14.6 L0.9 16.4"/><path d="M0.4 10.4 L3 14.2"/></g>
+    <g id="bird-yellow-feet" fill="none" stroke="#ee8a3e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19.1 42 L18.4 46 M18.4 46 C16.6 46 15 47.1 14.6 49 M18.4 46 C17.6 46.8 17.1 48 17.2 49.4 M18.4 46 C19.6 46.4 20.4 47.5 20.3 49"/>
+      <path d="M27.6 41.8 L28 46.8 M28 46.8 C26.2 46.9 24.9 48.6 24.8 50.6 M28 46.8 C27.4 47.8 27.2 49.4 27.5 51 M28 46.8 C29.4 47.4 30.4 48.8 30.3 50.6"/></g>
+    <g id="bird-yellow-body"><g id="bird-yellow-head">
+      <g id="bird-yellow-tail"><path d="M39 30 C40.6 26.6 43.2 24.4 46 24.2 C48.6 24 49.8 26 49 28.2 C48 30.8 45 32.6 42 33.2 Z" fill="#f0cb7c"/><path d="M39 30 C40.6 26.6 43.2 24.4 46 24.2 C48.6 24 49.8 26 49 28.2 C48 30.8 45 32.6 42 33.2 Z" fill="url(#b-hi)"/><path d="M39 30 C40.6 26.6 43.2 24.4 46 24.2 C48.6 24 49.8 26 49 28.2 C48 30.8 45 32.6 42 33.2 Z" fill="url(#b-lo)"/></g>
+      <path d="M20.4 9.6 C19.2 7.4 19.6 5 21.6 4.4 C23.2 4 24.4 5.2 23.8 6.4" fill="none" stroke="#f0cb7c" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M23 8.9 C13.5 8.9 6 17.5 6 27.5 C6 36 12.6 42.6 21.8 42.6 C30 42.6 36.5 40 40.5 36.2 C42.4 34.4 43.6 33 44 31.8 C41.4 25.4 38.6 20.4 35.6 16.2 C32.4 11.8 28.4 8.9 23 8.9 Z" fill="#f0cb7c"/>
+      <path d="M23 8.9 C13.5 8.9 6 17.5 6 27.5 C6 36 12.6 42.6 21.8 42.6 C30 42.6 36.5 40 40.5 36.2 C42.4 34.4 43.6 33 44 31.8 C41.4 25.4 38.6 20.4 35.6 16.2 C32.4 11.8 28.4 8.9 23 8.9 Z" fill="url(#b-hi)"/><path d="M23 8.9 C13.5 8.9 6 17.5 6 27.5 C6 36 12.6 42.6 21.8 42.6 C30 42.6 36.5 40 40.5 36.2 C42.4 34.4 43.6 33 44 31.8 C41.4 25.4 38.6 20.4 35.6 16.2 C32.4 11.8 28.4 8.9 23 8.9 Z" fill="url(#b-lo)"/>
+      <g id="bird-yellow-wing"><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="#b78d34"/><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="url(#b-wingtone)"/></g>
+      <ellipse cx="17.9" cy="26.6" rx="3.8" ry="2.8" fill="url(#b-cheek)"/>
+      <path d="M6.4 21.1 C4.8 22 2.9 23.2 1.5 24.1 C0.9 24.5 1 25.3 1.6 25.5 C3.6 26.4 5.6 27.1 7.5 27.4 C8.4 25.4 8.1 22.9 6.4 21.1 Z" fill="#e8823a"/>
+      <path d="M6.4 21.1 C4.8 22 2.9 23.2 1.5 24.1 C1.1 24.4 1.1 24.8 1.4 25 C3.7 24.6 6 24.4 8.1 24.6 C8 23.3 7.5 22.1 6.4 21.1 Z" fill="#f6a65a"/>
+      <path d="M2.4 23.8 C3.8 23 5 22.3 6 21.9" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".55" stroke-linecap="round"/>
+      <g id="bird-yellow-eyes-open"><ellipse cx="13.9" cy="20.8" rx="2.4" ry="2.7" fill="#0b0f0c"/><circle cx="13.1" cy="19.7" r=".85" fill="#fff"/></g>
+      <path id="bird-yellow-eyes-closed" opacity="0" d="M11.4 21.1 Q13.9 23.4 16.4 21.1" fill="none" stroke="#0b0f0c" stroke-width="1.2" stroke-linecap="round"/>
+    </g></g>
+</g>
+<g id="bird-deep-green" transform="translate(290 4)">
+<g id="bird-deep-green-sound-marks" opacity="0" stroke="#efe3cf" stroke-width="1.8" stroke-linecap="round"><path d="M-3 14.6 L0.9 16.4"/><path d="M0.4 10.4 L3 14.2"/></g>
+    <g id="bird-deep-green-feet" fill="none" stroke="#ee8a3e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19.1 42 L18.4 46 M18.4 46 C16.6 46 15 47.1 14.6 49 M18.4 46 C17.6 46.8 17.1 48 17.2 49.4 M18.4 46 C19.6 46.4 20.4 47.5 20.3 49"/>
+      <path d="M27.6 41.8 L28 46.8 M28 46.8 C26.2 46.9 24.9 48.6 24.8 50.6 M28 46.8 C27.4 47.8 27.2 49.4 27.5 51 M28 46.8 C29.4 47.4 30.4 48.8 30.3 50.6"/></g>
+    <g id="bird-deep-green-body"><g id="bird-deep-green-head">
+      <g id="bird-deep-green-tail"><path d="M39 30 C40.6 26.6 43.2 24.4 46 24.2 C48.6 24 49.8 26 49 28.2 C48 30.8 45 32.6 42 33.2 Z" fill="#7fb27f"/><path d="M39 30 C40.6 26.6 43.2 24.4 46 24.2 C48.6 24 49.8 26 49 28.2 C48 30.8 45 32.6 42 33.2 Z" fill="url(#b-hi)"/><path d="M39 30 C40.6 26.6 43.2 24.4 46 24.2 C48.6 24 49.8 26 49 28.2 C48 30.8 45 32.6 42 33.2 Z" fill="url(#b-lo)"/></g>
+      <path d="M20.4 9.6 C19.2 7.4 19.6 5 21.6 4.4 C23.2 4 24.4 5.2 23.8 6.4" fill="none" stroke="#7fb27f" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M23 8.9 C13.5 8.9 6 17.5 6 27.5 C6 36 12.6 42.6 21.8 42.6 C30 42.6 36.5 40 40.5 36.2 C42.4 34.4 43.6 33 44 31.8 C41.4 25.4 38.6 20.4 35.6 16.2 C32.4 11.8 28.4 8.9 23 8.9 Z" fill="#7fb27f"/>
+      <path d="M23 8.9 C13.5 8.9 6 17.5 6 27.5 C6 36 12.6 42.6 21.8 42.6 C30 42.6 36.5 40 40.5 36.2 C42.4 34.4 43.6 33 44 31.8 C41.4 25.4 38.6 20.4 35.6 16.2 C32.4 11.8 28.4 8.9 23 8.9 Z" fill="url(#b-hi)"/><path d="M23 8.9 C13.5 8.9 6 17.5 6 27.5 C6 36 12.6 42.6 21.8 42.6 C30 42.6 36.5 40 40.5 36.2 C42.4 34.4 43.6 33 44 31.8 C41.4 25.4 38.6 20.4 35.6 16.2 C32.4 11.8 28.4 8.9 23 8.9 Z" fill="url(#b-lo)"/>
+      <g id="bird-deep-green-wing"><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="#4f7f52"/><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="url(#b-wingtone)"/></g>
+      <ellipse cx="17.9" cy="26.6" rx="3.8" ry="2.8" fill="url(#b-cheek)"/>
+      <path d="M6.4 21.1 C4.8 22 2.9 23.2 1.5 24.1 C0.9 24.5 1 25.3 1.6 25.5 C3.6 26.4 5.6 27.1 7.5 27.4 C8.4 25.4 8.1 22.9 6.4 21.1 Z" fill="#e8823a"/>
+      <path d="M6.4 21.1 C4.8 22 2.9 23.2 1.5 24.1 C1.1 24.4 1.1 24.8 1.4 25 C3.7 24.6 6 24.4 8.1 24.6 C8 23.3 7.5 22.1 6.4 21.1 Z" fill="#f6a65a"/>
+      <path d="M2.4 23.8 C3.8 23 5 22.3 6 21.9" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width=".55" stroke-linecap="round"/>
+      <g id="bird-deep-green-eyes-open"><ellipse cx="13.9" cy="20.8" rx="2.4" ry="2.7" fill="#0b0f0c"/><circle cx="13.1" cy="19.7" r=".85" fill="#fff"/></g>
+      <path id="bird-deep-green-eyes-closed" opacity="0" d="M11.4 21.1 Q13.9 23.4 16.4 21.1" fill="none" stroke="#0b0f0c" stroke-width="1.2" stroke-linecap="round"/>
+    </g></g>
+</g>
+<g id="penguin-orange" transform="translate(10 66)">
+<g id="penguin-orange-sound-marks" opacity="0" stroke="#f3c766" stroke-width="1.9" stroke-linecap="round"><path d="M10.9 7.1 L13.9 9.5"/><path d="M15.1 4.4 L16 7.8"/></g>
+    <g id="penguin-orange-feet"><path d="M17 45.6 C17 43.8 19 42.8 21 43 C23.4 43.2 24.4 44.6 24 45.8 C22.4 46.4 18.8 46.6 17 45.6 Z" fill="#ee8a3e"/>
+      <path d="M29.8 45.6 C29.8 43.8 31.8 42.8 33.8 43 C36.2 43.2 37.2 44.6 36.8 45.8 C35.2 46.4 31.6 46.6 29.8 45.6 Z" fill="#ee8a3e"/></g>
+    <g id="penguin-orange-body"><g id="penguin-orange-head">
+      <path d="M28.6 9.4 C27.6 6.6 28.4 4.4 30.4 4.3 C32 4.3 32.2 6.6 30.8 9.4 Z M31.6 9.8 C31.8 7.6 33.2 6.4 34.8 6.8 C36 7.2 35.6 9 33.6 10.6 Z" fill="#b9783f"/>
+      <g id="penguin-orange-left-flipper"><path d="M12.4 23 C10 21.4 7.2 21.2 6.4 22.8 C5.6 24.6 7.4 29.4 10.6 32.4 Z" fill="#b9783f"/><path d="M12.4 23 C10 21.4 7.2 21.2 6.4 22.8 C5.6 24.6 7.4 29.4 10.6 32.4 Z" fill="url(#b-wingtone)"/></g>
+      <path d="M27 8.3 C17 8.3 11.4 16.5 10.6 26 C9.8 36 15 43.6 27.5 43.8 C38 44 45 40 45 31 C45 18.5 38.5 8.3 27 8.3 Z" fill="#b9783f"/>
+      <path d="M27 8.3 C17 8.3 11.4 16.5 10.6 26 C9.8 36 15 43.6 27.5 43.8 C38 44 45 40 45 31 C45 18.5 38.5 8.3 27 8.3 Z" fill="url(#b-hi)"/><path d="M27 8.3 C17 8.3 11.4 16.5 10.6 26 C9.8 36 15 43.6 27.5 43.8 C38 44 45 40 45 31 C45 18.5 38.5 8.3 27 8.3 Z" fill="url(#b-lo)"/>
+      <path d="M13.4 19.4 C15.5 16.8 19 15.9 23.5 16.1 C27 16.3 30 16.5 33 17.3 C36.8 18.5 39.2 22.8 39.6 28.2 C40 36.6 35.6 43.4 27 43.6 C18 43.8 11.6 39.6 10.6 31 C10 26 11 22 13.4 19.4 Z" fill="url(#p-belly)"/><path d="M13.4 19.4 C15.5 16.8 19 15.9 23.5 16.1 C27 16.3 30 16.5 33 17.3 C36.8 18.5 39.2 22.8 39.6 28.2 C40 36.6 35.6 43.4 27 43.6 C18 43.8 11.6 39.6 10.6 31 C10 26 11 22 13.4 19.4 Z" fill="url(#b-lo)" opacity=".6"/>
+      <g id="penguin-orange-right-flipper"><path d="M37 27.6 C41 24.4 47.2 22.8 49.8 24.2 C51.4 25.2 50 28.6 46.6 31.2 C43.6 33.6 40.4 35.2 38.4 35 C36.4 34.6 35.4 31.6 36 29.6 C36.2 28.6 36.6 28 37 27.6 Z" fill="#b9783f"/><path d="M37 27.6 C41 24.4 47.2 22.8 49.8 24.2 C51.4 25.2 50 28.6 46.6 31.2 C43.6 33.6 40.4 35.2 38.4 35 C36.4 34.6 35.4 31.6 36 29.6 C36.2 28.6 36.6 28 37 27.6 Z" fill="url(#b-wingtone)"/></g>
+      <g id="penguin-orange-eyes-open" fill="none" stroke="#1d2130" stroke-width="1.3" stroke-linecap="round"><path d="M16.9 14.4 Q19 11.8 21.2 14.2"/><path d="M27.8 15.2 Q30.1 12.8 32.4 15.2"/></g>
+      <g id="penguin-orange-eyes-closed" opacity="0" fill="none" stroke="#1d2130" stroke-width="1.2" stroke-linecap="round"><path d="M17 13.6 H21"/><path d="M28 14.4 H32.2"/></g>
+      <path d="M20.2 16.2 C21.8 15.4 24.4 15.4 25.6 16.4 C25.2 18.2 23.8 19.4 22.6 19.4 C21.4 19.2 20.4 17.8 20.2 16.2 Z" fill="#ee8a3e"/>
+      <path d="M20.2 16.2 C21.8 15.4 24.4 15.4 25.6 16.4 C24.4 17.2 21.6 17.3 20.2 16.2 Z" fill="#f5ad66"/>
+    </g></g>
+</g>
+<g id="penguin-green" transform="translate(80 66)">
+<g id="penguin-green-sound-marks" opacity="0" stroke="#f3c766" stroke-width="1.9" stroke-linecap="round"><path d="M10.9 7.1 L13.9 9.5"/><path d="M15.1 4.4 L16 7.8"/></g>
+    <g id="penguin-green-feet"><path d="M17 45.6 C17 43.8 19 42.8 21 43 C23.4 43.2 24.4 44.6 24 45.8 C22.4 46.4 18.8 46.6 17 45.6 Z" fill="#ee8a3e"/>
+      <path d="M29.8 45.6 C29.8 43.8 31.8 42.8 33.8 43 C36.2 43.2 37.2 44.6 36.8 45.8 C35.2 46.4 31.6 46.6 29.8 45.6 Z" fill="#ee8a3e"/></g>
+    <g id="penguin-green-body"><g id="penguin-green-head">
+      <path d="M28.6 9.4 C27.6 6.6 28.4 4.4 30.4 4.3 C32 4.3 32.2 6.6 30.8 9.4 Z M31.6 9.8 C31.8 7.6 33.2 6.4 34.8 6.8 C36 7.2 35.6 9 33.6 10.6 Z" fill="#5f8a52"/>
+      <g id="penguin-green-left-flipper"><path d="M12.4 23 C10 21.4 7.2 21.2 6.4 22.8 C5.6 24.6 7.4 29.4 10.6 32.4 Z" fill="#5f8a52"/><path d="M12.4 23 C10 21.4 7.2 21.2 6.4 22.8 C5.6 24.6 7.4 29.4 10.6 32.4 Z" fill="url(#b-wingtone)"/></g>
+      <path d="M27 8.3 C17 8.3 11.4 16.5 10.6 26 C9.8 36 15 43.6 27.5 43.8 C38 44 45 40 45 31 C45 18.5 38.5 8.3 27 8.3 Z" fill="#5f8a52"/>
+      <path d="M27 8.3 C17 8.3 11.4 16.5 10.6 26 C9.8 36 15 43.6 27.5 43.8 C38 44 45 40 45 31 C45 18.5 38.5 8.3 27 8.3 Z" fill="url(#b-hi)"/><path d="M27 8.3 C17 8.3 11.4 16.5 10.6 26 C9.8 36 15 43.6 27.5 43.8 C38 44 45 40 45 31 C45 18.5 38.5 8.3 27 8.3 Z" fill="url(#b-lo)"/>
+      <path d="M13.4 19.4 C15.5 16.8 19 15.9 23.5 16.1 C27 16.3 30 16.5 33 17.3 C36.8 18.5 39.2 22.8 39.6 28.2 C40 36.6 35.6 43.4 27 43.6 C18 43.8 11.6 39.6 10.6 31 C10 26 11 22 13.4 19.4 Z" fill="url(#p-belly)"/><path d="M13.4 19.4 C15.5 16.8 19 15.9 23.5 16.1 C27 16.3 30 16.5 33 17.3 C36.8 18.5 39.2 22.8 39.6 28.2 C40 36.6 35.6 43.4 27 43.6 C18 43.8 11.6 39.6 10.6 31 C10 26 11 22 13.4 19.4 Z" fill="url(#b-lo)" opacity=".6"/>
+      <g id="penguin-green-right-flipper"><path d="M37 27.6 C41 24.4 47.2 22.8 49.8 24.2 C51.4 25.2 50 28.6 46.6 31.2 C43.6 33.6 40.4 35.2 38.4 35 C36.4 34.6 35.4 31.6 36 29.6 C36.2 28.6 36.6 28 37 27.6 Z" fill="#5f8a52"/><path d="M37 27.6 C41 24.4 47.2 22.8 49.8 24.2 C51.4 25.2 50 28.6 46.6 31.2 C43.6 33.6 40.4 35.2 38.4 35 C36.4 34.6 35.4 31.6 36 29.6 C36.2 28.6 36.6 28 37 27.6 Z" fill="url(#b-wingtone)"/></g>
+      <g id="penguin-green-eyes-open" fill="none" stroke="#1d2130" stroke-width="1.3" stroke-linecap="round"><path d="M16.9 14.4 Q19 11.8 21.2 14.2"/><path d="M27.8 15.2 Q30.1 12.8 32.4 15.2"/></g>
+      <g id="penguin-green-eyes-closed" opacity="0" fill="none" stroke="#1d2130" stroke-width="1.2" stroke-linecap="round"><path d="M17 13.6 H21"/><path d="M28 14.4 H32.2"/></g>
+      <path d="M20.2 16.2 C21.8 15.4 24.4 15.4 25.6 16.4 C25.2 18.2 23.8 19.4 22.6 19.4 C21.4 19.2 20.4 17.8 20.2 16.2 Z" fill="#ee8a3e"/>
+      <path d="M20.2 16.2 C21.8 15.4 24.4 15.4 25.6 16.4 C24.4 17.2 21.6 17.3 20.2 16.2 Z" fill="#f5ad66"/>
+    </g></g>
+</g>
+<g id="penguin-blue" transform="translate(150 66)">
+<g id="penguin-blue-sound-marks" opacity="0" stroke="#f3c766" stroke-width="1.9" stroke-linecap="round"><path d="M10.9 7.1 L13.9 9.5"/><path d="M15.1 4.4 L16 7.8"/></g>
+    <g id="penguin-blue-feet"><path d="M17 45.6 C17 43.8 19 42.8 21 43 C23.4 43.2 24.4 44.6 24 45.8 C22.4 46.4 18.8 46.6 17 45.6 Z" fill="#ee8a3e"/>
+      <path d="M29.8 45.6 C29.8 43.8 31.8 42.8 33.8 43 C36.2 43.2 37.2 44.6 36.8 45.8 C35.2 46.4 31.6 46.6 29.8 45.6 Z" fill="#ee8a3e"/></g>
+    <g id="penguin-blue-body"><g id="penguin-blue-head">
+      <path d="M28.6 9.4 C27.6 6.6 28.4 4.4 30.4 4.3 C32 4.3 32.2 6.6 30.8 9.4 Z M31.6 9.8 C31.8 7.6 33.2 6.4 34.8 6.8 C36 7.2 35.6 9 33.6 10.6 Z" fill="#5361a8"/>
+      <g id="penguin-blue-left-flipper"><path d="M12.4 23 C10 21.4 7.2 21.2 6.4 22.8 C5.6 24.6 7.4 29.4 10.6 32.4 Z" fill="#5361a8"/><path d="M12.4 23 C10 21.4 7.2 21.2 6.4 22.8 C5.6 24.6 7.4 29.4 10.6 32.4 Z" fill="url(#b-wingtone)"/></g>
+      <path d="M27 8.3 C17 8.3 11.4 16.5 10.6 26 C9.8 36 15 43.6 27.5 43.8 C38 44 45 40 45 31 C45 18.5 38.5 8.3 27 8.3 Z" fill="#5361a8"/>
+      <path d="M27 8.3 C17 8.3 11.4 16.5 10.6 26 C9.8 36 15 43.6 27.5 43.8 C38 44 45 40 45 31 C45 18.5 38.5 8.3 27 8.3 Z" fill="url(#b-hi)"/><path d="M27 8.3 C17 8.3 11.4 16.5 10.6 26 C9.8 36 15 43.6 27.5 43.8 C38 44 45 40 45 31 C45 18.5 38.5 8.3 27 8.3 Z" fill="url(#b-lo)"/>
+      <path d="M13.4 19.4 C15.5 16.8 19 15.9 23.5 16.1 C27 16.3 30 16.5 33 17.3 C36.8 18.5 39.2 22.8 39.6 28.2 C40 36.6 35.6 43.4 27 43.6 C18 43.8 11.6 39.6 10.6 31 C10 26 11 22 13.4 19.4 Z" fill="url(#p-belly)"/><path d="M13.4 19.4 C15.5 16.8 19 15.9 23.5 16.1 C27 16.3 30 16.5 33 17.3 C36.8 18.5 39.2 22.8 39.6 28.2 C40 36.6 35.6 43.4 27 43.6 C18 43.8 11.6 39.6 10.6 31 C10 26 11 22 13.4 19.4 Z" fill="url(#b-lo)" opacity=".6"/>
+      <g id="penguin-blue-right-flipper"><path d="M37 27.6 C41 24.4 47.2 22.8 49.8 24.2 C51.4 25.2 50 28.6 46.6 31.2 C43.6 33.6 40.4 35.2 38.4 35 C36.4 34.6 35.4 31.6 36 29.6 C36.2 28.6 36.6 28 37 27.6 Z" fill="#5361a8"/><path d="M37 27.6 C41 24.4 47.2 22.8 49.8 24.2 C51.4 25.2 50 28.6 46.6 31.2 C43.6 33.6 40.4 35.2 38.4 35 C36.4 34.6 35.4 31.6 36 29.6 C36.2 28.6 36.6 28 37 27.6 Z" fill="url(#b-wingtone)"/></g>
+      <g id="penguin-blue-eyes-open" fill="none" stroke="#1d2130" stroke-width="1.3" stroke-linecap="round"><path d="M16.9 14.4 Q19 11.8 21.2 14.2"/><path d="M27.8 15.2 Q30.1 12.8 32.4 15.2"/></g>
+      <g id="penguin-blue-eyes-closed" opacity="0" fill="none" stroke="#1d2130" stroke-width="1.2" stroke-linecap="round"><path d="M17 13.6 H21"/><path d="M28 14.4 H32.2"/></g>
+      <path d="M20.2 16.2 C21.8 15.4 24.4 15.4 25.6 16.4 C25.2 18.2 23.8 19.4 22.6 19.4 C21.4 19.2 20.4 17.8 20.2 16.2 Z" fill="#ee8a3e"/>
+      <path d="M20.2 16.2 C21.8 15.4 24.4 15.4 25.6 16.4 C24.4 17.2 21.6 17.3 20.2 16.2 Z" fill="#f5ad66"/>
+    </g></g>
+</g>
+<g id="penguin-yellow" transform="translate(220 66)">
+<g id="penguin-yellow-sound-marks" opacity="0" stroke="#f3c766" stroke-width="1.9" stroke-linecap="round"><path d="M10.9 7.1 L13.9 9.5"/><path d="M15.1 4.4 L16 7.8"/></g>
+    <g id="penguin-yellow-feet"><path d="M17 45.6 C17 43.8 19 42.8 21 43 C23.4 43.2 24.4 44.6 24 45.8 C22.4 46.4 18.8 46.6 17 45.6 Z" fill="#ee8a3e"/>
+      <path d="M29.8 45.6 C29.8 43.8 31.8 42.8 33.8 43 C36.2 43.2 37.2 44.6 36.8 45.8 C35.2 46.4 31.6 46.6 29.8 45.6 Z" fill="#ee8a3e"/></g>
+    <g id="penguin-yellow-body"><g id="penguin-yellow-head">
+      <path d="M28.6 9.4 C27.6 6.6 28.4 4.4 30.4 4.3 C32 4.3 32.2 6.6 30.8 9.4 Z M31.6 9.8 C31.8 7.6 33.2 6.4 34.8 6.8 C36 7.2 35.6 9 33.6 10.6 Z" fill="#b78d34"/>
+      <g id="penguin-yellow-left-flipper"><path d="M12.4 23 C10 21.4 7.2 21.2 6.4 22.8 C5.6 24.6 7.4 29.4 10.6 32.4 Z" fill="#b78d34"/><path d="M12.4 23 C10 21.4 7.2 21.2 6.4 22.8 C5.6 24.6 7.4 29.4 10.6 32.4 Z" fill="url(#b-wingtone)"/></g>
+      <path d="M27 8.3 C17 8.3 11.4 16.5 10.6 26 C9.8 36 15 43.6 27.5 43.8 C38 44 45 40 45 31 C45 18.5 38.5 8.3 27 8.3 Z" fill="#b78d34"/>
+      <path d="M27 8.3 C17 8.3 11.4 16.5 10.6 26 C9.8 36 15 43.6 27.5 43.8 C38 44 45 40 45 31 C45 18.5 38.5 8.3 27 8.3 Z" fill="url(#b-hi)"/><path d="M27 8.3 C17 8.3 11.4 16.5 10.6 26 C9.8 36 15 43.6 27.5 43.8 C38 44 45 40 45 31 C45 18.5 38.5 8.3 27 8.3 Z" fill="url(#b-lo)"/>
+      <path d="M13.4 19.4 C15.5 16.8 19 15.9 23.5 16.1 C27 16.3 30 16.5 33 17.3 C36.8 18.5 39.2 22.8 39.6 28.2 C40 36.6 35.6 43.4 27 43.6 C18 43.8 11.6 39.6 10.6 31 C10 26 11 22 13.4 19.4 Z" fill="url(#p-belly)"/><path d="M13.4 19.4 C15.5 16.8 19 15.9 23.5 16.1 C27 16.3 30 16.5 33 17.3 C36.8 18.5 39.2 22.8 39.6 28.2 C40 36.6 35.6 43.4 27 43.6 C18 43.8 11.6 39.6 10.6 31 C10 26 11 22 13.4 19.4 Z" fill="url(#b-lo)" opacity=".6"/>
+      <g id="penguin-yellow-right-flipper"><path d="M37 27.6 C41 24.4 47.2 22.8 49.8 24.2 C51.4 25.2 50 28.6 46.6 31.2 C43.6 33.6 40.4 35.2 38.4 35 C36.4 34.6 35.4 31.6 36 29.6 C36.2 28.6 36.6 28 37 27.6 Z" fill="#b78d34"/><path d="M37 27.6 C41 24.4 47.2 22.8 49.8 24.2 C51.4 25.2 50 28.6 46.6 31.2 C43.6 33.6 40.4 35.2 38.4 35 C36.4 34.6 35.4 31.6 36 29.6 C36.2 28.6 36.6 28 37 27.6 Z" fill="url(#b-wingtone)"/></g>
+      <g id="penguin-yellow-eyes-open" fill="none" stroke="#1d2130" stroke-width="1.3" stroke-linecap="round"><path d="M16.9 14.4 Q19 11.8 21.2 14.2"/><path d="M27.8 15.2 Q30.1 12.8 32.4 15.2"/></g>
+      <g id="penguin-yellow-eyes-closed" opacity="0" fill="none" stroke="#1d2130" stroke-width="1.2" stroke-linecap="round"><path d="M17 13.6 H21"/><path d="M28 14.4 H32.2"/></g>
+      <path d="M20.2 16.2 C21.8 15.4 24.4 15.4 25.6 16.4 C25.2 18.2 23.8 19.4 22.6 19.4 C21.4 19.2 20.4 17.8 20.2 16.2 Z" fill="#ee8a3e"/>
+      <path d="M20.2 16.2 C21.8 15.4 24.4 15.4 25.6 16.4 C24.4 17.2 21.6 17.3 20.2 16.2 Z" fill="#f5ad66"/>
+    </g></g>
+</g>
+<g id="penguin-deep-green" transform="translate(290 66)">
+<g id="penguin-deep-green-sound-marks" opacity="0" stroke="#f3c766" stroke-width="1.9" stroke-linecap="round"><path d="M10.9 7.1 L13.9 9.5"/><path d="M15.1 4.4 L16 7.8"/></g>
+    <g id="penguin-deep-green-feet"><path d="M17 45.6 C17 43.8 19 42.8 21 43 C23.4 43.2 24.4 44.6 24 45.8 C22.4 46.4 18.8 46.6 17 45.6 Z" fill="#ee8a3e"/>
+      <path d="M29.8 45.6 C29.8 43.8 31.8 42.8 33.8 43 C36.2 43.2 37.2 44.6 36.8 45.8 C35.2 46.4 31.6 46.6 29.8 45.6 Z" fill="#ee8a3e"/></g>
+    <g id="penguin-deep-green-body"><g id="penguin-deep-green-head">
+      <path d="M28.6 9.4 C27.6 6.6 28.4 4.4 30.4 4.3 C32 4.3 32.2 6.6 30.8 9.4 Z M31.6 9.8 C31.8 7.6 33.2 6.4 34.8 6.8 C36 7.2 35.6 9 33.6 10.6 Z" fill="#4f7f52"/>
+      <g id="penguin-deep-green-left-flipper"><path d="M12.4 23 C10 21.4 7.2 21.2 6.4 22.8 C5.6 24.6 7.4 29.4 10.6 32.4 Z" fill="#4f7f52"/><path d="M12.4 23 C10 21.4 7.2 21.2 6.4 22.8 C5.6 24.6 7.4 29.4 10.6 32.4 Z" fill="url(#b-wingtone)"/></g>
+      <path d="M27 8.3 C17 8.3 11.4 16.5 10.6 26 C9.8 36 15 43.6 27.5 43.8 C38 44 45 40 45 31 C45 18.5 38.5 8.3 27 8.3 Z" fill="#4f7f52"/>
+      <path d="M27 8.3 C17 8.3 11.4 16.5 10.6 26 C9.8 36 15 43.6 27.5 43.8 C38 44 45 40 45 31 C45 18.5 38.5 8.3 27 8.3 Z" fill="url(#b-hi)"/><path d="M27 8.3 C17 8.3 11.4 16.5 10.6 26 C9.8 36 15 43.6 27.5 43.8 C38 44 45 40 45 31 C45 18.5 38.5 8.3 27 8.3 Z" fill="url(#b-lo)"/>
+      <path d="M13.4 19.4 C15.5 16.8 19 15.9 23.5 16.1 C27 16.3 30 16.5 33 17.3 C36.8 18.5 39.2 22.8 39.6 28.2 C40 36.6 35.6 43.4 27 43.6 C18 43.8 11.6 39.6 10.6 31 C10 26 11 22 13.4 19.4 Z" fill="url(#p-belly)"/><path d="M13.4 19.4 C15.5 16.8 19 15.9 23.5 16.1 C27 16.3 30 16.5 33 17.3 C36.8 18.5 39.2 22.8 39.6 28.2 C40 36.6 35.6 43.4 27 43.6 C18 43.8 11.6 39.6 10.6 31 C10 26 11 22 13.4 19.4 Z" fill="url(#b-lo)" opacity=".6"/>
+      <g id="penguin-deep-green-right-flipper"><path d="M37 27.6 C41 24.4 47.2 22.8 49.8 24.2 C51.4 25.2 50 28.6 46.6 31.2 C43.6 33.6 40.4 35.2 38.4 35 C36.4 34.6 35.4 31.6 36 29.6 C36.2 28.6 36.6 28 37 27.6 Z" fill="#4f7f52"/><path d="M37 27.6 C41 24.4 47.2 22.8 49.8 24.2 C51.4 25.2 50 28.6 46.6 31.2 C43.6 33.6 40.4 35.2 38.4 35 C36.4 34.6 35.4 31.6 36 29.6 C36.2 28.6 36.6 28 37 27.6 Z" fill="url(#b-wingtone)"/></g>
+      <g id="penguin-deep-green-eyes-open" fill="none" stroke="#1d2130" stroke-width="1.3" stroke-linecap="round"><path d="M16.9 14.4 Q19 11.8 21.2 14.2"/><path d="M27.8 15.2 Q30.1 12.8 32.4 15.2"/></g>
+      <g id="penguin-deep-green-eyes-closed" opacity="0" fill="none" stroke="#1d2130" stroke-width="1.2" stroke-linecap="round"><path d="M17 13.6 H21"/><path d="M28 14.4 H32.2"/></g>
+      <path d="M20.2 16.2 C21.8 15.4 24.4 15.4 25.6 16.4 C25.2 18.2 23.8 19.4 22.6 19.4 C21.4 19.2 20.4 17.8 20.2 16.2 Z" fill="#ee8a3e"/>
+      <path d="M20.2 16.2 C21.8 15.4 24.4 15.4 25.6 16.4 C24.4 17.2 21.6 17.3 20.2 16.2 Z" fill="#f5ad66"/>
+    </g></g>
+</g>
+<g id="owl-orange" transform="translate(10 128)">
+<g id="owl-orange-sound-marks" opacity="0" stroke="#efe3cf" stroke-width="1.9" stroke-linecap="round"><path d="M4.6 9.4 L7.6 11.4"/><path d="M6.6 4.6 L8.4 7.6"/></g>
+    <g id="owl-orange-feet" fill="#ee8a3e"><path d="M17.8 45.6 C17.8 43.8 19.6 42.8 21.6 43 C24 43.2 25 44.6 24.6 45.8 C23 46.4 19.4 46.6 17.8 45.6 Z"/><path d="M30.4 45.8 C30 44.6 31 43.2 33.4 43 C35.4 42.8 37.2 43.8 37.2 45.6 C35.6 46.6 32 46.4 30.4 45.8 Z"/></g>
+    <g id="owl-orange-body"><g id="owl-orange-head">
+      <path d="M11.6 20 C8.8 15.6 7.6 11 8.2 7.2 C8.4 6.2 9.4 5.8 10.3 6.1 C15 7.2 19.4 8.2 23.4 10 Z" fill="#e9b27f"/><path d="M11.6 20 C8.8 15.6 7.6 11 8.2 7.2 C8.4 6.2 9.4 5.8 10.3 6.1 C15 7.2 19.4 8.2 23.4 10 Z" fill="url(#b-hi)"/><path d="M43.4 20 C46.2 15.6 47.4 11 46.8 7.2 C46.6 6.2 45.6 5.8 44.7 6.1 C40 7.2 35.6 8.2 31.6 10 Z" fill="#e9b27f"/><path d="M43.4 20 C46.2 15.6 47.4 11 46.8 7.2 C46.6 6.2 45.6 5.8 44.7 6.1 C40 7.2 35.6 8.2 31.6 10 Z" fill="url(#b-lo)"/>
+      <path d="M27.5 8.4 C17 8.4 10.4 15.6 10 26 C9.6 37 16 44.4 27.5 44.4 C39 44.4 45.4 37 45 26 C44.6 15.6 38 8.4 27.5 8.4 Z" fill="#e9b27f"/><path d="M27.5 8.4 C17 8.4 10.4 15.6 10 26 C9.6 37 16 44.4 27.5 44.4 C39 44.4 45.4 37 45 26 C44.6 15.6 38 8.4 27.5 8.4 Z" fill="url(#b-hi)"/><path d="M27.5 8.4 C17 8.4 10.4 15.6 10 26 C9.6 37 16 44.4 27.5 44.4 C39 44.4 45.4 37 45 26 C44.6 15.6 38 8.4 27.5 8.4 Z" fill="url(#b-lo)"/>
+      <ellipse cx="27.5" cy="36" rx="11.4" ry="7.9" fill="#f6dcc0"/><ellipse cx="27.5" cy="36" rx="11.4" ry="7.9" fill="url(#b-lo)" opacity=".55"/>
+      <path d="M20.6 34.6 q1.7 1.7 3.4 0 M25.8 34.6 q1.7 1.7 3.4 0 M31 34.6 q1.7 1.7 3.4 0 M23.2 38 q1.7 1.7 3.4 0 M28.4 38 q1.7 1.7 3.4 0" fill="none" stroke="#b9783f" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M27.5 17.4 C25.8 14.6 22.6 13.4 19.4 13.8 C14.8 14.4 12 18 12.3 22.2 C12.6 26.8 16.2 29.8 20.4 29.6 C23.6 29.4 26.2 27.8 27.5 25.4 C28.8 27.8 31.4 29.4 34.6 29.6 C38.8 29.8 42.4 26.8 42.7 22.2 C43 18 40.2 14.4 35.6 13.8 C32.4 13.4 29.2 14.6 27.5 17.4 Z" fill="url(#p-belly)"/>
+      <ellipse cx="15.8" cy="27.4" rx="2.6" ry="1.7" fill="url(#b-cheek)" opacity=".8"/><ellipse cx="39.2" cy="27.4" rx="2.6" ry="1.7" fill="url(#b-cheek)" opacity=".8"/>
+      <g id="owl-orange-eyes-open"><circle cx="20.6" cy="21.8" r="4.3" fill="#15191a"/><circle cx="34.4" cy="21.8" r="4.3" fill="#15191a"/><circle cx="19.2" cy="20.7" r="1.35" fill="#fff"/><circle cx="33" cy="20.7" r="1.35" fill="#fff"/>
+        <path d="M15.9 19.4 C16.8 17.3 18.5 16.4 20.6 16.4 C22.7 16.4 24.4 17.3 25.3 19.4 C22.4 17.9 18.8 17.9 15.9 19.4 Z M29.7 19.4 C30.6 17.3 32.3 16.4 34.4 16.4 C36.5 16.4 38.2 17.3 39.1 19.4 C36.2 17.9 32.6 17.9 29.7 19.4 Z" fill="#e9b27f"/></g>
+      <path id="owl-orange-eyes-closed" opacity="0" d="M16.8 22 Q20.6 25.2 24.4 22 M30.6 22 Q34.4 25.2 38.2 22" fill="none" stroke="#15191a" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M27.5 22.8 C29.4 23.4 30.2 25 29.6 26.8 C29.2 28.2 28.3 29.4 27.5 30 C26.7 29.4 25.8 28.2 25.4 26.8 C24.8 25 25.6 23.4 27.5 22.8 Z" fill="#e8823a"/><path d="M27.5 22.8 C28.6 23.2 29 24.4 28.6 26 C28.3 27.2 27.9 28 27.5 28.4 C26.6 27 25.7 24.2 27.5 22.8 Z" fill="#f6a65a"/>
+      <g id="owl-orange-left-wing"><path d="M12.4 22.6 C8 26.4 6.6 33.6 9.8 40.2 C10.2 41 11.2 41 11.8 40.4 C15.6 36.6 16.8 28.8 14.8 23 C14.4 22 13.2 21.8 12.4 22.6 Z" fill="#b9783f"/><path d="M12.4 22.6 C8 26.4 6.6 33.6 9.8 40.2 C10.2 41 11.2 41 11.8 40.4 C15.6 36.6 16.8 28.8 14.8 23 C14.4 22 13.2 21.8 12.4 22.6 Z" fill="url(#b-wingtone)"/></g>
+      <g id="owl-orange-right-wing"><path d="M42.6 22.6 C47 26.4 48.4 33.6 45.2 40.2 C44.8 41 43.8 41 43.2 40.4 C39.4 36.6 38.2 28.8 40.2 23 C40.6 22 41.8 21.8 42.6 22.6 Z" fill="#b9783f"/><path d="M42.6 22.6 C47 26.4 48.4 33.6 45.2 40.2 C44.8 41 43.8 41 43.2 40.4 C39.4 36.6 38.2 28.8 40.2 23 C40.6 22 41.8 21.8 42.6 22.6 Z" fill="url(#b-wingtone)"/></g>
+    </g></g>
+</g>
+<g id="owl-green" transform="translate(80 128)">
+<g id="owl-green-sound-marks" opacity="0" stroke="#efe3cf" stroke-width="1.9" stroke-linecap="round"><path d="M4.6 9.4 L7.6 11.4"/><path d="M6.6 4.6 L8.4 7.6"/></g>
+    <g id="owl-green-feet" fill="#ee8a3e"><path d="M17.8 45.6 C17.8 43.8 19.6 42.8 21.6 43 C24 43.2 25 44.6 24.6 45.8 C23 46.4 19.4 46.6 17.8 45.6 Z"/><path d="M30.4 45.8 C30 44.6 31 43.2 33.4 43 C35.4 42.8 37.2 43.8 37.2 45.6 C35.6 46.6 32 46.4 30.4 45.8 Z"/></g>
+    <g id="owl-green-body"><g id="owl-green-head">
+      <path d="M11.6 20 C8.8 15.6 7.6 11 8.2 7.2 C8.4 6.2 9.4 5.8 10.3 6.1 C15 7.2 19.4 8.2 23.4 10 Z" fill="#a4c795"/><path d="M11.6 20 C8.8 15.6 7.6 11 8.2 7.2 C8.4 6.2 9.4 5.8 10.3 6.1 C15 7.2 19.4 8.2 23.4 10 Z" fill="url(#b-hi)"/><path d="M43.4 20 C46.2 15.6 47.4 11 46.8 7.2 C46.6 6.2 45.6 5.8 44.7 6.1 C40 7.2 35.6 8.2 31.6 10 Z" fill="#a4c795"/><path d="M43.4 20 C46.2 15.6 47.4 11 46.8 7.2 C46.6 6.2 45.6 5.8 44.7 6.1 C40 7.2 35.6 8.2 31.6 10 Z" fill="url(#b-lo)"/>
+      <path d="M27.5 8.4 C17 8.4 10.4 15.6 10 26 C9.6 37 16 44.4 27.5 44.4 C39 44.4 45.4 37 45 26 C44.6 15.6 38 8.4 27.5 8.4 Z" fill="#a4c795"/><path d="M27.5 8.4 C17 8.4 10.4 15.6 10 26 C9.6 37 16 44.4 27.5 44.4 C39 44.4 45.4 37 45 26 C44.6 15.6 38 8.4 27.5 8.4 Z" fill="url(#b-hi)"/><path d="M27.5 8.4 C17 8.4 10.4 15.6 10 26 C9.6 37 16 44.4 27.5 44.4 C39 44.4 45.4 37 45 26 C44.6 15.6 38 8.4 27.5 8.4 Z" fill="url(#b-lo)"/>
+      <ellipse cx="27.5" cy="36" rx="11.4" ry="7.9" fill="#dcebd4"/><ellipse cx="27.5" cy="36" rx="11.4" ry="7.9" fill="url(#b-lo)" opacity=".55"/>
+      <path d="M20.6 34.6 q1.7 1.7 3.4 0 M25.8 34.6 q1.7 1.7 3.4 0 M31 34.6 q1.7 1.7 3.4 0 M23.2 38 q1.7 1.7 3.4 0 M28.4 38 q1.7 1.7 3.4 0" fill="none" stroke="#5f8a52" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M27.5 17.4 C25.8 14.6 22.6 13.4 19.4 13.8 C14.8 14.4 12 18 12.3 22.2 C12.6 26.8 16.2 29.8 20.4 29.6 C23.6 29.4 26.2 27.8 27.5 25.4 C28.8 27.8 31.4 29.4 34.6 29.6 C38.8 29.8 42.4 26.8 42.7 22.2 C43 18 40.2 14.4 35.6 13.8 C32.4 13.4 29.2 14.6 27.5 17.4 Z" fill="url(#p-belly)"/>
+      <ellipse cx="15.8" cy="27.4" rx="2.6" ry="1.7" fill="url(#b-cheek)" opacity=".8"/><ellipse cx="39.2" cy="27.4" rx="2.6" ry="1.7" fill="url(#b-cheek)" opacity=".8"/>
+      <g id="owl-green-eyes-open"><circle cx="20.6" cy="21.8" r="4.3" fill="#15191a"/><circle cx="34.4" cy="21.8" r="4.3" fill="#15191a"/><circle cx="19.2" cy="20.7" r="1.35" fill="#fff"/><circle cx="33" cy="20.7" r="1.35" fill="#fff"/>
+        <path d="M15.9 19.4 C16.8 17.3 18.5 16.4 20.6 16.4 C22.7 16.4 24.4 17.3 25.3 19.4 C22.4 17.9 18.8 17.9 15.9 19.4 Z M29.7 19.4 C30.6 17.3 32.3 16.4 34.4 16.4 C36.5 16.4 38.2 17.3 39.1 19.4 C36.2 17.9 32.6 17.9 29.7 19.4 Z" fill="#a4c795"/></g>
+      <path id="owl-green-eyes-closed" opacity="0" d="M16.8 22 Q20.6 25.2 24.4 22 M30.6 22 Q34.4 25.2 38.2 22" fill="none" stroke="#15191a" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M27.5 22.8 C29.4 23.4 30.2 25 29.6 26.8 C29.2 28.2 28.3 29.4 27.5 30 C26.7 29.4 25.8 28.2 25.4 26.8 C24.8 25 25.6 23.4 27.5 22.8 Z" fill="#e8823a"/><path d="M27.5 22.8 C28.6 23.2 29 24.4 28.6 26 C28.3 27.2 27.9 28 27.5 28.4 C26.6 27 25.7 24.2 27.5 22.8 Z" fill="#f6a65a"/>
+      <g id="owl-green-left-wing"><path d="M12.4 22.6 C8 26.4 6.6 33.6 9.8 40.2 C10.2 41 11.2 41 11.8 40.4 C15.6 36.6 16.8 28.8 14.8 23 C14.4 22 13.2 21.8 12.4 22.6 Z" fill="#5f8a52"/><path d="M12.4 22.6 C8 26.4 6.6 33.6 9.8 40.2 C10.2 41 11.2 41 11.8 40.4 C15.6 36.6 16.8 28.8 14.8 23 C14.4 22 13.2 21.8 12.4 22.6 Z" fill="url(#b-wingtone)"/></g>
+      <g id="owl-green-right-wing"><path d="M42.6 22.6 C47 26.4 48.4 33.6 45.2 40.2 C44.8 41 43.8 41 43.2 40.4 C39.4 36.6 38.2 28.8 40.2 23 C40.6 22 41.8 21.8 42.6 22.6 Z" fill="#5f8a52"/><path d="M42.6 22.6 C47 26.4 48.4 33.6 45.2 40.2 C44.8 41 43.8 41 43.2 40.4 C39.4 36.6 38.2 28.8 40.2 23 C40.6 22 41.8 21.8 42.6 22.6 Z" fill="url(#b-wingtone)"/></g>
+    </g></g>
+</g>
+<g id="owl-blue" transform="translate(150 128)">
+<g id="owl-blue-sound-marks" opacity="0" stroke="#efe3cf" stroke-width="1.9" stroke-linecap="round"><path d="M4.6 9.4 L7.6 11.4"/><path d="M6.6 4.6 L8.4 7.6"/></g>
+    <g id="owl-blue-feet" fill="#ee8a3e"><path d="M17.8 45.6 C17.8 43.8 19.6 42.8 21.6 43 C24 43.2 25 44.6 24.6 45.8 C23 46.4 19.4 46.6 17.8 45.6 Z"/><path d="M30.4 45.8 C30 44.6 31 43.2 33.4 43 C35.4 42.8 37.2 43.8 37.2 45.6 C35.6 46.6 32 46.4 30.4 45.8 Z"/></g>
+    <g id="owl-blue-body"><g id="owl-blue-head">
+      <path d="M11.6 20 C8.8 15.6 7.6 11 8.2 7.2 C8.4 6.2 9.4 5.8 10.3 6.1 C15 7.2 19.4 8.2 23.4 10 Z" fill="#8b9be0"/><path d="M11.6 20 C8.8 15.6 7.6 11 8.2 7.2 C8.4 6.2 9.4 5.8 10.3 6.1 C15 7.2 19.4 8.2 23.4 10 Z" fill="url(#b-hi)"/><path d="M43.4 20 C46.2 15.6 47.4 11 46.8 7.2 C46.6 6.2 45.6 5.8 44.7 6.1 C40 7.2 35.6 8.2 31.6 10 Z" fill="#8b9be0"/><path d="M43.4 20 C46.2 15.6 47.4 11 46.8 7.2 C46.6 6.2 45.6 5.8 44.7 6.1 C40 7.2 35.6 8.2 31.6 10 Z" fill="url(#b-lo)"/>
+      <path d="M27.5 8.4 C17 8.4 10.4 15.6 10 26 C9.6 37 16 44.4 27.5 44.4 C39 44.4 45.4 37 45 26 C44.6 15.6 38 8.4 27.5 8.4 Z" fill="#8b9be0"/><path d="M27.5 8.4 C17 8.4 10.4 15.6 10 26 C9.6 37 16 44.4 27.5 44.4 C39 44.4 45.4 37 45 26 C44.6 15.6 38 8.4 27.5 8.4 Z" fill="url(#b-hi)"/><path d="M27.5 8.4 C17 8.4 10.4 15.6 10 26 C9.6 37 16 44.4 27.5 44.4 C39 44.4 45.4 37 45 26 C44.6 15.6 38 8.4 27.5 8.4 Z" fill="url(#b-lo)"/>
+      <ellipse cx="27.5" cy="36" rx="11.4" ry="7.9" fill="#d5dcf5"/><ellipse cx="27.5" cy="36" rx="11.4" ry="7.9" fill="url(#b-lo)" opacity=".55"/>
+      <path d="M20.6 34.6 q1.7 1.7 3.4 0 M25.8 34.6 q1.7 1.7 3.4 0 M31 34.6 q1.7 1.7 3.4 0 M23.2 38 q1.7 1.7 3.4 0 M28.4 38 q1.7 1.7 3.4 0" fill="none" stroke="#5361a8" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M27.5 17.4 C25.8 14.6 22.6 13.4 19.4 13.8 C14.8 14.4 12 18 12.3 22.2 C12.6 26.8 16.2 29.8 20.4 29.6 C23.6 29.4 26.2 27.8 27.5 25.4 C28.8 27.8 31.4 29.4 34.6 29.6 C38.8 29.8 42.4 26.8 42.7 22.2 C43 18 40.2 14.4 35.6 13.8 C32.4 13.4 29.2 14.6 27.5 17.4 Z" fill="url(#p-belly)"/>
+      <ellipse cx="15.8" cy="27.4" rx="2.6" ry="1.7" fill="url(#b-cheek)" opacity=".8"/><ellipse cx="39.2" cy="27.4" rx="2.6" ry="1.7" fill="url(#b-cheek)" opacity=".8"/>
+      <g id="owl-blue-eyes-open"><circle cx="20.6" cy="21.8" r="4.3" fill="#15191a"/><circle cx="34.4" cy="21.8" r="4.3" fill="#15191a"/><circle cx="19.2" cy="20.7" r="1.35" fill="#fff"/><circle cx="33" cy="20.7" r="1.35" fill="#fff"/>
+        <path d="M15.9 19.4 C16.8 17.3 18.5 16.4 20.6 16.4 C22.7 16.4 24.4 17.3 25.3 19.4 C22.4 17.9 18.8 17.9 15.9 19.4 Z M29.7 19.4 C30.6 17.3 32.3 16.4 34.4 16.4 C36.5 16.4 38.2 17.3 39.1 19.4 C36.2 17.9 32.6 17.9 29.7 19.4 Z" fill="#8b9be0"/></g>
+      <path id="owl-blue-eyes-closed" opacity="0" d="M16.8 22 Q20.6 25.2 24.4 22 M30.6 22 Q34.4 25.2 38.2 22" fill="none" stroke="#15191a" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M27.5 22.8 C29.4 23.4 30.2 25 29.6 26.8 C29.2 28.2 28.3 29.4 27.5 30 C26.7 29.4 25.8 28.2 25.4 26.8 C24.8 25 25.6 23.4 27.5 22.8 Z" fill="#e8823a"/><path d="M27.5 22.8 C28.6 23.2 29 24.4 28.6 26 C28.3 27.2 27.9 28 27.5 28.4 C26.6 27 25.7 24.2 27.5 22.8 Z" fill="#f6a65a"/>
+      <g id="owl-blue-left-wing"><path d="M12.4 22.6 C8 26.4 6.6 33.6 9.8 40.2 C10.2 41 11.2 41 11.8 40.4 C15.6 36.6 16.8 28.8 14.8 23 C14.4 22 13.2 21.8 12.4 22.6 Z" fill="#5361a8"/><path d="M12.4 22.6 C8 26.4 6.6 33.6 9.8 40.2 C10.2 41 11.2 41 11.8 40.4 C15.6 36.6 16.8 28.8 14.8 23 C14.4 22 13.2 21.8 12.4 22.6 Z" fill="url(#b-wingtone)"/></g>
+      <g id="owl-blue-right-wing"><path d="M42.6 22.6 C47 26.4 48.4 33.6 45.2 40.2 C44.8 41 43.8 41 43.2 40.4 C39.4 36.6 38.2 28.8 40.2 23 C40.6 22 41.8 21.8 42.6 22.6 Z" fill="#5361a8"/><path d="M42.6 22.6 C47 26.4 48.4 33.6 45.2 40.2 C44.8 41 43.8 41 43.2 40.4 C39.4 36.6 38.2 28.8 40.2 23 C40.6 22 41.8 21.8 42.6 22.6 Z" fill="url(#b-wingtone)"/></g>
+    </g></g>
+</g>
+<g id="owl-yellow" transform="translate(220 128)">
+<g id="owl-yellow-sound-marks" opacity="0" stroke="#efe3cf" stroke-width="1.9" stroke-linecap="round"><path d="M4.6 9.4 L7.6 11.4"/><path d="M6.6 4.6 L8.4 7.6"/></g>
+    <g id="owl-yellow-feet" fill="#ee8a3e"><path d="M17.8 45.6 C17.8 43.8 19.6 42.8 21.6 43 C24 43.2 25 44.6 24.6 45.8 C23 46.4 19.4 46.6 17.8 45.6 Z"/><path d="M30.4 45.8 C30 44.6 31 43.2 33.4 43 C35.4 42.8 37.2 43.8 37.2 45.6 C35.6 46.6 32 46.4 30.4 45.8 Z"/></g>
+    <g id="owl-yellow-body"><g id="owl-yellow-head">
+      <path d="M11.6 20 C8.8 15.6 7.6 11 8.2 7.2 C8.4 6.2 9.4 5.8 10.3 6.1 C15 7.2 19.4 8.2 23.4 10 Z" fill="#f0cb7c"/><path d="M11.6 20 C8.8 15.6 7.6 11 8.2 7.2 C8.4 6.2 9.4 5.8 10.3 6.1 C15 7.2 19.4 8.2 23.4 10 Z" fill="url(#b-hi)"/><path d="M43.4 20 C46.2 15.6 47.4 11 46.8 7.2 C46.6 6.2 45.6 5.8 44.7 6.1 C40 7.2 35.6 8.2 31.6 10 Z" fill="#f0cb7c"/><path d="M43.4 20 C46.2 15.6 47.4 11 46.8 7.2 C46.6 6.2 45.6 5.8 44.7 6.1 C40 7.2 35.6 8.2 31.6 10 Z" fill="url(#b-lo)"/>
+      <path d="M27.5 8.4 C17 8.4 10.4 15.6 10 26 C9.6 37 16 44.4 27.5 44.4 C39 44.4 45.4 37 45 26 C44.6 15.6 38 8.4 27.5 8.4 Z" fill="#f0cb7c"/><path d="M27.5 8.4 C17 8.4 10.4 15.6 10 26 C9.6 37 16 44.4 27.5 44.4 C39 44.4 45.4 37 45 26 C44.6 15.6 38 8.4 27.5 8.4 Z" fill="url(#b-hi)"/><path d="M27.5 8.4 C17 8.4 10.4 15.6 10 26 C9.6 37 16 44.4 27.5 44.4 C39 44.4 45.4 37 45 26 C44.6 15.6 38 8.4 27.5 8.4 Z" fill="url(#b-lo)"/>
+      <ellipse cx="27.5" cy="36" rx="11.4" ry="7.9" fill="#f8e6bd"/><ellipse cx="27.5" cy="36" rx="11.4" ry="7.9" fill="url(#b-lo)" opacity=".55"/>
+      <path d="M20.6 34.6 q1.7 1.7 3.4 0 M25.8 34.6 q1.7 1.7 3.4 0 M31 34.6 q1.7 1.7 3.4 0 M23.2 38 q1.7 1.7 3.4 0 M28.4 38 q1.7 1.7 3.4 0" fill="none" stroke="#b78d34" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M27.5 17.4 C25.8 14.6 22.6 13.4 19.4 13.8 C14.8 14.4 12 18 12.3 22.2 C12.6 26.8 16.2 29.8 20.4 29.6 C23.6 29.4 26.2 27.8 27.5 25.4 C28.8 27.8 31.4 29.4 34.6 29.6 C38.8 29.8 42.4 26.8 42.7 22.2 C43 18 40.2 14.4 35.6 13.8 C32.4 13.4 29.2 14.6 27.5 17.4 Z" fill="url(#p-belly)"/>
+      <ellipse cx="15.8" cy="27.4" rx="2.6" ry="1.7" fill="url(#b-cheek)" opacity=".8"/><ellipse cx="39.2" cy="27.4" rx="2.6" ry="1.7" fill="url(#b-cheek)" opacity=".8"/>
+      <g id="owl-yellow-eyes-open"><circle cx="20.6" cy="21.8" r="4.3" fill="#15191a"/><circle cx="34.4" cy="21.8" r="4.3" fill="#15191a"/><circle cx="19.2" cy="20.7" r="1.35" fill="#fff"/><circle cx="33" cy="20.7" r="1.35" fill="#fff"/>
+        <path d="M15.9 19.4 C16.8 17.3 18.5 16.4 20.6 16.4 C22.7 16.4 24.4 17.3 25.3 19.4 C22.4 17.9 18.8 17.9 15.9 19.4 Z M29.7 19.4 C30.6 17.3 32.3 16.4 34.4 16.4 C36.5 16.4 38.2 17.3 39.1 19.4 C36.2 17.9 32.6 17.9 29.7 19.4 Z" fill="#f0cb7c"/></g>
+      <path id="owl-yellow-eyes-closed" opacity="0" d="M16.8 22 Q20.6 25.2 24.4 22 M30.6 22 Q34.4 25.2 38.2 22" fill="none" stroke="#15191a" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M27.5 22.8 C29.4 23.4 30.2 25 29.6 26.8 C29.2 28.2 28.3 29.4 27.5 30 C26.7 29.4 25.8 28.2 25.4 26.8 C24.8 25 25.6 23.4 27.5 22.8 Z" fill="#e8823a"/><path d="M27.5 22.8 C28.6 23.2 29 24.4 28.6 26 C28.3 27.2 27.9 28 27.5 28.4 C26.6 27 25.7 24.2 27.5 22.8 Z" fill="#f6a65a"/>
+      <g id="owl-yellow-left-wing"><path d="M12.4 22.6 C8 26.4 6.6 33.6 9.8 40.2 C10.2 41 11.2 41 11.8 40.4 C15.6 36.6 16.8 28.8 14.8 23 C14.4 22 13.2 21.8 12.4 22.6 Z" fill="#b78d34"/><path d="M12.4 22.6 C8 26.4 6.6 33.6 9.8 40.2 C10.2 41 11.2 41 11.8 40.4 C15.6 36.6 16.8 28.8 14.8 23 C14.4 22 13.2 21.8 12.4 22.6 Z" fill="url(#b-wingtone)"/></g>
+      <g id="owl-yellow-right-wing"><path d="M42.6 22.6 C47 26.4 48.4 33.6 45.2 40.2 C44.8 41 43.8 41 43.2 40.4 C39.4 36.6 38.2 28.8 40.2 23 C40.6 22 41.8 21.8 42.6 22.6 Z" fill="#b78d34"/><path d="M42.6 22.6 C47 26.4 48.4 33.6 45.2 40.2 C44.8 41 43.8 41 43.2 40.4 C39.4 36.6 38.2 28.8 40.2 23 C40.6 22 41.8 21.8 42.6 22.6 Z" fill="url(#b-wingtone)"/></g>
+    </g></g>
+</g>
+<g id="owl-deep-green" transform="translate(290 128)">
+<g id="owl-deep-green-sound-marks" opacity="0" stroke="#efe3cf" stroke-width="1.9" stroke-linecap="round"><path d="M4.6 9.4 L7.6 11.4"/><path d="M6.6 4.6 L8.4 7.6"/></g>
+    <g id="owl-deep-green-feet" fill="#ee8a3e"><path d="M17.8 45.6 C17.8 43.8 19.6 42.8 21.6 43 C24 43.2 25 44.6 24.6 45.8 C23 46.4 19.4 46.6 17.8 45.6 Z"/><path d="M30.4 45.8 C30 44.6 31 43.2 33.4 43 C35.4 42.8 37.2 43.8 37.2 45.6 C35.6 46.6 32 46.4 30.4 45.8 Z"/></g>
+    <g id="owl-deep-green-body"><g id="owl-deep-green-head">
+      <path d="M11.6 20 C8.8 15.6 7.6 11 8.2 7.2 C8.4 6.2 9.4 5.8 10.3 6.1 C15 7.2 19.4 8.2 23.4 10 Z" fill="#7fb27f"/><path d="M11.6 20 C8.8 15.6 7.6 11 8.2 7.2 C8.4 6.2 9.4 5.8 10.3 6.1 C15 7.2 19.4 8.2 23.4 10 Z" fill="url(#b-hi)"/><path d="M43.4 20 C46.2 15.6 47.4 11 46.8 7.2 C46.6 6.2 45.6 5.8 44.7 6.1 C40 7.2 35.6 8.2 31.6 10 Z" fill="#7fb27f"/><path d="M43.4 20 C46.2 15.6 47.4 11 46.8 7.2 C46.6 6.2 45.6 5.8 44.7 6.1 C40 7.2 35.6 8.2 31.6 10 Z" fill="url(#b-lo)"/>
+      <path d="M27.5 8.4 C17 8.4 10.4 15.6 10 26 C9.6 37 16 44.4 27.5 44.4 C39 44.4 45.4 37 45 26 C44.6 15.6 38 8.4 27.5 8.4 Z" fill="#7fb27f"/><path d="M27.5 8.4 C17 8.4 10.4 15.6 10 26 C9.6 37 16 44.4 27.5 44.4 C39 44.4 45.4 37 45 26 C44.6 15.6 38 8.4 27.5 8.4 Z" fill="url(#b-hi)"/><path d="M27.5 8.4 C17 8.4 10.4 15.6 10 26 C9.6 37 16 44.4 27.5 44.4 C39 44.4 45.4 37 45 26 C44.6 15.6 38 8.4 27.5 8.4 Z" fill="url(#b-lo)"/>
+      <ellipse cx="27.5" cy="36" rx="11.4" ry="7.9" fill="#cfe3cf"/><ellipse cx="27.5" cy="36" rx="11.4" ry="7.9" fill="url(#b-lo)" opacity=".55"/>
+      <path d="M20.6 34.6 q1.7 1.7 3.4 0 M25.8 34.6 q1.7 1.7 3.4 0 M31 34.6 q1.7 1.7 3.4 0 M23.2 38 q1.7 1.7 3.4 0 M28.4 38 q1.7 1.7 3.4 0" fill="none" stroke="#4f7f52" stroke-opacity=".55" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M27.5 17.4 C25.8 14.6 22.6 13.4 19.4 13.8 C14.8 14.4 12 18 12.3 22.2 C12.6 26.8 16.2 29.8 20.4 29.6 C23.6 29.4 26.2 27.8 27.5 25.4 C28.8 27.8 31.4 29.4 34.6 29.6 C38.8 29.8 42.4 26.8 42.7 22.2 C43 18 40.2 14.4 35.6 13.8 C32.4 13.4 29.2 14.6 27.5 17.4 Z" fill="url(#p-belly)"/>
+      <ellipse cx="15.8" cy="27.4" rx="2.6" ry="1.7" fill="url(#b-cheek)" opacity=".8"/><ellipse cx="39.2" cy="27.4" rx="2.6" ry="1.7" fill="url(#b-cheek)" opacity=".8"/>
+      <g id="owl-deep-green-eyes-open"><circle cx="20.6" cy="21.8" r="4.3" fill="#15191a"/><circle cx="34.4" cy="21.8" r="4.3" fill="#15191a"/><circle cx="19.2" cy="20.7" r="1.35" fill="#fff"/><circle cx="33" cy="20.7" r="1.35" fill="#fff"/>
+        <path d="M15.9 19.4 C16.8 17.3 18.5 16.4 20.6 16.4 C22.7 16.4 24.4 17.3 25.3 19.4 C22.4 17.9 18.8 17.9 15.9 19.4 Z M29.7 19.4 C30.6 17.3 32.3 16.4 34.4 16.4 C36.5 16.4 38.2 17.3 39.1 19.4 C36.2 17.9 32.6 17.9 29.7 19.4 Z" fill="#7fb27f"/></g>
+      <path id="owl-deep-green-eyes-closed" opacity="0" d="M16.8 22 Q20.6 25.2 24.4 22 M30.6 22 Q34.4 25.2 38.2 22" fill="none" stroke="#15191a" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M27.5 22.8 C29.4 23.4 30.2 25 29.6 26.8 C29.2 28.2 28.3 29.4 27.5 30 C26.7 29.4 25.8 28.2 25.4 26.8 C24.8 25 25.6 23.4 27.5 22.8 Z" fill="#e8823a"/><path d="M27.5 22.8 C28.6 23.2 29 24.4 28.6 26 C28.3 27.2 27.9 28 27.5 28.4 C26.6 27 25.7 24.2 27.5 22.8 Z" fill="#f6a65a"/>
+      <g id="owl-deep-green-left-wing"><path d="M12.4 22.6 C8 26.4 6.6 33.6 9.8 40.2 C10.2 41 11.2 41 11.8 40.4 C15.6 36.6 16.8 28.8 14.8 23 C14.4 22 13.2 21.8 12.4 22.6 Z" fill="#4f7f52"/><path d="M12.4 22.6 C8 26.4 6.6 33.6 9.8 40.2 C10.2 41 11.2 41 11.8 40.4 C15.6 36.6 16.8 28.8 14.8 23 C14.4 22 13.2 21.8 12.4 22.6 Z" fill="url(#b-wingtone)"/></g>
+      <g id="owl-deep-green-right-wing"><path d="M42.6 22.6 C47 26.4 48.4 33.6 45.2 40.2 C44.8 41 43.8 41 43.2 40.4 C39.4 36.6 38.2 28.8 40.2 23 C40.6 22 41.8 21.8 42.6 22.6 Z" fill="#4f7f52"/><path d="M42.6 22.6 C47 26.4 48.4 33.6 45.2 40.2 C44.8 41 43.8 41 43.2 40.4 C39.4 36.6 38.2 28.8 40.2 23 C40.6 22 41.8 21.8 42.6 22.6 Z" fill="url(#b-wingtone)"/></g>
+    </g></g>
+</g>
+<g id="toucan-orange" transform="translate(10 190)">
+<g id="toucan-orange-sound-marks" opacity="0" stroke="#f3c766" stroke-width="1.8" stroke-linecap="round"><path d="M-4.6 9.4 L-1.6 11.4"/><path d="M0.2 5 L1.8 8.2"/></g>
+    <g id="toucan-orange-feet" fill="none" stroke="#ee8a3e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19.1 42 L18.4 46 M18.4 46 C16.6 46 15 47.1 14.6 49 M18.4 46 C17.6 46.8 17.1 48 17.2 49.4 M18.4 46 C19.6 46.4 20.4 47.5 20.3 49"/>
+      <path d="M27.6 41.8 L28 46.8 M28 46.8 C26.2 46.9 24.9 48.6 24.8 50.6 M28 46.8 C27.4 47.8 27.2 49.4 27.5 51 M28 46.8 C29.4 47.4 30.4 48.8 30.3 50.6"/></g>
+    <g id="toucan-orange-body"><g id="toucan-orange-head">
+      <g id="toucan-orange-tail"><path d="M37 33 C41.6 34.4 47 38.6 49.8 43.4 C50.3 44.4 49.6 45.4 48.5 45.3 C43.6 45 37.6 42.4 34 38.6 Z" fill="#b9783f"/><path d="M37 33 C41.6 34.4 47 38.6 49.8 43.4 C50.3 44.4 49.6 45.4 48.5 45.3 C43.6 45 37.6 42.4 34 38.6 Z" fill="url(#b-lo)"/><path d="M43.6 38.6 C46.2 40 48.4 42 49.8 43.4 C50.3 44.4 49.6 45.4 48.5 45.3 C45.8 45.1 43.4 44.4 41.2 43.3 Z" fill="#f0cb7c" opacity=".9"/></g>
+      <path d="M27 8.6 C19.4 8.6 14.6 14.2 14.2 21.4 C14 25.2 11.6 28 11.6 32.4 C11.6 38.8 17.4 42.8 25.4 42.8 C33.4 42.8 40 39.4 42.4 34.2 C43.6 31.2 40.2 27.2 38.2 20.8 C36.2 13.8 33.4 8.6 27 8.6 Z" fill="#b9783f"/><path d="M27 8.6 C19.4 8.6 14.6 14.2 14.2 21.4 C14 25.2 11.6 28 11.6 32.4 C11.6 38.8 17.4 42.8 25.4 42.8 C33.4 42.8 40 39.4 42.4 34.2 C43.6 31.2 40.2 27.2 38.2 20.8 C36.2 13.8 33.4 8.6 27 8.6 Z" fill="url(#b-hi)"/><path d="M27 8.6 C19.4 8.6 14.6 14.2 14.2 21.4 C14 25.2 11.6 28 11.6 32.4 C11.6 38.8 17.4 42.8 25.4 42.8 C33.4 42.8 40 39.4 42.4 34.2 C43.6 31.2 40.2 27.2 38.2 20.8 C36.2 13.8 33.4 8.6 27 8.6 Z" fill="url(#b-lo)"/>
+      <path d="M17 14.2 C20 11.6 25 12.2 27.6 15.4 C30.4 19 29.8 25.6 26.6 29.8 C23.2 34.2 16.2 34.6 12.2 30 C12.7 27.2 14 25 14.2 21.4 C14.4 18.6 15.4 16 17 14.2 Z" fill="#fbf1d8"/><path d="M12.2 30 C16.2 34.6 23.2 34.2 26.6 29.8 C27.3 28.9 27.9 27.9 28.3 26.8 C24.2 30.6 17 30.8 12.9 27.3 C12.6 28.1 12.3 29 12.2 30 Z" fill="#f4c65c"/>
+      <g id="toucan-orange-wing"><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="#b9783f"/><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="url(#b-wingtone)"/><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="#0b2014" opacity=".24"/></g>
+      <ellipse cx="20.6" cy="26.2" rx="3" ry="2.1" fill="url(#b-cheek)"/>
+      <path d="M17.4 24.8 C8.6 23.3 1.6 23.7 -2.4 25.5 C2.4 29.3 11.4 30.3 16.8 28.2 Z" fill="#e06f34"/>
+      <path d="M18.8 12.6 C9.4 8.8 -3 12.6 -6.8 25.6 C-7.1 26.7 -6 27.5 -5.1 26.9 C-0.6 24.2 7 23.4 17.4 25.2 C19.8 21.8 20.2 16.8 18.8 12.6 Z" fill="#f5b83f"/><path d="M18.8 12.6 C9.4 8.8 -3 12.6 -6.8 25.6 C-3.6 18.4 6 14.6 19.3 15 C19.2 14.2 19 13.4 18.8 12.6 Z" fill="#fbd673"/><path d="M-5.1 26.9 C-0.6 24.2 7 23.4 17.4 25.2 C18.2 24 18.8 22.7 19.2 21.2 C9.6 19.6 -0.8 21.4 -5.9 27.1 C-5.6 27.1 -5.4 27.1 -5.1 26.9 Z" fill="#ec8a3c"/>
+      <path d="M-6.8 25.6 C-6 22.8 -4.8 20.4 -3.3 18.4 C-1.2 19.8 0 22 -0.2 24.7 C-2 25.3 -3.7 26 -5.1 26.9 C-6 27.5 -7.1 26.7 -6.8 25.6 Z" fill="#2c2622"/>
+      <path d="M2 14.6 C6 12.7 10.6 12.3 14.6 12.9" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" stroke-linecap="round"/>
+      <circle cx="23.2" cy="18.6" r="3.9" fill="#8ecbc6"/>
+      <g id="toucan-orange-eyes-open"><circle cx="23.2" cy="18.6" r="2.5" fill="#0b0f0c"/><circle cx="22.4" cy="17.6" r=".85" fill="#fff"/></g>
+      <path id="toucan-orange-eyes-closed" opacity="0" d="M20.9 18.7 Q23.2 20.8 25.5 18.7" fill="none" stroke="#0b0f0c" stroke-width="1.2" stroke-linecap="round"/>
+    </g></g>
+</g>
+<g id="toucan-green" transform="translate(80 190)">
+<g id="toucan-green-sound-marks" opacity="0" stroke="#f3c766" stroke-width="1.8" stroke-linecap="round"><path d="M-4.6 9.4 L-1.6 11.4"/><path d="M0.2 5 L1.8 8.2"/></g>
+    <g id="toucan-green-feet" fill="none" stroke="#ee8a3e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19.1 42 L18.4 46 M18.4 46 C16.6 46 15 47.1 14.6 49 M18.4 46 C17.6 46.8 17.1 48 17.2 49.4 M18.4 46 C19.6 46.4 20.4 47.5 20.3 49"/>
+      <path d="M27.6 41.8 L28 46.8 M28 46.8 C26.2 46.9 24.9 48.6 24.8 50.6 M28 46.8 C27.4 47.8 27.2 49.4 27.5 51 M28 46.8 C29.4 47.4 30.4 48.8 30.3 50.6"/></g>
+    <g id="toucan-green-body"><g id="toucan-green-head">
+      <g id="toucan-green-tail"><path d="M37 33 C41.6 34.4 47 38.6 49.8 43.4 C50.3 44.4 49.6 45.4 48.5 45.3 C43.6 45 37.6 42.4 34 38.6 Z" fill="#5f8a52"/><path d="M37 33 C41.6 34.4 47 38.6 49.8 43.4 C50.3 44.4 49.6 45.4 48.5 45.3 C43.6 45 37.6 42.4 34 38.6 Z" fill="url(#b-lo)"/><path d="M43.6 38.6 C46.2 40 48.4 42 49.8 43.4 C50.3 44.4 49.6 45.4 48.5 45.3 C45.8 45.1 43.4 44.4 41.2 43.3 Z" fill="#f0cb7c" opacity=".9"/></g>
+      <path d="M27 8.6 C19.4 8.6 14.6 14.2 14.2 21.4 C14 25.2 11.6 28 11.6 32.4 C11.6 38.8 17.4 42.8 25.4 42.8 C33.4 42.8 40 39.4 42.4 34.2 C43.6 31.2 40.2 27.2 38.2 20.8 C36.2 13.8 33.4 8.6 27 8.6 Z" fill="#5f8a52"/><path d="M27 8.6 C19.4 8.6 14.6 14.2 14.2 21.4 C14 25.2 11.6 28 11.6 32.4 C11.6 38.8 17.4 42.8 25.4 42.8 C33.4 42.8 40 39.4 42.4 34.2 C43.6 31.2 40.2 27.2 38.2 20.8 C36.2 13.8 33.4 8.6 27 8.6 Z" fill="url(#b-hi)"/><path d="M27 8.6 C19.4 8.6 14.6 14.2 14.2 21.4 C14 25.2 11.6 28 11.6 32.4 C11.6 38.8 17.4 42.8 25.4 42.8 C33.4 42.8 40 39.4 42.4 34.2 C43.6 31.2 40.2 27.2 38.2 20.8 C36.2 13.8 33.4 8.6 27 8.6 Z" fill="url(#b-lo)"/>
+      <path d="M17 14.2 C20 11.6 25 12.2 27.6 15.4 C30.4 19 29.8 25.6 26.6 29.8 C23.2 34.2 16.2 34.6 12.2 30 C12.7 27.2 14 25 14.2 21.4 C14.4 18.6 15.4 16 17 14.2 Z" fill="#fbf1d8"/><path d="M12.2 30 C16.2 34.6 23.2 34.2 26.6 29.8 C27.3 28.9 27.9 27.9 28.3 26.8 C24.2 30.6 17 30.8 12.9 27.3 C12.6 28.1 12.3 29 12.2 30 Z" fill="#f4c65c"/>
+      <g id="toucan-green-wing"><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="#5f8a52"/><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="url(#b-wingtone)"/><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="#0b2014" opacity=".24"/></g>
+      <ellipse cx="20.6" cy="26.2" rx="3" ry="2.1" fill="url(#b-cheek)"/>
+      <path d="M17.4 24.8 C8.6 23.3 1.6 23.7 -2.4 25.5 C2.4 29.3 11.4 30.3 16.8 28.2 Z" fill="#e06f34"/>
+      <path d="M18.8 12.6 C9.4 8.8 -3 12.6 -6.8 25.6 C-7.1 26.7 -6 27.5 -5.1 26.9 C-0.6 24.2 7 23.4 17.4 25.2 C19.8 21.8 20.2 16.8 18.8 12.6 Z" fill="#f5b83f"/><path d="M18.8 12.6 C9.4 8.8 -3 12.6 -6.8 25.6 C-3.6 18.4 6 14.6 19.3 15 C19.2 14.2 19 13.4 18.8 12.6 Z" fill="#fbd673"/><path d="M-5.1 26.9 C-0.6 24.2 7 23.4 17.4 25.2 C18.2 24 18.8 22.7 19.2 21.2 C9.6 19.6 -0.8 21.4 -5.9 27.1 C-5.6 27.1 -5.4 27.1 -5.1 26.9 Z" fill="#ec8a3c"/>
+      <path d="M-6.8 25.6 C-6 22.8 -4.8 20.4 -3.3 18.4 C-1.2 19.8 0 22 -0.2 24.7 C-2 25.3 -3.7 26 -5.1 26.9 C-6 27.5 -7.1 26.7 -6.8 25.6 Z" fill="#2c2622"/>
+      <path d="M2 14.6 C6 12.7 10.6 12.3 14.6 12.9" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" stroke-linecap="round"/>
+      <circle cx="23.2" cy="18.6" r="3.9" fill="#8ecbc6"/>
+      <g id="toucan-green-eyes-open"><circle cx="23.2" cy="18.6" r="2.5" fill="#0b0f0c"/><circle cx="22.4" cy="17.6" r=".85" fill="#fff"/></g>
+      <path id="toucan-green-eyes-closed" opacity="0" d="M20.9 18.7 Q23.2 20.8 25.5 18.7" fill="none" stroke="#0b0f0c" stroke-width="1.2" stroke-linecap="round"/>
+    </g></g>
+</g>
+<g id="toucan-blue" transform="translate(150 190)">
+<g id="toucan-blue-sound-marks" opacity="0" stroke="#f3c766" stroke-width="1.8" stroke-linecap="round"><path d="M-4.6 9.4 L-1.6 11.4"/><path d="M0.2 5 L1.8 8.2"/></g>
+    <g id="toucan-blue-feet" fill="none" stroke="#ee8a3e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19.1 42 L18.4 46 M18.4 46 C16.6 46 15 47.1 14.6 49 M18.4 46 C17.6 46.8 17.1 48 17.2 49.4 M18.4 46 C19.6 46.4 20.4 47.5 20.3 49"/>
+      <path d="M27.6 41.8 L28 46.8 M28 46.8 C26.2 46.9 24.9 48.6 24.8 50.6 M28 46.8 C27.4 47.8 27.2 49.4 27.5 51 M28 46.8 C29.4 47.4 30.4 48.8 30.3 50.6"/></g>
+    <g id="toucan-blue-body"><g id="toucan-blue-head">
+      <g id="toucan-blue-tail"><path d="M37 33 C41.6 34.4 47 38.6 49.8 43.4 C50.3 44.4 49.6 45.4 48.5 45.3 C43.6 45 37.6 42.4 34 38.6 Z" fill="#5361a8"/><path d="M37 33 C41.6 34.4 47 38.6 49.8 43.4 C50.3 44.4 49.6 45.4 48.5 45.3 C43.6 45 37.6 42.4 34 38.6 Z" fill="url(#b-lo)"/><path d="M43.6 38.6 C46.2 40 48.4 42 49.8 43.4 C50.3 44.4 49.6 45.4 48.5 45.3 C45.8 45.1 43.4 44.4 41.2 43.3 Z" fill="#f0cb7c" opacity=".9"/></g>
+      <path d="M27 8.6 C19.4 8.6 14.6 14.2 14.2 21.4 C14 25.2 11.6 28 11.6 32.4 C11.6 38.8 17.4 42.8 25.4 42.8 C33.4 42.8 40 39.4 42.4 34.2 C43.6 31.2 40.2 27.2 38.2 20.8 C36.2 13.8 33.4 8.6 27 8.6 Z" fill="#5361a8"/><path d="M27 8.6 C19.4 8.6 14.6 14.2 14.2 21.4 C14 25.2 11.6 28 11.6 32.4 C11.6 38.8 17.4 42.8 25.4 42.8 C33.4 42.8 40 39.4 42.4 34.2 C43.6 31.2 40.2 27.2 38.2 20.8 C36.2 13.8 33.4 8.6 27 8.6 Z" fill="url(#b-hi)"/><path d="M27 8.6 C19.4 8.6 14.6 14.2 14.2 21.4 C14 25.2 11.6 28 11.6 32.4 C11.6 38.8 17.4 42.8 25.4 42.8 C33.4 42.8 40 39.4 42.4 34.2 C43.6 31.2 40.2 27.2 38.2 20.8 C36.2 13.8 33.4 8.6 27 8.6 Z" fill="url(#b-lo)"/>
+      <path d="M17 14.2 C20 11.6 25 12.2 27.6 15.4 C30.4 19 29.8 25.6 26.6 29.8 C23.2 34.2 16.2 34.6 12.2 30 C12.7 27.2 14 25 14.2 21.4 C14.4 18.6 15.4 16 17 14.2 Z" fill="#fbf1d8"/><path d="M12.2 30 C16.2 34.6 23.2 34.2 26.6 29.8 C27.3 28.9 27.9 27.9 28.3 26.8 C24.2 30.6 17 30.8 12.9 27.3 C12.6 28.1 12.3 29 12.2 30 Z" fill="#f4c65c"/>
+      <g id="toucan-blue-wing"><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="#5361a8"/><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="url(#b-wingtone)"/><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="#0b2014" opacity=".24"/></g>
+      <ellipse cx="20.6" cy="26.2" rx="3" ry="2.1" fill="url(#b-cheek)"/>
+      <path d="M17.4 24.8 C8.6 23.3 1.6 23.7 -2.4 25.5 C2.4 29.3 11.4 30.3 16.8 28.2 Z" fill="#e06f34"/>
+      <path d="M18.8 12.6 C9.4 8.8 -3 12.6 -6.8 25.6 C-7.1 26.7 -6 27.5 -5.1 26.9 C-0.6 24.2 7 23.4 17.4 25.2 C19.8 21.8 20.2 16.8 18.8 12.6 Z" fill="#f5b83f"/><path d="M18.8 12.6 C9.4 8.8 -3 12.6 -6.8 25.6 C-3.6 18.4 6 14.6 19.3 15 C19.2 14.2 19 13.4 18.8 12.6 Z" fill="#fbd673"/><path d="M-5.1 26.9 C-0.6 24.2 7 23.4 17.4 25.2 C18.2 24 18.8 22.7 19.2 21.2 C9.6 19.6 -0.8 21.4 -5.9 27.1 C-5.6 27.1 -5.4 27.1 -5.1 26.9 Z" fill="#ec8a3c"/>
+      <path d="M-6.8 25.6 C-6 22.8 -4.8 20.4 -3.3 18.4 C-1.2 19.8 0 22 -0.2 24.7 C-2 25.3 -3.7 26 -5.1 26.9 C-6 27.5 -7.1 26.7 -6.8 25.6 Z" fill="#2c2622"/>
+      <path d="M2 14.6 C6 12.7 10.6 12.3 14.6 12.9" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" stroke-linecap="round"/>
+      <circle cx="23.2" cy="18.6" r="3.9" fill="#8ecbc6"/>
+      <g id="toucan-blue-eyes-open"><circle cx="23.2" cy="18.6" r="2.5" fill="#0b0f0c"/><circle cx="22.4" cy="17.6" r=".85" fill="#fff"/></g>
+      <path id="toucan-blue-eyes-closed" opacity="0" d="M20.9 18.7 Q23.2 20.8 25.5 18.7" fill="none" stroke="#0b0f0c" stroke-width="1.2" stroke-linecap="round"/>
+    </g></g>
+</g>
+<g id="toucan-yellow" transform="translate(220 190)">
+<g id="toucan-yellow-sound-marks" opacity="0" stroke="#f3c766" stroke-width="1.8" stroke-linecap="round"><path d="M-4.6 9.4 L-1.6 11.4"/><path d="M0.2 5 L1.8 8.2"/></g>
+    <g id="toucan-yellow-feet" fill="none" stroke="#ee8a3e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19.1 42 L18.4 46 M18.4 46 C16.6 46 15 47.1 14.6 49 M18.4 46 C17.6 46.8 17.1 48 17.2 49.4 M18.4 46 C19.6 46.4 20.4 47.5 20.3 49"/>
+      <path d="M27.6 41.8 L28 46.8 M28 46.8 C26.2 46.9 24.9 48.6 24.8 50.6 M28 46.8 C27.4 47.8 27.2 49.4 27.5 51 M28 46.8 C29.4 47.4 30.4 48.8 30.3 50.6"/></g>
+    <g id="toucan-yellow-body"><g id="toucan-yellow-head">
+      <g id="toucan-yellow-tail"><path d="M37 33 C41.6 34.4 47 38.6 49.8 43.4 C50.3 44.4 49.6 45.4 48.5 45.3 C43.6 45 37.6 42.4 34 38.6 Z" fill="#b78d34"/><path d="M37 33 C41.6 34.4 47 38.6 49.8 43.4 C50.3 44.4 49.6 45.4 48.5 45.3 C43.6 45 37.6 42.4 34 38.6 Z" fill="url(#b-lo)"/><path d="M43.6 38.6 C46.2 40 48.4 42 49.8 43.4 C50.3 44.4 49.6 45.4 48.5 45.3 C45.8 45.1 43.4 44.4 41.2 43.3 Z" fill="#f0cb7c" opacity=".9"/></g>
+      <path d="M27 8.6 C19.4 8.6 14.6 14.2 14.2 21.4 C14 25.2 11.6 28 11.6 32.4 C11.6 38.8 17.4 42.8 25.4 42.8 C33.4 42.8 40 39.4 42.4 34.2 C43.6 31.2 40.2 27.2 38.2 20.8 C36.2 13.8 33.4 8.6 27 8.6 Z" fill="#b78d34"/><path d="M27 8.6 C19.4 8.6 14.6 14.2 14.2 21.4 C14 25.2 11.6 28 11.6 32.4 C11.6 38.8 17.4 42.8 25.4 42.8 C33.4 42.8 40 39.4 42.4 34.2 C43.6 31.2 40.2 27.2 38.2 20.8 C36.2 13.8 33.4 8.6 27 8.6 Z" fill="url(#b-hi)"/><path d="M27 8.6 C19.4 8.6 14.6 14.2 14.2 21.4 C14 25.2 11.6 28 11.6 32.4 C11.6 38.8 17.4 42.8 25.4 42.8 C33.4 42.8 40 39.4 42.4 34.2 C43.6 31.2 40.2 27.2 38.2 20.8 C36.2 13.8 33.4 8.6 27 8.6 Z" fill="url(#b-lo)"/>
+      <path d="M17 14.2 C20 11.6 25 12.2 27.6 15.4 C30.4 19 29.8 25.6 26.6 29.8 C23.2 34.2 16.2 34.6 12.2 30 C12.7 27.2 14 25 14.2 21.4 C14.4 18.6 15.4 16 17 14.2 Z" fill="#fbf1d8"/><path d="M12.2 30 C16.2 34.6 23.2 34.2 26.6 29.8 C27.3 28.9 27.9 27.9 28.3 26.8 C24.2 30.6 17 30.8 12.9 27.3 C12.6 28.1 12.3 29 12.2 30 Z" fill="#f4c65c"/>
+      <g id="toucan-yellow-wing"><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="#b78d34"/><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="url(#b-wingtone)"/><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="#0b2014" opacity=".24"/></g>
+      <ellipse cx="20.6" cy="26.2" rx="3" ry="2.1" fill="url(#b-cheek)"/>
+      <path d="M17.4 24.8 C8.6 23.3 1.6 23.7 -2.4 25.5 C2.4 29.3 11.4 30.3 16.8 28.2 Z" fill="#e06f34"/>
+      <path d="M18.8 12.6 C9.4 8.8 -3 12.6 -6.8 25.6 C-7.1 26.7 -6 27.5 -5.1 26.9 C-0.6 24.2 7 23.4 17.4 25.2 C19.8 21.8 20.2 16.8 18.8 12.6 Z" fill="#f5b83f"/><path d="M18.8 12.6 C9.4 8.8 -3 12.6 -6.8 25.6 C-3.6 18.4 6 14.6 19.3 15 C19.2 14.2 19 13.4 18.8 12.6 Z" fill="#fbd673"/><path d="M-5.1 26.9 C-0.6 24.2 7 23.4 17.4 25.2 C18.2 24 18.8 22.7 19.2 21.2 C9.6 19.6 -0.8 21.4 -5.9 27.1 C-5.6 27.1 -5.4 27.1 -5.1 26.9 Z" fill="#ec8a3c"/>
+      <path d="M-6.8 25.6 C-6 22.8 -4.8 20.4 -3.3 18.4 C-1.2 19.8 0 22 -0.2 24.7 C-2 25.3 -3.7 26 -5.1 26.9 C-6 27.5 -7.1 26.7 -6.8 25.6 Z" fill="#2c2622"/>
+      <path d="M2 14.6 C6 12.7 10.6 12.3 14.6 12.9" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" stroke-linecap="round"/>
+      <circle cx="23.2" cy="18.6" r="3.9" fill="#8ecbc6"/>
+      <g id="toucan-yellow-eyes-open"><circle cx="23.2" cy="18.6" r="2.5" fill="#0b0f0c"/><circle cx="22.4" cy="17.6" r=".85" fill="#fff"/></g>
+      <path id="toucan-yellow-eyes-closed" opacity="0" d="M20.9 18.7 Q23.2 20.8 25.5 18.7" fill="none" stroke="#0b0f0c" stroke-width="1.2" stroke-linecap="round"/>
+    </g></g>
+</g>
+<g id="toucan-deep-green" transform="translate(290 190)">
+<g id="toucan-deep-green-sound-marks" opacity="0" stroke="#f3c766" stroke-width="1.8" stroke-linecap="round"><path d="M-4.6 9.4 L-1.6 11.4"/><path d="M0.2 5 L1.8 8.2"/></g>
+    <g id="toucan-deep-green-feet" fill="none" stroke="#ee8a3e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M19.1 42 L18.4 46 M18.4 46 C16.6 46 15 47.1 14.6 49 M18.4 46 C17.6 46.8 17.1 48 17.2 49.4 M18.4 46 C19.6 46.4 20.4 47.5 20.3 49"/>
+      <path d="M27.6 41.8 L28 46.8 M28 46.8 C26.2 46.9 24.9 48.6 24.8 50.6 M28 46.8 C27.4 47.8 27.2 49.4 27.5 51 M28 46.8 C29.4 47.4 30.4 48.8 30.3 50.6"/></g>
+    <g id="toucan-deep-green-body"><g id="toucan-deep-green-head">
+      <g id="toucan-deep-green-tail"><path d="M37 33 C41.6 34.4 47 38.6 49.8 43.4 C50.3 44.4 49.6 45.4 48.5 45.3 C43.6 45 37.6 42.4 34 38.6 Z" fill="#4f7f52"/><path d="M37 33 C41.6 34.4 47 38.6 49.8 43.4 C50.3 44.4 49.6 45.4 48.5 45.3 C43.6 45 37.6 42.4 34 38.6 Z" fill="url(#b-lo)"/><path d="M43.6 38.6 C46.2 40 48.4 42 49.8 43.4 C50.3 44.4 49.6 45.4 48.5 45.3 C45.8 45.1 43.4 44.4 41.2 43.3 Z" fill="#f0cb7c" opacity=".9"/></g>
+      <path d="M27 8.6 C19.4 8.6 14.6 14.2 14.2 21.4 C14 25.2 11.6 28 11.6 32.4 C11.6 38.8 17.4 42.8 25.4 42.8 C33.4 42.8 40 39.4 42.4 34.2 C43.6 31.2 40.2 27.2 38.2 20.8 C36.2 13.8 33.4 8.6 27 8.6 Z" fill="#4f7f52"/><path d="M27 8.6 C19.4 8.6 14.6 14.2 14.2 21.4 C14 25.2 11.6 28 11.6 32.4 C11.6 38.8 17.4 42.8 25.4 42.8 C33.4 42.8 40 39.4 42.4 34.2 C43.6 31.2 40.2 27.2 38.2 20.8 C36.2 13.8 33.4 8.6 27 8.6 Z" fill="url(#b-hi)"/><path d="M27 8.6 C19.4 8.6 14.6 14.2 14.2 21.4 C14 25.2 11.6 28 11.6 32.4 C11.6 38.8 17.4 42.8 25.4 42.8 C33.4 42.8 40 39.4 42.4 34.2 C43.6 31.2 40.2 27.2 38.2 20.8 C36.2 13.8 33.4 8.6 27 8.6 Z" fill="url(#b-lo)"/>
+      <path d="M17 14.2 C20 11.6 25 12.2 27.6 15.4 C30.4 19 29.8 25.6 26.6 29.8 C23.2 34.2 16.2 34.6 12.2 30 C12.7 27.2 14 25 14.2 21.4 C14.4 18.6 15.4 16 17 14.2 Z" fill="#fbf1d8"/><path d="M12.2 30 C16.2 34.6 23.2 34.2 26.6 29.8 C27.3 28.9 27.9 27.9 28.3 26.8 C24.2 30.6 17 30.8 12.9 27.3 C12.6 28.1 12.3 29 12.2 30 Z" fill="#f4c65c"/>
+      <g id="toucan-deep-green-wing"><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="#4f7f52"/><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="url(#b-wingtone)"/><path d="M23 30 C23.6 26.2 27.4 24.4 31.6 24.8 C36.8 25.3 41.2 29.6 43.8 34.4 C40.4 37.6 35.4 38.8 30.6 38.2 C26 37.6 22.6 34.4 23 30 Z" fill="#0b2014" opacity=".24"/></g>
+      <ellipse cx="20.6" cy="26.2" rx="3" ry="2.1" fill="url(#b-cheek)"/>
+      <path d="M17.4 24.8 C8.6 23.3 1.6 23.7 -2.4 25.5 C2.4 29.3 11.4 30.3 16.8 28.2 Z" fill="#e06f34"/>
+      <path d="M18.8 12.6 C9.4 8.8 -3 12.6 -6.8 25.6 C-7.1 26.7 -6 27.5 -5.1 26.9 C-0.6 24.2 7 23.4 17.4 25.2 C19.8 21.8 20.2 16.8 18.8 12.6 Z" fill="#f5b83f"/><path d="M18.8 12.6 C9.4 8.8 -3 12.6 -6.8 25.6 C-3.6 18.4 6 14.6 19.3 15 C19.2 14.2 19 13.4 18.8 12.6 Z" fill="#fbd673"/><path d="M-5.1 26.9 C-0.6 24.2 7 23.4 17.4 25.2 C18.2 24 18.8 22.7 19.2 21.2 C9.6 19.6 -0.8 21.4 -5.9 27.1 C-5.6 27.1 -5.4 27.1 -5.1 26.9 Z" fill="#ec8a3c"/>
+      <path d="M-6.8 25.6 C-6 22.8 -4.8 20.4 -3.3 18.4 C-1.2 19.8 0 22 -0.2 24.7 C-2 25.3 -3.7 26 -5.1 26.9 C-6 27.5 -7.1 26.7 -6.8 25.6 Z" fill="#2c2622"/>
+      <path d="M2 14.6 C6 12.7 10.6 12.3 14.6 12.9" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" stroke-linecap="round"/>
+      <circle cx="23.2" cy="18.6" r="3.9" fill="#8ecbc6"/>
+      <g id="toucan-deep-green-eyes-open"><circle cx="23.2" cy="18.6" r="2.5" fill="#0b0f0c"/><circle cx="22.4" cy="17.6" r=".85" fill="#fff"/></g>
+      <path id="toucan-deep-green-eyes-closed" opacity="0" d="M20.9 18.7 Q23.2 20.8 25.5 18.7" fill="none" stroke="#0b0f0c" stroke-width="1.2" stroke-linecap="round"/>
+    </g></g>
+</g>
+</svg>
