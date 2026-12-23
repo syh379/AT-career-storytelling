@@ -2052,3 +2052,254 @@ holo-mic-orb.mic,holo-mic-orb.mic:hover,.perch:hover holo-mic-orb.mic{animation:
 holo-mic-orb.mic:not([listening]):hover,.perch:hover holo-mic-orb.mic:not([listening]){--halo:hidden}
 /* the Messages count is Haze, the on-air red (#E2705F, #ECA083, #DE7A84 melted together) */
 .waiting{background:linear-gradient(120deg,#d8604f,#c84d42 55%,#c4566a);color:#fff;font-weight:700}
+
+/* a result that's part of a longer story: its place in the story, which opens the other parts (each plays on through
+   the rest), and in the player a way on to the next part */
+.parts-go{grid-column:2/-1;justify-self:start;display:inline-flex;align-items:center;gap:4px;margin-top:10px;padding:4px 10px 4px 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:#2f5a3a;background:rgb(164 199 149 / .22);transition:background .15s}
+.parts-go:hover{background:rgb(164 199 149 / .38)}
+.parts-go svg{transition:transform .2s}
+.parts-go[aria-expanded="true"] svg{transform:rotate(180deg)}
+.parts{grid-column:2/-1;list-style:none;margin:10px 0 0;padding:0;border-left:2px solid rgb(164 199 149 / .5)}
+.pt{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:10px;align-items:baseline;width:100%;padding:7px 10px 7px 12px;border-radius:0 8px 8px 0;text-align:left;font-size:14px;color:var(--ink);transition:background .15s}
+.pt:hover{background:rgb(164 199 149 / .16)}
+.pt[aria-current="true"]{background:rgb(164 199 149 / .26);font-weight:600}
+.pt-n{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pt-l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt-t{font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.pl-deeper{flex:none;margin-left:6px;padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;color:#2f5a3a;background:rgb(164 199 149 / .28);white-space:nowrap}
+.pl-deeper:hover{background:rgb(164 199 149 / .42)}
+@media (max-width:640px){.parts-go,.parts{grid-column:1/-1}.pl-deeper{padding:8px 10px}.pl-now span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+
+/* a result, simply: title, who, length (and how many parts). Playing: where it is in the story, the line being said,
+   and the one part that comes next */
+.rb span{margin-top:6px}
+.rk small{display:block;margin-top:3px;font-size:12px;text-align:right}
+.now{grid-column:2/-1;margin-top:14px}
+.steps{display:flex;gap:4px;margin-bottom:10px}
+.steps i{flex:1;max-width:44px;height:3px;border-radius:2px;background:rgb(11 8 41 / .1)}
+.steps i.done{background:rgb(47 90 58 / .45)}
+.steps i.at{background:#2f5a3a}
+.cap{margin:0;font-size:16.5px;line-height:1.55;color:var(--ink);min-height:3.1em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.cap em{font-style:normal;font-weight:600;font-size:12.5px;letter-spacing:.03em;text-transform:uppercase;margin-right:8px;color:var(--mute)}
+.nx{display:block;max-width:100%;margin-top:12px;padding:0;font-size:14px;font-weight:600;color:#2f5a3a;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx:hover{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:640px){.now{grid-column:1/-1}.rk small{display:inline;margin-left:6px}}
+
+/* with an answer showing, the mic and its bar sit above the list, side by side, to go on with the conversation */
+body.hero-up .found>.hero{flex-direction:row;align-items:center;gap:14px;margin:4px 0 26px}
+body.hero-up .found>.hero .perch{flex:none}
+body.hero-up .found>.hero .q{display:flex;flex:1;min-width:0;position:relative;width:auto;height:52px;margin:0;padding:6px 6px 6px 18px;gap:2px;justify-content:flex-start;border-radius:20px;
+  background:rgb(var(--page));box-shadow:0 0 0 1px var(--line),0 6px 18px rgb(11 8 41 / .05);font-size:16px;line-height:1.45}
+body.hero-up .found>.hero .q .asked{flex:1;text-align:left;color:var(--mute);-webkit-line-clamp:1;cursor:text}
+body.hero-up .found>.hero .q .asked:hover{text-decoration:none;color:var(--ink)}
+body.hero-up .found>.hero .q .shuffle{display:none}
+body.hero-up .found>.hero :is(.air-sheet,.air-acts){display:none}
+@media (max-width:640px){body.hero-up .found>.hero{gap:10px;margin-bottom:20px}body.hero-up .found>.hero .q{height:48px;padding-left:14px;font-size:15px}}
+body.hero-up .found>.hero{margin-top:22px}
+body.hero-up .found>.hero .q{max-width:none}
+body.hero-up .found>.hero .q .asked{display:-webkit-box}
+body.hero-up .found>.hero .q .type-q{display:grid}
+
+/* a search bar's question, tapped: solid and editable in place, with send in place of shuffle and type */
+.q.editing :is(.asked,.shuffle,.type-q){display:none!important}
+.q-edit[hidden],.q-send[hidden]{display:none!important}
+.q-edit{flex:1;min-width:0;align-self:stretch;border:0;padding:0;background:none;font:inherit;font-size:inherit;line-height:inherit;color:var(--ink);outline:none}
+.q-send{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#2f5a3a;color:#fff;transition:background .15s,transform .15s}
+.q-send:hover{background:#244a2f}
+.q-send:active{transform:scale(.94)}
+body.hero-up .found>.hero .q.editing{box-shadow:0 0 0 1.5px #2f5a3a,0 8px 24px rgb(11 8 41 / .06)}
+
+/* the bubble's pointer up to the mic: one small rounded corner of the bar itself, same fill, same 1px line, the line
+   running into the bar's edge without a seam (a square turned 45°, its two upper sides outlined) */
+body[data-phase="idle"] .q::before{content:none}
+body[data-phase="idle"] .q::after{content:"";position:absolute;left:calc(50% - 7px);top:-7.5px;width:14px;height:14px;box-sizing:border-box;clip-path:none;
+  background:rgb(var(--page));border:solid var(--ring);border-width:1px 0 0 1px;border-top-left-radius:3.5px;transform:rotate(45deg);box-shadow:none;transition:border-color .15s}
+body[data-phase="idle"] .q.editing{--ring:#2f5a3a;box-shadow:0 0 0 1.5px var(--ring),0 8px 24px rgb(11 8 41 / .06)}
+body[data-phase="idle"] .q.editing::after{border-width:1.5px 0 0 1.5px;top:-7.8px}
+
+/* ---- a story, opened up: photo (or its cover) and the words near-sighted, over the voice as a waveform to scrub */
+body.sheet-up{overflow:hidden}
+.story-sheet{position:fixed;inset:0;z-index:60;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:18px;padding:18px max(28px,calc((100% - 1040px) / 2)) 26px;
+  background:radial-gradient(90% 70% at 15% 10%,rgb(164 199 149 / .22),transparent 60%),radial-gradient(80% 60% at 90% 90%,rgb(240 203 124 / .18),transparent 60%),rgb(var(--page));
+  overflow:hidden;transform:translateY(100%);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.story-sheet.up{transform:none}
+.ss-bg{position:absolute;inset:-12%;z-index:-1;background:center/cover no-repeat;filter:blur(70px) saturate(1.25);opacity:0;transition:opacity .9s ease}
+.story-sheet.has-ph .ss-bg{opacity:.32}
+.ss-top{display:grid;grid-template-columns:44px 1fr 44px;align-items:center}
+.ss-close{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.ss-close:hover{background:rgb(11 8 41 / .06)}
+.ss-close svg{width:20px;height:20px}
+.ss-steps{display:flex;justify-content:center;gap:5px}
+.ss-steps i{width:34px;height:3px;border-radius:2px;background:rgb(11 8 41 / .12)}
+.ss-steps i.done{background:rgb(47 90 58 / .45)}.ss-steps i.at{background:#2f5a3a}
+.ss-main{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:56px;align-items:center;min-height:0}
+.ss-art{position:relative;margin:0;aspect-ratio:1;max-height:100%;border-radius:20px;overflow:hidden;box-shadow:0 18px 50px rgb(11 8 41 / .14)}
+.ss-cover{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:28px;color:#0b0829;
+  background:linear-gradient(140deg,#e9b27f 0%,#f0cb7c 38%,#a4c795 72%,#7fb27f 100%);transition:opacity .8s ease}
+.ss-cover::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 55% at 30% 25%,rgb(255 255 255 / .55),transparent 70%)}
+.ss-cover b{position:relative;font-size:27px;line-height:1.15;letter-spacing:-.02em;font-weight:700}
+.ss-cover span{position:relative;font-size:14px;color:#3a3656}
+.ss-cover.off{opacity:0}
+.ss-ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .9s ease,transform 9s linear}
+.ss-ph.on{opacity:1;transform:scale(1)}
+.ss-rm{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgb(255 255 255 / .82);color:#0b0829;opacity:0;transition:opacity .15s}
+.ss-art:hover .ss-rm,.ss-rm:focus-visible{opacity:1}
+.ss-words{position:relative;height:min(430px,100%);overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 70%,transparent);mask-image:linear-gradient(transparent,#000 24%,#000 70%,transparent)}
+.ss-lines{list-style:none;margin:0;padding:0;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+.ss-lines.now{transition:none}
+.ss-lines li{margin:0 0 22px;font-size:26px;line-height:1.34;font-weight:650;letter-spacing:-.012em;color:var(--ink);opacity:.16;filter:blur(3px);cursor:pointer;transition:opacity .6s ease,filter .6s ease}
+.ss-lines li.d2{opacity:.3;filter:blur(1.6px)}
+.ss-lines li.d1{opacity:.5;filter:blur(.6px)}
+.ss-lines li.at{opacity:1;filter:none}
+.ss-lines li:hover{opacity:.8;filter:none}
+.ss-lines em{display:block;font-style:normal;font-size:12.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin-bottom:4px}
+.ss-foot{min-width:0}
+.ss-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.ss-who{min-width:0}
+.ss-who b{display:block;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-who span{display:block;margin-top:2px;font-size:13.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-add{flex:none;display:inline-flex;align-items:center;gap:7px;padding:8px 14px 8px 12px;border-radius:999px;font-size:13.5px;font-weight:600;color:#2f5a3a;background:rgb(164 199 149 / .26);cursor:pointer;transition:background .15s}
+.ss-add:hover{background:rgb(164 199 149 / .42)}
+.ss-add:has(input:focus-visible){outline:2px solid #2f5a3a;outline-offset:2px}
+.ss-wave{position:relative;height:56px;margin-top:46px;cursor:pointer;outline:none}
+.ss-wave:focus-visible{box-shadow:0 0 0 2px #2f5a3a;border-radius:6px}
+.ss-bars{position:absolute;inset:0;display:flex;align-items:center;gap:2px}
+.ss-bars i{flex:1;min-width:1px;height:calc(var(--h) * 100%);border-radius:2px;background:rgb(11 8 41 / .13)}
+.ss-bars.on{pointer-events:none;clip-path:inset(0 calc((1 - var(--f,0)) * 100%) 0 0);transition:clip-path .2s linear}
+.ss-bars.on i{background:#2f5a3a}
+.ss-wave:hover .ss-bars:not(.on) i{background:rgb(11 8 41 / .2)}
+.ss-pin{position:absolute;top:-40px;z-index:2;width:30px;height:30px;padding:0;border-radius:50%;overflow:hidden;transform:translateX(-50%);border:2px solid #fff;box-shadow:0 3px 10px rgb(11 8 41 / .22);transition:transform .15s}
+.ss-pin::after{content:"";position:absolute}
+.ss-pin:hover{transform:translateX(-50%) scale(1.12)}
+.ss-pin img{width:100%;height:100%;object-fit:cover;display:block}
+.ss-times{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.ss-ctl{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:6px}
+.ss-ctl button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink)}
+.ss-ctl button:hover{background:rgb(11 8 41 / .06)}
+.ss-ctl .ss-play{width:60px;height:60px;background:var(--ink);color:#fff}
+.ss-ctl .ss-play:hover{background:#1c1750}
+.ss-next{display:block;max-width:100%;margin:14px auto 0;padding:8px 16px;border-radius:999px;font-size:13.5px;font-weight:600;color:#2f5a3a;background:rgb(164 199 149 / .22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-next:hover{background:rgb(164 199 149 / .38)}
+.pl-now{cursor:pointer;border-radius:8px}
+.pl-now:hover b{text-decoration:underline;text-underline-offset:3px}
+@media (max-width:760px){
+  .story-sheet{padding:12px 20px 22px;gap:12px}
+  .ss-main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);gap:18px;align-items:stretch}
+  .ss-art{width:min(100%,29vh);justify-self:center;border-radius:16px}
+  .ss-cover{padding:18px}.ss-cover b{font-size:20px}
+  .ss-words{height:auto;min-height:0}
+  .ss-lines li{font-size:20px;margin-bottom:16px}
+  .ss-wave{margin-top:40px;height:46px}
+  .ss-add span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.ss-add{padding:9px}
+}
+@media (prefers-reduced-motion:reduce){.story-sheet,.ss-lines,.ss-ph{transition:none}}
+
+/* results read like a track list: each story has a cover (its own blend of the palette, or its first photo), and the
+   whole row opens the story; the cover alone plays it */
+.found .row{grid-template-columns:56px minmax(0,1fr) auto;cursor:pointer;border-radius:14px;margin:0 -12px;padding-left:12px;padding-right:12px;transition:background .15s}
+.found .row:hover{background:rgb(164 199 149 / .12)}
+.found .row:hover .rb b{color:#2f5a3a}
+.play.art{position:relative;width:56px;height:56px;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgb(11 8 41 / .1);background:var(--art);color:#fff}
+.play.art::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 30% 22%,rgb(255 255 255 / .45),transparent 70%);pointer-events:none}
+.play.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.art-i{position:absolute;inset:0;z-index:1;display:grid;place-items:center;background:rgb(11 8 41 / .32);opacity:0;transition:opacity .15s}
+.art-i svg{filter:drop-shadow(0 1px 2px rgb(0 0 0 / .3))}
+.found .row:hover .art-i,.row.on .art-i,.play.art:focus-visible .art-i{opacity:1}
+.play.art:hover,.row.on .play.art{background:var(--art);color:#fff}
+.row.on .play.art{box-shadow:0 0 0 2px rgb(var(--page)),0 0 0 4px #2f5a3a}
+@media (max-width:640px){.found .row{grid-template-columns:48px minmax(0,1fr);margin:0 -8px;padding-left:8px;padding-right:8px}.play.art{width:48px;height:48px;border-radius:10px}}
+
+/* the results as a playlist: covers, count and length, shuffle and play */
+.mix{display:flex;align-items:center;gap:16px;margin-top:26px}
+.mix-art{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:2px;width:60px;height:60px;border-radius:12px;overflow:hidden;box-shadow:0 4px 14px rgb(11 8 41 / .12)}
+.mix-art i{position:relative;background:var(--art)}
+.mix-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mix.dealt .mix-art i{animation:deal .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--j) * 60ms)}
+@keyframes deal{from{transform:scale(.4) rotate(-14deg);opacity:0}}
+.mix-t{min-width:0;flex:1}
+.mix-t b{display:block;font-size:16px;font-weight:650}
+.mix-t span{display:block;margin-top:2px;font-size:13.5px;color:var(--mute)}
+.mix-shuf{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--ink);transition:background .15s}
+.mix-shuf:hover{background:rgb(11 8 41 / .06)}
+.mix-shuf:active svg{transform:scale(.86)}
+.mix-play{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#2f5a3a;color:#fff;box-shadow:0 6px 16px rgb(47 90 58 / .28);transition:transform .15s,background .15s}
+.mix-play:hover{background:#264b30;transform:scale(1.05)}
+.mix-play svg{width:20px;height:20px}
+.mix + .list{margin-top:16px}
+/* story view: shuffle on the left, and what's up next under the controls */
+.ss-ctl{display:grid;grid-template-columns:44px 44px 60px 44px 44px;justify-content:center;gap:22px}
+.ss-ctl .ss-shuf{color:var(--mute)}
+.ss-ctl .ss-shuf:hover{color:var(--ink)}
+.ss-ctl .ss-shuf:disabled{opacity:.3;pointer-events:none}
+.ss-after{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:14px}
+.ss-after .ss-next{margin:0}
+.ss-up{display:flex;align-items:center;gap:10px;max-width:min(100%,340px);padding:5px 14px 5px 5px;border-radius:12px;background:rgb(11 8 41 / .04);text-align:left;transition:background .15s}
+.ss-up:hover{background:rgb(11 8 41 / .08)}
+.ss-up i{position:relative;flex:none;width:34px;height:34px;border-radius:8px;overflow:hidden;background:var(--art)}
+.ss-up i img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ss-up span{min-width:0}
+.ss-up small{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.ss-up b{display:block;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ss-up.dealt{animation:upIn .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes upIn{from{transform:translateY(10px) rotate(-2deg);opacity:0}}
+@media (max-width:640px){.mix-art{width:52px;height:52px}.ss-ctl{gap:12px}.ss-up{max-width:100%}}
+@media (prefers-reduced-motion:reduce){.mix.dealt .mix-art i,.ss-up.dealt{animation:none}}
+
+/* rows passing each other while the list deals itself out again */
+.list.dealing .row{position:relative;background:rgb(var(--page));box-shadow:0 6px 18px rgb(11 8 41 / .06)}
+
+/* the stories as their own panel, well apart from asking: a header (covers, count, shuffle, play) over the rows */
+.found .mix{margin-top:48px;padding:20px 22px;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;gap:18px;
+  background:linear-gradient(120deg,rgb(164 199 149 / .2),rgb(240 203 124 / .14) 60%,rgb(233 178 127 / .1))}
+.found .mix .mix-art{width:72px;height:72px;border-radius:14px}
+.found .mix .mix-t b{font-size:20px;letter-spacing:-.01em}
+.found .mix .mix-t span{font-size:14px}
+.found .mix .mix-play{width:56px;height:56px}
+.found .mix + .list{margin-top:0;padding:6px 10px 8px;border:1px solid var(--line);border-radius:0 0 22px 22px;background:rgb(var(--page));box-shadow:0 14px 34px rgb(11 8 41 / .05)}
+.found .mix + .list .row{margin:0;border-radius:14px;padding-left:12px;padding-right:12px}
+.found .mix + .list .row:last-child{border-bottom:0}
+@media (max-width:640px){
+  .found .mix{margin-top:36px;padding:16px;gap:12px;border-radius:18px 18px 0 0}
+  .found .mix .mix-art{width:56px;height:56px}
+  .found .mix .mix-t b{font-size:17px}
+  .found .mix .mix-play{width:50px;height:50px}
+  .found .mix + .list{padding:4px 4px 6px;border-radius:0 0 18px 18px}
+  .found .mix + .list .row{padding-left:10px;padding-right:10px}
+}
+
+/* compact story rows, like tracks: a small cover, one line of title, one of who */
+.found .mix + .list .row{grid-template-columns:44px minmax(0,1fr) auto;column-gap:14px;align-items:center;padding-top:10px;padding-bottom:10px;border-bottom-color:transparent}
+.found .mix + .list .play.art{width:44px;height:44px;border-radius:9px;box-shadow:0 1px 6px rgb(11 8 41 / .1)}
+.found .mix + .list .rb b{font-size:15.5px;line-height:1.3;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.found .mix + .list .rb span{margin-top:2px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.found .mix + .list .rk{font-size:12.5px;align-self:center}
+.found .mix + .list .now{margin-top:4px}
+@media (max-width:640px){
+  .found .mix + .list .row{grid-template-columns:44px minmax(0,1fr);column-gap:12px}
+  .found .mix + .list .rb b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:15px}
+  .found .mix + .list .rk{grid-column:2;margin-top:0}
+}
+.found .mix + .list .now .cap{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--sub,#3a3656)}
+.found .mix + .list .now .nx{margin-top:4px;font-size:13px}
+
+/* plays and likes, per part: in each row beside its length, and in the story view beside "Add photo" */
+.rside{display:flex;align-items:center;gap:16px}
+.st{display:inline-flex;align-items:center;gap:12px;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
+.st-plays{display:inline-flex;align-items:center;gap:4px}
+.st-plays svg{opacity:.7}
+.st-like{display:inline-flex;align-items:center;gap:5px;padding:5px 8px;margin:-5px -8px;border-radius:999px;color:var(--mute);font:inherit;transition:color .15s,background .15s}
+.st-like:hover{background:rgb(11 8 41 / .05);color:var(--ink)}
+.st-like.on{color:#c84d42}
+.st-like.on svg{fill:currentColor}
+.st-like.pop svg{animation:likepop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes likepop{40%{transform:scale(1.35)}}
+.found .mix + .list .rk{min-width:42px;text-align:right}
+.ss-acts{display:flex;align-items:center;gap:18px;flex:none}
+.ss-acts .st{font-size:13.5px}
+@media (max-width:640px){
+  .found .mix + .list .rside{grid-column:2;justify-content:flex-start;gap:14px;margin-top:2px}
+  .found .mix + .list .rk{min-width:0;text-align:left;order:-1}
+  .ss-acts{gap:12px}
+}
+@media (prefers-reduced-motion:reduce){.st-like.pop svg{animation:none}}
+@media (max-width:760px){.ss-head{flex-wrap:wrap;row-gap:8px}.ss-who{flex:1 1 100%}.ss-acts{width:100%;justify-content:space-between}}

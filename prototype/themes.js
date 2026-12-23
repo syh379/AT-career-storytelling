@@ -10,9 +10,9 @@ window.THEMES = [
   { says: "For new grads, using it is expected; being able to explain and review what it wrote is what gets the offer", of: ["v-arun-ai", "v-ravi-ai", "c-ai-interns", "w-tomas-b2b"] },
   { says: "The pace is set by the industry more than the role, from shipping daily in fintech to every six weeks through clinical review", of: ["c-two-industries", "v-ines-health", "v-kofi-fintech", "c-rhea-ines-ai"] },
   // ---- after a layoff
-  { says: "Most rest first, briefly and on purpose, rather than applying the next morning", of: ["v-sam-laidoff", "c-laidoff"] },
-  { says: "What helps is structure: knowing how many months are covered, and days that aren't left empty", of: ["v-renee-laidoff", "v-sam-laidoff", "c-laidoff"] },
-  { says: "The first offer after a layoff isn't always the right one", of: ["c-laidoff", "v-sam-laidoff"] },
+  { says: "Most rest first, briefly and on purpose, rather than applying the next morning", of: ["v-sam-laidoff", "c-laidoff", "w-hiro-laidoff"] },
+  { says: "What helps is structure: knowing how many months are covered, and days that aren't left empty", of: ["v-renee-laidoff", "v-sam-laidoff", "c-laidoff", "w-hiro-laidoff", "w-lucia-laidoff"] },
+  { says: "The first offer after a layoff isn't always the right one", of: ["c-laidoff", "v-sam-laidoff", "w-lucia-laidoff"] },
   // ---- school, majors, timing
   { says: "Timing matters more than talent: a hard course taken too early can feel like a verdict and be easy two years later", of: ["v-sana-metrics", "v-joy-metrics", "v-will-metrics"] },
   { says: "A switch that feels like a wasted year rarely is; the earlier path tends to turn out to be training", of: ["10b4af09", "v-grace-note", "28b2ce40", "d1a24c54", "c18c8891"] },
@@ -30,18 +30,30 @@ window.THEMES = [
   { says: "Picking a lab or a team is picking people more than a topic", of: ["39dc25dd", "e1200edc", "c20deae2", "da4a9fbf"] },
   { says: "Some of the hardest calls were saying no, to a promotion, a customer or an offer, and few regret them", of: ["bfbf9bde", "353b4a40", "9b21faab", "a5a9c132"] },
   // ---- friends and social life
-  { says: "Friendships come from showing up to the same thing on a schedule, not from one-off events", of: ["l-friends-after-college", "l-weekends-new-city", "l-run-club", "l-mahjong", "l-book-club", "l-third-places", "l-keeping-friends"] },
-  { says: "Someone has to be the one who plans, and the people who hosted are the ones who ended up with a group", of: ["l-friends-after-college", "l-mahjong", "l-book-club", "l-supper-club"] },
-  { says: "Going alone is more common than it feels, and most found others there had done the same", of: ["l-singles-event", "l-supper-club", "l-solo-travel", "l-weekends-new-city"] },
+  { says: "Friendships come from showing up to the same thing on a schedule, not from one-off events", of: ["l-friends-after-college", "l-weekends-new-city", "l-run-club", "l-mahjong", "l-book-club", "l-third-places", "l-keeping-friends", "l-friends-climbing", "l-run-club-coffee", "l-run-club-slow", "l-weekends-volunteer", "l-weekends-alone", "l-board-games-cafe", "l-mahjong-grandmother", "l-birding-group"] },
+  { says: "Someone has to be the one who plans, and the people who hosted are the ones who ended up with a group", of: ["l-friends-after-college", "l-mahjong", "l-book-club", "l-supper-club", "l-friends-building"] },
+  { says: "Going alone is more common than it feels, and most found others there had done the same", of: ["l-singles-event", "l-supper-club", "l-solo-travel", "l-weekends-new-city", "l-speed-dating-alone", "l-singles-awkward"] },
   { says: "Plans that aren't built around a bar or an app worked better", of: ["l-sober-socializing", "l-app-fatigue", "l-run-club", "l-supper-club"] },
   // ---- hobbies and habits
-  { says: "Getting better came from repetition and a little teaching, not talent", of: ["v-june-wheel", "v-tom-pots", "c-studio", "l-knitting-start", "l-sourdough"] },
+  { says: "Getting better came from repetition and a little teaching, not talent", of: ["v-june-wheel", "v-tom-pots", "c-studio", "l-knitting-start", "l-sourdough", "l-wheel-cylinders", "l-wheel-bowls", "l-pottery-videos", "l-pottery-open-studio", "l-crochet-start", "l-crochet-group", "l-baking-bread", "l-climbing-start", "l-mahjong-learning"] },
   { says: "The real costs hide past the entry price", of: ["l-pottery-studio", "l-home-gym", "l-trading-cards", "l-first-apartment", "l-therapy-cost"] },
-  { says: "Screen time dropped when hands were busy or the phone was out of reach", of: ["l-crochet-screen", "l-dumbphone", "l-sleep"] },
-  { says: "The hobbies people kept are the ones they do for how they feel, not for output; turning one into income tended to ruin it", of: ["l-birdwatching", "l-sourdough", "l-junk-journal", "l-hobby-not-hustle", "l-journaling"] },
-  { says: "A habit lasts when it's fixed in place, the same time and the same spot, before any gear", of: ["l-home-gym", "l-journaling", "l-sleep", "l-first-marathon"] },
+  { says: "Screen time dropped when hands were busy or the phone was out of reach", of: ["l-crochet-screen", "l-dumbphone", "l-sleep", "l-knitting-tv", "l-puzzles-phone"] },
+  { says: "The hobbies people kept are the ones they do for how they feel, not for output; turning one into income tended to ruin it", of: ["l-birdwatching", "l-sourdough", "l-junk-journal", "l-hobby-not-hustle", "l-journaling", "l-etsy-closed", "l-woodworking-gifts", "l-baking-pressure"] },
+  { says: "A habit lasts when it's fixed in place, the same time and the same spot, before any gear", of: ["l-home-gym", "l-journaling", "l-sleep", "l-first-marathon", "l-sleep-schedule"] },
   // ---- health, family, money
   { says: "Therapy often takes trying more than one person; AI can help between sessions but agrees too easily to replace it", of: ["l-therapy-cost", "l-ai-therapist"] },
-  { says: "Money plans that worked moved money before it could be spent and said the split out loud", of: ["l-budgeting-twenties", "l-moving-in-money", "l-moving-home"] },
+  { says: "Money plans that worked moved money before it could be spent and said the split out loud", of: ["l-budgeting-twenties", "l-moving-in-money", "l-moving-home", "l-split-by-income", "l-joint-account"] },
   { says: "Caring for family goes better with help asked for early and boundaries said plainly", of: ["l-aging-parents", "l-moving-home", "c18c8891"] },
+  // ---- seeded for the questions asked most
+  { says: "The first year of therapy costs more than it looks, and the price is often lower than posted for those who ask", of: ["l-therapy-cost", "l-therapy-sliding-scale", "l-therapy-worth-it"] },
+  { says: "Big, fast run clubs are mostly running; the small, slow ones that end at coffee are where people meet", of: ["l-run-club", "l-run-club-coffee", "l-run-club-cliquey", "l-run-club-slow"] },
+  { says: "A short class shows whether you like it; getting good takes weeks, and practice with others around", of: ["l-pottery-weekend-yes", "l-pottery-weekend-short", "l-pottery-studio", "l-pottery-open-studio", "c-studio"] },
+  { says: "The note most send back is that nobody had a plan, and the detour turned out to be the training", of: ["w-note-ana", "w-note-pete", "v-grace-note", "v-dev-note"] },
+  { says: "A forward deployed engineer works from the customer's side, writing code for one customer's mess at a time", of: ["w-sasha-fde", "w-bilal-fde", "v-marcus-tuesday"] },
+  // ---- seeded for the popular topics
+  { says: "The trades start with years of carrying and learning before the pay catches up, and more of the job is talking to customers than expected", of: ["w-electrician-apprentice", "w-electrician-own-shop", "w-electrician-career-change"] },
+  { says: "Pharmacy is several jobs: retail is speed and insurance calls, hospitals are rounds with the care team", of: ["w-pharmacist-retail", "w-pharmacist-hospital", "w-pharmacy-tech"] },
+  { says: "A group or a teacher got people past the beginner stage faster than going it alone", of: ["l-crochet-group", "l-birding-group", "l-climbing-outside", "l-pottery-open-studio", "l-board-games-cafe"] },
+  { says: "After a breakup, filling the empty hours and some distance helped more than staying friends right away", of: ["l-breakup-routine", "l-breakup-no-contact", "l-breakup-therapy"] },
+  { says: "When good habits don't fix sleep, it's worth getting checked", of: ["l-sleep-doctor", "l-sleep", "l-sleep-schedule"] },
 ];

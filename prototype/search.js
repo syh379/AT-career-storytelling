@@ -13,7 +13,7 @@
     "anything something everyone everything get gets got getting go goes going went gone more most much many very can could should would " +
     "will wont not dont doesnt didnt isnt arent wasnt no yes any some all other else way ways find tell look looking lot lots kind sort thing " +
     "things now right say said says feel felt out up one two too ever own same each few let lets make made need needs maybe please hear " +
-    "talk talking story stories advice tips through while being because since until again back off only well good bad best worst next last today use using used werent wouldnt couldnt shouldnt havent hasnt hadnt youve theyre youll ill thats theres whos hows wasnt").split(" "));
+    "talk talking story stories advice tips through while being because since until again back off only well good bad best worst next last today use using used werent wouldnt couldnt shouldnt havent hasnt hadnt youve theyre youll ill thats theres whos hows wasnt youd theyd theyve theyll wed weve hed").split(" "));
   // stems: plurals and the common endings, so "interviews", "interviewing" and "interview" are one word
   const IRREG = { running: "running", runner: "running", runners: "running", women: "woman", men: "man", children: "child", people: "person", feet: "foot", lives: "life", wives: "wife" };
   const stem = (w) => {

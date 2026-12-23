@@ -65,7 +65,29 @@
   ];
   LIB.forEach((v) => { v.secs = Math.max(30, Math.round(wordsOf(v.segs) / 2.6)); });
   const mins = (secs) => Math.max(1, Math.round(secs / 60));
-  const KIND = { note: "Note", story: "Story", conversation: "Conversation" };
+  const clock = (secs) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+  // Every piece is heard as recordings of at most 90 seconds. A longer one is a fuller story told in parts that lead into
+  // each other: split where a chapter or paragraph starts when it can, mid-paragraph only when it must
+  const CAP = 90, WPS = 2.6;
+  LIB.forEach((v) => {
+    const seed = v.kind === "story" && window.SEED.stories.find((s) => s.id === v.id);
+    // where each paragraph (or turn) starts in segs, and the chapter title there, if any
+    const starts = new Map();
+    if (seed) { let k = 0, n = 0; seed.chapters.forEach((c) => c.paragraphs.forEach((p, j) => { if (n++ >= 12) return; starts.set(k, j === 0 ? c.title || "" : ""); k += sentences(p).length; })); }
+    else if (v.turns) v.segs.forEach((x, k) => starts.set(k, ""));
+    else { let k = 0; (v.text || []).forEach((p) => { starts.set(k, ""); k += sentences(p).length; }); }
+    const words = v.segs.map((x) => x.text.split(/\s+/).length), total = words.reduce((a, b) => a + b, 0), cap = CAP * WPS;
+    const n = Math.max(1, Math.ceil(total / cap)), target = total / n;
+    const clips = []; let a = 0, w = 0, label = starts.get(0) || "";
+    v.segs.forEach((x, k) => {
+      if (n > 1 && k > a && (w + words[k] > cap || (starts.has(k) && w >= target * 0.8))) { clips.push({ a, b: k, w, label }); a = k; w = 0; label = starts.get(k) || ""; }
+      w += words[k];
+    });
+    clips.push({ a, b: v.segs.length, w, label });
+    // no stub at the end: a short last part joins the one before when they fit in 90 seconds together
+    for (let j = clips.length - 1; j > 0; j--) { const x = clips[j], y = clips[j - 1]; if (x.w < cap * 0.35 && x.w + y.w <= cap) { y.b = x.b; y.w += x.w; clips.splice(j, 1); } }
+    v.clips = clips.map((c) => ({ ...c, secs: Math.min(CAP, Math.max(8, Math.round(c.w / WPS))), label: c.label || v.segs[c.a].text.replace(/^(.{0,48}\S*).*$/, "$1").replace(/[,;:.]$/, "") + (v.segs[c.a].text.length > 50 ? "…" : "") }));
+  });
 
   // what to listen to for a question: only what's about it (search.js), and nothing when nothing is
   const SEARCHED = window.SEARCH?.index(LIB), weightOf = new Map(CONCEPTS.map(([k, , , w]) => [k, w]));
@@ -148,7 +170,11 @@
   const birdVars = (c) => (c ? varsOf(kindOf(c)) : NO_BIRD);
   const BIRDS = [["#e9b27f", "#f6dcc0", "#b9783f"], ["#a4c795", "#dcebd4", "#5f8a52"], ["#8b9be0", "#d5dcf5", "#5361a8"], ["#f0cb7c", "#f8e6bd", "#b78d34"], ["#7fb27f", "#cfe3cf", "#4f7f52"]];
   const I = {
+    send: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>',
     reply: '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4v7a4 4 0 0 0 4 4h9"/><path d="m15 11 4 4-4 4"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+    tri: '<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
     keyboard: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6.5 9.6h.01M10 9.6h.01M13.5 9.6h.01M17 9.6h.01M6.5 12.6h.01M17 12.6h.01M10 12.6h4M8 15.2h8"/></svg>',
     sparkles: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.5l1.7 4.8 4.8 1.7-4.8 1.7L11 17.5l-1.7-4.8L4.500 11l4.800-1.700zM18.500 3v4M20.500 5h-4M18.500 17v4M20.500 19h-4"/></svg>',
     trash: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V4.6h5V7M6.4 7l.9 12.4h9.4L17.6 7M10.2 10.8v5.2M13.8 10.8v5.2"/></svg>',
@@ -186,7 +212,7 @@
     <div class="pick" hidden role="dialog" aria-label="Context"><div class="pick-row"></div><div class="pick-foot"><button type="button" class="pick-edit">Edit</button></div></div>
     <div class="veil" aria-hidden="true"></div>
     <section class="cx" hidden></section>
-    <section class="pf" hidden><div class="pf-head"><img src="img/alex.jpg" alt=""><div class="pf-id"><div class="pf-name"><h1>${ME}</h1><input class="pf-school" data-me="school" aria-label="School" placeholder="School" maxlength="24" autocomplete="off" spellcheck="false"></div><input class="pf-bio" data-me="bio" aria-label="Bio" placeholder="Bio" maxlength="80" autocomplete="off"><p class="pf-stats"></p></div><div class="pf-set"><button type="button" class="mode" aria-label="Settings" aria-haspopup="menu" aria-expanded="false">${I.gear}</button><div class="set-menu" role="menu" hidden><a class="pf-cx" role="menuitem" href="#contexts"></a><hr><button type="button" role="menuitemradio" data-theme-to="light">${I.sun}<b>Light</b><span>${I.check}</span></button><button type="button" role="menuitemradio" data-theme-to="dark">${I.moon}<b>Dark</b><span>${I.check}</span></button></div></div></div><div class="pf-body"></div></section>
+    <section class="pf" hidden><div class="pf-head"><img src="img/alex.jpg" alt=""><div class="pf-id"><div class="pf-name"><h1>${ME}</h1><input class="pf-school" data-me="school" aria-label="School" placeholder="School" maxlength="24" autocomplete="off" spellcheck="false"></div><input class="pf-bio" data-me="bio" aria-label="Bio" placeholder="Bio" maxlength="80" autocomplete="off"><p class="pf-stats"></p></div><div class="pf-set"><button type="button" class="mode" aria-label="Settings" aria-haspopup="menu" aria-expanded="false">${I.gear}</button><div class="set-menu" role="menu" hidden><a class="pf-cx" role="menuitem" href="#contexts"></a></div></div></div><div class="pf-body"></div></section>
     <main class="stage">
       <div class="ask">
         <nav class="crumbs" aria-label="Topics" hidden></nav>
@@ -204,28 +230,26 @@
         <div class="air-ask"><p class="air-prompt"></p><button type="button" class="air-shuf" aria-label="Another">${I.shuffle}</button></div>
         <div class="air-kind" role="radiogroup" aria-label="Kind"><button type="button" role="radio" data-k="thought">Thought</button><button type="button" role="radio" data-k="story">Story</button><button type="button" role="radio" data-k="advice">Advice</button></div>
       </div></div><span class="perch"><span class="flock" aria-hidden="true"></span><holo-mic-orb class="mic" size="104" source="mic" label-start="Speak" label-stop="Done"></holo-mic-orb><button type="button" class="kick bird" aria-haspopup="true" aria-expanded="false" hidden><span class="sr"></span>${BIRD}</button><button type="button" class="reply-to"></button><span class="mic-name">Record</span></span>
-      <div class="q"><button type="button" class="asked"></button><button type="button" class="shuffle" aria-label="Shuffle">${I.shuffle}</button><button type="button" class="type-q" aria-label="Type">${I.keyboard}</button></div>
+      <div class="q"><button type="button" class="asked"></button><button type="button" class="shuffle" aria-label="Shuffle">${I.shuffle}</button><button type="button" class="type-q" aria-label="Type">${I.keyboard}</button><input class="q-edit" type="text" aria-label="Question" autocomplete="off" spellcheck="true" hidden><button type="button" class="q-send" aria-label="Send" hidden>${I.send}</button></div>
       <div class="air-acts"><button type="button" class="air-start"><i></i>Start</button><button type="button" class="air-x">Cancel</button></div></div>
       <nav class="map" aria-label="Topics"><div class="map-head"><span class="map-here">Explore</span><div class="map-side" role="tablist" aria-label="Explore"><button type="button" role="tab" data-side="work" aria-selected="true">Work</button><button type="button" role="tab" data-side="life" aria-selected="false">Life</button></div><button type="button" class="map-back" hidden>${I.back}<span></span></button><span class="map-sub"></span><button type="button" class="map-go" hidden>Search</button></div><div class="tiles"></div><button type="button" class="see-more map-more" hidden>More</button></nav>
     </div>
     <textarea class="keys" aria-label="Ask" rows="1" autocomplete="off" autocapitalize="sentences" spellcheck="false"></textarea>
     <footer class="player" hidden>
       <div class="pl-bar"><i></i></div>
-      <div class="pl-in"><div class="pl-now"><b></b><span></span></div>
-        <div class="pl-ctl"><button type="button" data-pl="prev" aria-label="Previous">${I.prev}</button><button type="button" class="pl-play" data-pl="toggle" aria-label="Pause">${I.pause}</button><button type="button" data-pl="next" aria-label="Next">${I.next}</button></div></div>
+      <div class="pl-in"><div class="pl-now" role="button" tabindex="0" aria-label="Open story"><b></b><span></span></div>
+        <div class="pl-ctl"><button type="button" data-pl="prev" aria-label="Previous">${I.prev}</button><button type="button" class="pl-play" data-pl="toggle" aria-label="Pause">${I.pause}</button><button type="button" data-pl="next" aria-label="Next">${I.next}</button></div><button type="button" class="pl-deeper" data-pl="deeper" hidden>Next part</button></div>
     </footer>`;
-  const THEME_KEY = "unnamed-proto2:theme", modeEl = $(".mode");
-  let theme = localStorage.getItem(THEME_KEY) || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  const modeEl = $(".mode");
+  let theme = "light"; // no dark mode in the prototype
   function setTheme(t) {
     theme = t; document.documentElement.dataset.theme = t;
-    $$("[data-theme-to]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.themeTo === t)));
     $(".mic")?.setAttribute("theme", t === "dark" ? "light" : "dark"); // inverted: dark orb and cards on the white page, light on the dark
   }
   setTheme(theme);
-  // the gear on the profile: contexts, and light or dark
+  // the gear on the profile: contexts
   const setMenu = $(".set-menu"), openSet = (on) => { setMenu.hidden = !on; modeEl.setAttribute("aria-expanded", String(on)); if (on) $("a", setMenu).focus({ preventScroll: true }); };
   modeEl.addEventListener("click", () => openSet(setMenu.hidden));
-  setMenu.addEventListener("click", (e) => { const b = e.target.closest("[data-theme-to]"); if (!b) return; localStorage.setItem(THEME_KEY, b.dataset.themeTo); setTheme(b.dataset.themeTo); drawTiles(); paintPf(); });
   document.addEventListener("click", (e) => { if (!setMenu.hidden && !e.target.closest(".pf-set")) openSet(false); });
   window.addEventListener("hashchange", () => openSet(false));
   $(".pf-set").addEventListener("keydown", (e) => {
@@ -236,6 +260,7 @@
   const sayEl = $(".say"), tagsEl = $(".tags"), foundEl = $(".found"), micEl = $(".mic"), askedEl = $(".asked"), keys = $(".keys");
 
   function setPhase(p) {
+    homeHero();
     if (p === "idle") flock(0);
     phase = p; document.body.dataset.phase = p; if (p !== "idle") document.body.classList.remove("landed"); requestAnimationFrame(() => onScroll?.());
     if (micEl.listening !== (p === "listening")) micEl.listening = p === "listening";
@@ -272,6 +297,7 @@
   // ---- asking
   let air = false, airAt = 0, airTick = 0, aired = false, airMeta = null;
   function listen(onAir = false, more = null) { // more: what's been said already, when there's something to add
+    homeHero(); // before the answer showing is kept in the thread
     if (aired) { aired = false; said = ""; }
     air = onAir; document.body.classList.toggle("air", air); if (!air) { airMeta = null; $(".air-said").textContent = ""; }
     from = null; $(".crumbs").hidden = true; stopPlaying(); clearTimeout(saying); window.scrollTo(0, 0); document.body.classList.remove("scrolled");
@@ -321,10 +347,26 @@
       const w = words[i - 1]; saying = setTimeout(step, 70 + w.length * 11 + (/[.?!]$/.test(w) ? 320 : /[,;:]$/.test(w) ? 170 : 0)); };
     saying = setTimeout(step, 250);
   }
-  // one question at a time: from the chosen topic, or from everything people asked
-  const pool = () => {
+  // one question at a time: from the chosen topic, or from everything people asked; only ones that find stories from
+  // several people (three or more)
+  // (and whose words are all in them: "video games" turns up stories about video games, not board games)
+  const storied = new Map(), storyWords = new WeakMap();
+  const storyWordsIn = (v) => { if (!storyWords.has(v)) storyWords.set(v, new Set(window.SEARCH.tokens(`${v.title} ${v.gist || ""} ${(v.tags || []).join(" ")} ${v.role || ""} ${(v.segs || []).map((x) => x.text).join(" ")}`))); return storyWords.get(v); };
+  const hasStories = (q) => {
+    if (storied.has(q)) return storied.get(q);
+    const got = match(q, ""); let ok = new Set(got.flatMap((v) => v.people || (v.turns ? v.turns.map((t) => t[0]) : [v.who || v.id]))).size >= 3;
+    if (ok && SEARCHED && window.SEARCH.partsOf) {
+      const words = window.SEARCH.partsOf(q, spansIn).filter((x) => x.terms.length && !x.concept);
+      ok = words.every((x) => got.some((v) => x.terms.some((w) => storyWordsIn(v).has(w))));
+    }
+    storied.set(q, ok); return ok;
+  };
+  // a topic none of whose questions find stories borrows the landing page's
+  const pool = () => { if (airOpen) return poolAll(); for (const list of [poolAll(), topAll()]) { const some = list.filter(hasStories); if (some.length) return some; } return poolAll(); };
+  const topAll = () => (side === "life" ? window.LIFE_ASKED || qsOf(TOPICS[0]) : ctxQs().length ? ctxQs() : [...new Set([...ASKED, ...Object.values(ASKED_IN).flat()])]);
+  const poolAll = () => {
     if (airOpen) return AIR_ITEMS.map((x) => x.qs[0]);
-    if (open < 0) return side === "life" ? window.LIFE_ASKED || qsOf(TOPICS[0]) : ctxQs().length ? ctxQs() : [...new Set([...ASKED, ...Object.values(ASKED_IN).flat()])];
+    if (open < 0) return topAll();
     if (mid < 0) return qsOf(TOPICS[open]);
     const m = TOPICS[open].subs[mid];
     return sub < 0 ? [...new Set([...m.subs.flatMap((a) => a.qs), ...(ASKED_IN[m.name] || [])])] : m.subs[sub].qs;
@@ -337,7 +379,7 @@
     clearTimeout(autoTimer);
     autoTimer = setTimeout(function tick() {
       if (phase !== "idle") return;
-      if (onQ || window.scrollY > 40 || document.hidden || location.hash) { autoTimer = setTimeout(tick, 1000); return; }
+      if (onQ || qEditing || window.scrollY > 40 || document.hidden || location.hash) { autoTimer = setTimeout(tick, 1000); return; }
       cycleAsked();
     }, 7000);
   };
@@ -559,13 +601,24 @@
     }).join("");
   }
   // back to an earlier search: nothing is let go; the one in front joins the thread, and the earlier one comes forward
+  // with an answer showing, the mic and its bar sit above the list (under the summary), to go on with the conversation;
+  // any other phase sends them back to the dock
+  const heroEl = $(".hero"), dockEl = $(".dock");
+  function homeHero() { if (heroEl.parentElement !== dockEl) dockEl.insertBefore(heroEl, dockEl.firstChild); document.body.classList.remove("hero-up"); }
+  function placeHero() {
+    if (phase !== "results" || air) return;
+    const list = $(".list", foundEl), slot = $(".mix", foundEl) || list || null;
+    foundEl.insertBefore(heroEl, slot); document.body.classList.add("hero-up");
+    const ex = $(".fu span", foundEl)?.textContent || "";
+    askedEl.setAttribute("aria-label", "Ask"); askedEl.innerHTML = ex ? `<span class="ex">${esc(ex)}</span>` : "";
+  }
   function back(i = turns.length - 1) {
-    const t = turns[i]; hidePop(true);
+    const t = turns[i]; hidePop(true); homeHero();
     const cur = phase === "results" && said.trim() ? turnNow() : null;
     turns = turns.filter((_, k) => k !== i); if (cur) turns.push(cur);
     clearTimeout(quiet); clearTimeout(saying); if (rec) { try { rec.abort(); } catch {} rec = null; }
     said = t.said; interim = ""; keys.value = ""; results = t.results; asked = t.asked || t.said; focus = t.focus || ""; born = []; underBorn = new Map();
-    setPhase("results"); paint(); tagsEl.innerHTML = t.tags; foundEl.innerHTML = t.found; paintThread();
+    setPhase("results"); paint(); tagsEl.innerHTML = t.tags; foundEl.innerHTML = t.found; paintThread(); placeHero();
     picks = new Map(); const bs = $(".brief-sum", foundEl); if (bs) bs.outerHTML = sumOf(); $$(".row", foundEl).forEach((r) => { r.hidden = false; });
     toNow();
   }
@@ -592,7 +645,7 @@
     bar.style.width = "8%"; if (!n) set("mins", 0);
     results.forEach((v, i) => {
       later(t, () => {
-        secs += v.secs; (v.people || [v.who]).forEach((p) => { ppl.add(p); const k = shown.indexOf(p); if (k >= 0) who[k].classList.add("on"); });
+        secs += v.clips[clipOf(v)].secs; (v.people || [v.who]).forEach((p) => { ppl.add(p); const k = shown.indexOf(p); if (k >= 0) who[k].classList.add("on"); });
         set("people", ppl.size); set("views", i + 1); set("mins", mins(secs));
         bar.style.width = `${Math.round(12 + 80 * ((i + 1) / n))}%`;
       });
@@ -606,11 +659,105 @@
     $(".seek2", foundEl)?.remove(); $$(".who", foundEl).forEach((el) => el.classList.add("on"));
     if (!results.length) { $(".count", foundEl)?.remove(); $(".gather", foundEl)?.remove(); return foundEl.insertAdjacentHTML("beforeend", '<p class="none">Nothing on this yet.</p>'); }
     picks = new Map(); foundEl.insertAdjacentHTML("beforeend", briefOf()); if (turns.length) toNow(true);
-    foundEl.insertAdjacentHTML("beforeend", `<ol class="list">${results.map((v, i) => `<li class="row" data-i="${i}" style="--i:${i}">
-        <button type="button" class="play" data-play="${i}" aria-label="Play ${esc(v.title)}">${I.play}</button>
-        <div class="rb" data-play="${i}"><b>${esc(v.title)}</b>${v.gist ? `<p>${esc(v.gist)}</p>` : ""}<span>${esc(v.who)}${v.role ? ` · ${esc(v.role)}` : ""}</span></div>
-        <span class="rk">${KIND[v.kind]} · ${mins(v.secs)} min</span>
-        <div class="rtext" hidden>${v.segs.map((s, k) => `<span data-s="${k}">${s.who ? `<em>${esc(s.who)}</em>` : ""}${esc(s.text)} </span>`).join("")}</div></li>`).join("")}</ol>`);
+    foundEl.insertAdjacentHTML("beforeend", `${results.length > 1 ? mixOf() : ""}<ol class="list">${results.map(rowOf).join("")}</ol>`);
+    placeHero();
+  }
+
+  // the part of a story most about the question is the one a result starts on (the first, when none is)
+  const clipAt = new Map();
+  const clipOf = (v) => {
+    const q = asked || said, key = `${q}|${v.id}`; if (clipAt.has(key)) return clipAt.get(key);
+    const want = new Set(window.SEARCH.partsOf(q, spansIn).flatMap((p) => p.terms));
+    let best = 0, top = 0;
+    v.clips.forEach((c, k) => { const n = window.SEARCH.tokens(v.segs.slice(c.a, c.b).map((x) => x.text).join(" ")).filter((w) => want.has(w)).length; if (n > top) { top = n; best = k; } });
+    clipAt.set(key, best); return best;
+  };
+
+  // a result says only what it is, who's telling it and how long it takes. Playing it shows the line being said (not
+  // the whole transcript) and, in a story told in parts, where it is in the story and the one part that comes next
+  // each result has a cover, like a track: its own blend of the palette, or the first photo pinned to it; tapping the
+  // story opens it up (the cover alone just plays)
+  const COVER = ["#e9b27f", "#f0cb7c", "#a4c795", "#7fb27f", "#2f5a3a"];
+  function artCss(v) {
+    let h = 0; for (const ch of v.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const a = COVER[h % 4], b = COVER[(h >>> 3) % 5], c = COVER[(h >>> 6) % 4], deg = 100 + (h % 120);
+    return `--art:linear-gradient(${deg}deg,${a},${b === a ? COVER[4] : b} 55%,${c})`;
+  }
+  const artIn = (v) => { const ph = (photos[v.id] || []).slice().sort((x, y) => x.s - y.s)[0]; return `${ph ? `<img src="${ph.src}" alt="">` : ""}<span class="art-i">${I.play}</span>`; };
+  const iconIn = (row, icon) => { const t = $(".art-i", row) || $(".play", row); if (t) t.innerHTML = icon; };
+  const LIKE_KEY = "unnamed-proto2:likes";
+  const liked = new Set((() => { try { return JSON.parse(localStorage.getItem(LIKE_KEY)) || []; } catch { return []; } })());
+  const heardHere = new Map();
+  const partKey = (v, k) => `${v.id}#${k}`;
+  function statsOf(v, k) {
+    const key = partKey(v, k); let h = 11; for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    const base = 40 + (h % 2600), on = liked.has(key);
+    return { plays: base + (heardHere.get(key) || 0), likes: Math.round(base * (0.04 + ((h >>> 9) % 9) / 100)) + (on ? 1 : 0), on };
+  }
+  const tally = (n) => (n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, "")}k` : String(n));
+  function statsIn(v, k) {
+    const t = statsOf(v, k);
+    return `<span class="st-plays" aria-label="${t.plays} plays">${I.tri}${tally(t.plays)}</span><button type="button" class="st-like${t.on ? " on" : ""}" aria-pressed="${t.on}" aria-label="Like">${I.heart}<span>${tally(t.likes)}</span></button>`;
+  }
+  const statsEl = (v, k) => `<span class="st" data-key="${esc(partKey(v, k))}">${statsIn(v, k)}</span>`;
+  function repaintStats(key) {
+    const [id, k] = [key.slice(0, key.lastIndexOf("#")), +key.slice(key.lastIndexOf("#") + 1)], v = LIB.find((x) => x.id === id); if (!v) return;
+    $$(".st", document).forEach((el) => { if (el.dataset.key === key) el.innerHTML = statsIn(v, k); });
+  }
+  function likeFrom(btn) {
+    const key = btn.closest(".st")?.dataset.key; if (!key) return;
+    liked.has(key) ? liked.delete(key) : liked.add(key);
+    try { localStorage.setItem(LIKE_KEY, JSON.stringify([...liked])); } catch {}
+    repaintStats(key);
+    $$(".st", document).forEach((el) => { if (el.dataset.key === key) $(".st-like", el)?.classList.add("pop"); });
+  }
+  const coverOf = (v) => (photos[v.id] || []).slice().sort((x, y) => x.s - y.s)[0];
+  function mixOf() {
+    const mins = Math.max(1, Math.round(results.reduce((t, v) => t + v.clips[clipOf(v)].secs, 0) / 60));
+    const tiles = results.slice(0, 4).map((v, j) => `<i style="${artCss(v)};--j:${j}">${coverOf(v) ? `<img src="${coverOf(v).src}" alt="">` : ""}</i>`).join("");
+    return `<div class="mix"><div class="mix-art" aria-hidden="true">${tiles}</div><div class="mix-t"><b>${results.length} stories</b><span>${mins} min</span></div>
+      <button type="button" class="mix-shuf" aria-label="Shuffle">${I.shuffle}</button><button type="button" class="mix-play" aria-label="Play all">${I.play}</button></div>`;
+  }
+  function paintMix() {
+    const b = $(".mix-play", foundEl); if (!b) return;
+    const on = now >= 0 && !paused; b.innerHTML = on ? I.pause : I.play; b.setAttribute("aria-label", on ? "Pause" : now >= 0 ? "Play" : "Play all");
+  }
+  const firstShown = () => Math.max(0, results.findIndex((v) => window.BRIEF.fits(v, picks)));
+  function reshuffle(keep) {
+    const list = $(".list", foundEl); if (!list || results.length < 2) return false;
+    const playing = keep && now >= 0 ? results[now] : null;
+    const was = new Map($$(".row", list).filter((r) => !r.hidden).map((r) => [results[+r.dataset.i].id, r.getBoundingClientRect().top]));
+    const rest = results.filter((v) => v !== playing), old = rest.map((v) => v.id).join();
+    for (let n = 0; n < 4 && rest.map((v) => v.id).join() === old; n++)
+      for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+    results.splice(0, results.length, ...(playing ? [playing, ...rest] : rest));
+    list.innerHTML = results.map(rowOf).join("");
+    list.classList.add("dealing"); clearTimeout(list.dealt); list.dealt = setTimeout(() => list.classList.remove("dealing"), 900);
+    $$(".row", list).forEach((r) => { r.style.animation = "none"; r.hidden = !window.BRIEF.fits(results[+r.dataset.i], picks); });
+    $$(".row", list).forEach((r, k) => {
+      const from = was.get(results[+r.dataset.i].id); if (from == null || r.hidden) return;
+      const dy = from - r.getBoundingClientRect().top; if (Math.abs(dy) < 1) return;
+      r.style.zIndex = String(100 - k);
+      r.animate([{ transform: `translateY(${dy}px)` }, { transform: "none" }], { duration: 620, delay: Math.min(k, 8) * 28, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" });
+      $(".art", r)?.animate([{ transform: "rotate(0)" }, { transform: `rotate(${dy > 0 ? -8 : 8}deg) scale(1.08)` }, { transform: "none" }], { duration: 620, delay: Math.min(k, 8) * 28 });
+    });
+    const mix = $(".mix", foundEl); if (mix) { mix.outerHTML = mixOf(); $(".mix", foundEl).classList.add("dealt"); }
+    if (playing) { now = 0; markRow(0); paintPlayer(); }
+    paintMix();
+    return true;
+  }
+  foundEl.addEventListener("click", (e) => {
+    const lk = e.target.closest(".st-like"); if (lk) { likeFrom(lk); return; }
+    if (e.target.closest(".mix-play")) { if (now >= 0) toggle(); else { play(firstShown()); openSheet(); } return; }
+    if (e.target.closest(".mix-shuf")) { play(-1); if (reshuffle(false)) setTimeout(() => { if (now < 0) { play(firstShown()); openSheet(); } }, 760); }
+  });
+  function rowOf(v, i) {
+    const c = v.clips[clipOf(v)], n = v.clips.length;
+    return `<li class="row" data-i="${i}" style="--i:${i}">
+        <button type="button" class="play art" data-play="${i}" aria-label="Play ${esc(v.title)}" style="${artCss(v)}">${artIn(v)}</button>
+        <div class="rb" data-play="${i}"><b>${esc(v.title)}</b><span>${esc(v.who)}${v.role ? ` · ${esc(v.role)}` : ""}</span></div>
+        <div class="rside">${statsEl(v, clipOf(v))}<span class="rk">${clock(c.secs)}${n > 1 ? `<small>${n} parts</small>` : ""}</span></div>
+        <div class="now" hidden>${n > 1 ? `<span class="steps" aria-hidden="true">${v.clips.map(() => "<i></i>").join("")}</span>` : ""}<p class="cap"></p>${n > 1 ? `<button type="button" class="nx" data-play="${i}"></button>` : ""}</div></li>`;
   }
 
   // ---- what they said, in short: who answered and how they feel, a few of their own lines (brief.js); then ways to
@@ -691,6 +838,7 @@
   });
   // ---- listening: one piece at a time, a sentence (or a turn) at a time, then on to the next piece
   const synth = window.speechSynthesis;
+  let pk = 0, deep = false; // the part of the story playing, and whether to go on through the rest of it
   let voices = [], now = -1, seg = 0, paused = false, tts = !!synth, cur = null, segTimer = 0, segStart = 0, segLen = 0, barTimer = 0;
   const loadVoices = () => { voices = (synth?.getVoices() || []).filter((v) => /^en[-_]/i.test(v.lang)); };
   if (synth) { loadVoices(); synth.addEventListener?.("voiceschanged", loadVoices); }
@@ -704,7 +852,7 @@
   const estimate = (text) => Math.max(900, (text.split(/\s+/).length / 2.75) * 1000);
   function speak() {
     const v = results[now]; if (!v) return;
-    if (seg >= v.segs.length) return play(now + 1 < results.length ? now + 1 : -1);
+    if (seg >= v.clips[pk].b) return pk + 1 < v.clips.length && deep ? play(now, pk + 1, true) : play(now + 1 < results.length ? now + 1 : -1);
     const s = v.segs[seg], next = () => { seg++; speak(); };
     clearTimeout(segTimer); segStart = performance.now(); segLen = estimate(s.text); paintPlayer();
     if (!tts) { segTimer = setTimeout(next, segLen); return; }
@@ -717,15 +865,32 @@
     // no sound coming (no voices, or blocked): keep the place with a timer instead
     segTimer = setTimeout(() => { if (cur === u && !started && !paused) { tts = false; synth.cancel(); speak(); } }, 1600);
   }
-  function play(i) {
+  // a result plays the part it was found for, then the next result; a part picked from the story (or "Next part")
+  // goes on through the rest of that story
+  function markRow(i) {
+    const v = results[i], row = $(`.row[data-i="${i}"]`, foundEl); row.classList.add("on"); $(".now", row).hidden = false;
+    if (v.clips.length > 1) {
+      $$(".steps i", row).forEach((x, j) => { x.classList.toggle("done", j < pk); x.classList.toggle("at", j === pk); });
+      const nx = $(".nx", row), up = v.clips[pk + 1]; nx.hidden = !up;
+      if (up) { nx.dataset.part = pk + 1; nx.textContent = `Next: ${up.label}`; }
+      $(".rk", row).firstChild.textContent = clock(v.clips[pk].secs);
+    }
+    const st = $(".st", row); if (st) st.outerHTML = statsEl(v, pk);
+    repaintStats(partKey(v, pk));
+    return row;
+  }
+  function play(i, k, deeper = false) {
     clearTimeout(segTimer); cur = null; synth?.cancel();
-    $$(".row.on", foundEl).forEach((r) => { r.classList.remove("on"); $(".rtext", r).hidden = true; $(".play", r).innerHTML = I.play; });
-    now = i; seg = 0; paused = false;
+    $$(".row.on", foundEl).forEach((r) => { if (+r.dataset.i === i) return; r.classList.remove("on"); $(".now", r).hidden = true; iconIn(r, I.play); });
+    now = i; paused = false;
     const pl = $(".player");
-    if (i < 0 || !results[i]) { now = -1; pl.hidden = true; clearInterval(barTimer); document.body.classList.remove("playing"); return; }
-    const row = $(`.row[data-i="${i}"]`, foundEl); row.classList.add("on"); $(".rtext", row).hidden = false;
+    if (i < 0 || !results[i]) { now = -1; pl.hidden = true; clearInterval(barTimer); document.body.classList.remove("playing"); closeSheet(); paintMix(); return; }
+    const v = results[i]; pk = k ?? clipOf(v); deep = deeper; seg = v.clips[pk].a;
+    heardHere.set(partKey(v, pk), (heardHere.get(partKey(v, pk)) || 0) + 1);
+    const row = markRow(i);
     pl.hidden = false; document.body.classList.add("playing");
-    $(".pl-now b", pl).textContent = results[i].title; $(".pl-now span", pl).textContent = results[i].who;
+    $(".pl-now b", pl).textContent = v.title; $(".pl-now span", pl).textContent = v.clips.length > 1 ? `${v.who} · Part ${pk + 1} of ${v.clips.length}` : v.who;
+    $(".pl-deeper", pl).hidden = pk + 1 >= v.clips.length;
     clearInterval(barTimer); barTimer = setInterval(paintBar, 200);
     row.scrollIntoView({ block: "nearest", behavior: "smooth" });
     speak();
@@ -739,17 +904,128 @@
   function stopPlaying() { if (now >= 0) play(-1); }
   function paintPlayer() {
     const row = $(`.row[data-i="${now}"]`, foundEl); if (!row) return;
-    $$(".rtext span", row).forEach((x) => x.classList.toggle("at", Number(x.dataset.s) === seg));
-    $(".rtext .at", row)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const v = results[now], sg = v?.segs[seg], cap = $(".cap", row);
+    if (sg && cap) cap.innerHTML = `${sg.who && v.turns ? `<em>${esc(sg.who)}</em>` : ""}${esc(sg.text)}`;
     const icon = paused ? I.play : I.pause;
-    $(".play", row).innerHTML = icon; $(".pl-play").innerHTML = icon; $(".pl-play").setAttribute("aria-label", paused ? "Play" : "Pause");
-    paintBar();
+    iconIn(row, icon); paintMix(); $(".pl-play").innerHTML = icon; $(".pl-play").setAttribute("aria-label", paused ? "Play" : "Pause");
+    paintBar(); paintSheet();
   }
   function paintBar() {
     const v = results[now]; if (!v) return;
-    const within = paused ? 0 : Math.min(1, (performance.now() - segStart) / segLen);
-    $(".pl-bar i").style.width = `${Math.min(100, ((seg + within) / v.segs.length) * 100).toFixed(1)}%`;
+    const within = paused ? 0 : Math.min(1, (performance.now() - segStart) / segLen), c = v.clips[pk];
+    $(".pl-bar i").style.width = `${Math.min(100, ((seg - c.a + within) / (c.b - c.a)) * 100).toFixed(1)}%`;
+    if (sheetOpen) paintWave();
   }
+  // ---- the story, opened up from the player (or by tapping a story): its voice as a waveform to scrub, the words
+  // near-sighted (the line being said in focus, the ones beside it soft, the rest a blur), and photos pinned to moments,
+  // shown when the voice reaches them. Photos are kept in this browser (a real version would upload them)
+  const PHOTO_KEY = "unnamed-proto2:photos";
+  let photos = (() => { try { return JSON.parse(localStorage.getItem(PHOTO_KEY)) || {}; } catch { return {}; } })();
+  const savePhotos = () => { try { localStorage.setItem(PHOTO_KEY, JSON.stringify(photos)); return true; } catch { return false; } };
+  const sheet = Object.assign(document.createElement("section"), { className: "story-sheet", hidden: true });
+  sheet.setAttribute("aria-label", "Story"); document.body.append(sheet);
+  let sheetOpen = false, sheetFor = "";
+  const segSecs = (s) => estimate(s.text) / 1000;
+  // a bar every half second or so, its height from the words (steady for a piece, so it reads as its own)
+  function waveOf(v, c) {
+    const out = [];
+    v.segs.slice(c.a, c.b).forEach((s, j) => {
+      const n = Math.max(3, Math.round(segSecs(s) * 2)), ws = s.text.split(/\s+/);
+      for (let b = 0; b < n; b++) { let h = 7; for (const ch of `${ws[Math.floor((b / n) * ws.length)] || ""}${j}${b}`) h = (h * 31 + ch.charCodeAt(0)) >>> 0; out.push(0.22 + ((h % 100) / 100) * (b === 0 || b === n - 1 ? 0.35 : 0.78)); }
+    });
+    return out;
+  }
+  const pinsOf = (v, c) => (photos[v.id] || []).filter((p) => p.s >= c.a && p.s < c.b).sort((x, y) => x.s - y.s);
+  // where each line starts, as a share of the part
+  function startsOf(v, c) { const d = v.segs.slice(c.a, c.b).map(segSecs), all = d.reduce((x, y) => x + y, 0); let t = 0; return { at: d.map((x) => { const f = t / all; t += x; return f; }), d, all }; }
+  function buildSheet() {
+    const v = results[now]; if (!v) return;
+    const nv = results[now + 1], c = v.clips[pk], n = v.clips.length, up = v.clips[pk + 1], pins = pinsOf(v, c), st = startsOf(v, c), bars = waveOf(v, c);
+    sheetFor = `${v.id}|${pk}`;
+    const barsHtml = bars.map((h) => `<i style="--h:${h.toFixed(2)}"></i>`).join("");
+    sheet.innerHTML = `<div class="ss-bg" aria-hidden="true"></div>
+      <div class="ss-top"><button type="button" class="ss-close" aria-label="Close">${I.down}</button>${n > 1 ? `<span class="ss-steps" aria-label="Part ${pk + 1} of ${n}">${v.clips.map((x, j) => `<i class="${j < pk ? "done" : j === pk ? "at" : ""}"></i>`).join("")}</span>` : "<span></span>"}<span></span></div>
+      <div class="ss-main">
+        <figure class="ss-art"><div class="ss-cover"><b>${esc(v.title)}</b><span>${esc(v.who)}</span></div>${pins.map((p) => `<img class="ss-ph" data-s="${p.s}" src="${p.src}" alt="">`).join("")}<button type="button" class="ss-rm" aria-label="Remove photo" hidden>${I.x}</button></figure>
+        <div class="ss-words"><ol class="ss-lines">${v.segs.slice(c.a, c.b).map((s, j) => `<li data-s="${c.a + j}">${s.who && v.turns ? `<em>${esc(s.who)}</em>` : ""}${esc(s.text)}</li>`).join("")}</ol></div>
+      </div>
+      <div class="ss-foot">
+        <div class="ss-head"><div class="ss-who"><b>${esc(v.title)}</b><span>${esc(v.who)}${v.role ? ` · ${esc(v.role)}` : ""}</span></div>
+          <div class="ss-acts">${statsEl(v, pk)}<label class="ss-add">${I.camera}<span>Add photo</span><input type="file" accept="image/*" hidden></label></div></div>
+        <div class="ss-wave" tabindex="0" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="${c.secs}">
+          ${pins.map((p) => `<button type="button" class="ss-pin" data-s="${p.s}" style="left:${(st.at[p.s - c.a] * 100).toFixed(2)}%" aria-label="Photo"><img src="${p.src}" alt=""></button>`).join("")}
+          <div class="ss-bars">${barsHtml}</div><div class="ss-bars on" aria-hidden="true">${barsHtml}</div></div>
+        <div class="ss-times"><span class="ss-at">0:00</span><span>${clock(c.secs)}</span></div>
+        <div class="ss-ctl"><button type="button" class="ss-shuf" data-ss="shuffle" aria-label="Shuffle"${results.length - now > 2 ? "" : " disabled"}>${I.shuffle}</button><button type="button" data-ss="prev" aria-label="Previous">${I.prev}</button><button type="button" class="ss-play" data-ss="toggle" aria-label="Pause">${I.pause}</button><button type="button" data-ss="next" aria-label="Next">${I.next}</button><span></span></div>
+        <div class="ss-after">${up ? `<button type="button" class="ss-next" data-ss="deeper">Next: ${esc(up.label)}</button>` : ""}${nv ? `<button type="button" class="ss-up" data-ss="next"><i style="${artCss(nv)}">${coverOf(nv) ? `<img src="${coverOf(nv).src}" alt="">` : ""}</i><span><small>Up next</small><b>${esc(nv.title)}</b></span></button>` : ""}</div>
+      </div>`;
+    paintSheet(true);
+  }
+  // the line being said, and the photo for this moment: the latest one pinned at or before it
+  function paintSheet(jump = false) {
+    if (!sheetOpen) return;
+    const v = results[now]; if (!v) return;
+    if (`${v.id}|${pk}` !== sheetFor) return buildSheet();
+    $$(".ss-lines li", sheet).forEach((li) => { const d = Math.abs(+li.dataset.s - seg); li.className = d === 0 ? "at" : d === 1 ? "d1" : d === 2 ? "d2" : ""; });
+    const at = $(".ss-lines li.at", sheet), box = $(".ss-words", sheet);
+    if (at && box) { $(".ss-lines", sheet).style.transform = `translateY(${Math.round(box.clientHeight * 0.42 - at.offsetTop - at.offsetHeight / 2)}px)`; if (jump) $(".ss-lines", sheet).classList.add("now"); }
+    const shown = pinsOf(v, v.clips[pk]).filter((p) => p.s <= seg).pop();
+    $$(".ss-ph", sheet).forEach((img) => img.classList.toggle("on", !!shown && +img.dataset.s === shown.s));
+    $(".ss-cover", sheet).classList.toggle("off", !!shown); $(".ss-rm", sheet).hidden = !shown; $(".ss-rm", sheet).dataset.s = shown ? shown.s : "";
+    $(".ss-bg", sheet).style.backgroundImage = shown ? `url(${shown.src})` : "";
+    sheet.classList.toggle("has-ph", !!shown);
+    $(".ss-play", sheet).innerHTML = paused ? I.play : I.pause; $(".ss-play", sheet).setAttribute("aria-label", paused ? "Play" : "Pause");
+    if (jump) requestAnimationFrame(() => $(".ss-lines", sheet)?.classList.remove("now"));
+    paintWave();
+  }
+  function paintWave() {
+    const v = results[now], wave = $(".ss-wave", sheet); if (!v || !wave) return;
+    const c = v.clips[pk], st = startsOf(v, c), j = Math.max(0, Math.min(seg - c.a, st.d.length - 1));
+    const within = paused ? 0 : Math.min(1, (performance.now() - segStart) / segLen), f = Math.min(1, st.at[j] + (within * st.d[j]) / st.all);
+    wave.style.setProperty("--f", f.toFixed(4)); $(".ss-at", sheet).textContent = clock(Math.round(f * c.secs)); wave.setAttribute("aria-valuenow", Math.round(f * c.secs));
+  }
+  // to a line: from the waveform, a line of the transcript, or a photo's pin
+  function seekTo(s) { if (now < 0) return; clearTimeout(segTimer); cur = null; synth?.cancel(); seg = s; paused = false; speak(); paintSheet(); }
+  function openSheet() {
+    if (now < 0) return;
+    sheetOpen = true; buildSheet(); sheet.hidden = false; document.body.classList.add("sheet-up");
+    requestAnimationFrame(() => requestAnimationFrame(() => { sheet.classList.add("up"); paintSheet(true); }));
+    $(".ss-close", sheet)?.focus({ preventScroll: true });
+  }
+  function closeSheet() {
+    if (!sheetOpen) return;
+    sheetOpen = false; sheet.classList.remove("up"); document.body.classList.remove("sheet-up");
+    setTimeout(() => { if (!sheetOpen) sheet.hidden = true; }, 380);
+  }
+  sheet.addEventListener("click", (e) => {
+    if (e.target.closest(".ss-close")) return closeSheet();
+    const lk = e.target.closest(".st-like"); if (lk) return likeFrom(lk);
+    const b = e.target.closest("[data-ss]");
+    if (b) { const k = b.dataset.ss; if (k === "toggle") toggle(); else if (k === "shuffle") { if (reshuffle(true)) { buildSheet(); $(".ss-up", sheet)?.classList.add("dealt"); } return; } else if (k === "deeper") play(now, pk + 1, true); else if (k === "next") play(now + 1 < results.length ? now + 1 : -1); else if (seg > results[now].clips[pk].a + 1) seekTo(results[now].clips[pk].a); else play(Math.max(0, now - 1)); paintSheet(); return; }
+    const pin = e.target.closest(".ss-pin, .ss-lines li"); if (pin) return seekTo(+pin.dataset.s);
+    const rm = e.target.closest(".ss-rm"); if (rm) { const v = results[now]; photos[v.id] = (photos[v.id] || []).filter((p) => p.s !== +rm.dataset.s); if (!photos[v.id].length) delete photos[v.id]; savePhotos(); const art = $(`.row[data-i="${now}"] .art`, foundEl); if (art) { art.innerHTML = artIn(v); iconIn(art.closest(".row"), paused ? I.play : I.pause); } return buildSheet(); }
+    const wave = e.target.closest(".ss-wave");
+    if (wave) { const v = results[now], c = v.clips[pk], st = startsOf(v, c), r = wave.getBoundingClientRect(), f = (e.clientX - r.left) / r.width; let j = 0; st.at.forEach((x, k) => { if (x <= f) j = k; }); seekTo(c.a + j); }
+  });
+  document.addEventListener("keydown", (e) => { if (sheetOpen && e.key === "Escape") { e.preventDefault(); closeSheet(); $(".pl-now")?.focus(); } });
+  sheet.addEventListener("keydown", (e) => {
+    if (e.target.closest(".ss-wave") && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); const c = results[now].clips[pk]; seekTo(Math.max(c.a, Math.min(c.b - 1, seg + (e.key === "ArrowRight" ? 1 : -1)))); }
+  });
+  // a photo for the moment being said: made smaller here so it keeps in the browser, then pinned to the line
+  sheet.addEventListener("change", (e) => {
+    const input = e.target.closest(".ss-add input"); if (!input || !input.files[0]) return;
+    const v = results[now], s = seg, file = input.files[0], img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1100 / Math.max(img.width, img.height)), cv = Object.assign(document.createElement("canvas"), { width: Math.round(img.width * k), height: Math.round(img.height * k) });
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      const list = (photos[v.id] || []).filter((p) => p.s !== s); list.push({ s, src: cv.toDataURL("image/jpeg", 0.78) });
+      photos[v.id] = list; if (!savePhotos()) { list.pop(); savePhotos(); }
+      if (results[now] === v) buildSheet();
+      const art = $(`.row[data-i="${results.indexOf(v)}"] .art`, foundEl); if (art) { art.innerHTML = artIn(v); iconIn(art.closest(".row"), paused ? I.play : I.pause); }
+    };
+    img.src = url; input.value = "";
+  });
+
 
   // ---- wiring
   // On air the orb turns Haze (#E2705F, #ECA083 and #DE7A84 melted together). It's one plain circle, and the swirl under it goes, so its edge stays clean; it sits
@@ -1196,7 +1472,25 @@
   }, true);
   $(".air-go").addEventListener("click", (e) => { e.stopPropagation(); if (phase === "listening") done(); });
   $(".mic-name").addEventListener("click", () => speakAir());
-  askedEl.addEventListener("click", () => (airOpen ? startAir() : sayFor(shown)));
+  // tapping the question in a search bar makes it solid and editable where it is; shuffle and type give way to send
+  let qEditing = false;
+  const qBar = $(".q"), qEdit = $(".q-edit"), qSend = $(".q-send");
+  function editQ(on) {
+    qEditing = on; qBar.classList.toggle("editing", on); qEdit.hidden = qSend.hidden = !on;
+    if (!on) return;
+    clearTimeout(askTimer); askedEl.classList.remove("out");
+    qEdit.value = askedEl.getAttribute("aria-label") === "Ask" ? askedEl.textContent : shown || askedEl.textContent;
+    qEdit.focus({ preventScroll: true }); qEdit.setSelectionRange(qEdit.value.length, qEdit.value.length);
+  }
+  function sendQ() {
+    const q = qEdit.value.trim(); if (!q) return qEdit.focus();
+    editQ(false); listen(); if (rec) { try { rec.abort(); } catch {} rec = null; }
+    keys.value = q; said = q; interim = ""; paint(); done();
+  }
+  askedEl.addEventListener("click", () => (airOpen ? startAir() : editQ(true)));
+  qSend.addEventListener("click", sendQ);
+  qEdit.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); sendQ(); } else if (e.key === "Escape") { e.preventDefault(); editQ(false); askedEl.focus(); } });
+  qEdit.addEventListener("blur", (e) => { if (e.relatedTarget !== qSend) setTimeout(() => { if (document.activeElement !== qEdit) editQ(false); }, 120); });
   $(".shuffle").addEventListener("click", () => cycleAsked());
   $(".type-q").addEventListener("click", (e) => { e.stopPropagation(); listen(); if (rec) { try { rec.abort(); } catch {} rec = null; } });
   $(".q").addEventListener("pointerenter", () => { onQ = true; });
@@ -1438,15 +1732,19 @@
     if ((phase === "idle" || phase === "results") && e.key.length === 1 && e.key !== " " && !/^(INPUT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) { listen(); if (rec) { try { rec.abort(); } catch {} rec = null; } }
   });
   foundEl.addEventListener("click", (e) => {
-    const p = e.target.closest("[data-play]"); if (!p) return;
-    const i = Number(p.dataset.play);
-    if (i === now) toggle(); else play(i);
+    const hit = e.target.closest(".row"), p = e.target.closest("[data-play]") || (hit && !e.target.closest("button, a") ? $(".rb", hit) : null); if (!p) return;
+    const i = Number(p.dataset.play), k = p.dataset.part != null ? Number(p.dataset.part) : null;
+    if (p.classList.contains("rb")) { if (i !== now) play(i); openSheet(); return; }
+    if (i === now && (k == null || k === pk)) toggle(); else play(i, k ?? undefined, k != null);
   });
+  $(".pl-now").addEventListener("click", openSheet);
+  $(".pl-now").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSheet(); } });
   $(".player").addEventListener("click", (e) => {
     const b = e.target.closest("[data-pl]"); if (!b) return;
     if (b.dataset.pl === "toggle") toggle();
     else if (b.dataset.pl === "next") play(now + 1 < results.length ? now + 1 : -1);
-    else play(Math.max(0, seg > 1 ? now : now - 1));
+    else if (b.dataset.pl === "deeper") play(now, pk + 1, true);
+    else if (seg > results[now].clips[pk].a + 1) play(now, pk, deep); else play(Math.max(0, now - 1));
   });
   $(".brand").addEventListener("click", (e) => { e.preventDefault(); goHome(); });
   function goHome() { if (location.hash) { history.pushState("", "", location.href.split("#")[0]); route(); } stopPlaying(); clearTimeout(saying); if (rec) { try { rec.abort(); } catch {} rec = null; } tagsEl.innerHTML = ""; setPhase("idle"); window.scrollTo(0, 0); }
